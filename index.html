@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ficha de RPG de Testes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e0f1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ficha">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0e0f1a;--card:#171829;--line:#2a2c45;--text:#e8e9f5;--mut:#8b8fa3;--acc:#7ed321;--on:#0e0f1a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f1f2f8;--card:#fff;--line:#d9dbea;--text:#1b1c2e;--mut:#5d6178;--acc:#5aa312;--on:#fff;color-scheme:light}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+[hidden]{display:none!important}
+main{max-width:640px;margin:0 auto;padding:0 14px 40px}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;gap:6px;max-width:640px;margin:0 auto;padding:10px 14px;background:var(--bg)}
+.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:10px;font-weight:700;font-size:14px}
+.tabs button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.h{display:inline-block;margin:22px 0 10px;padding:5px 18px 5px 12px;background:var(--acc);color:var(--on);font-weight:900;font-size:17px;letter-spacing:.2px;clip-path:polygon(0 10%,4% 0,96% 8%,100% 0,97% 90%,100% 100%,3% 94%)}
+input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+textarea{resize:vertical;min-height:84px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.f{display:block;font-size:12px;color:var(--mut);font-weight:700}
+.f>*{margin-top:4px;color:var(--text);font-weight:400;font-size:15px}
+.pt{display:block;position:relative;height:230px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;cursor:pointer}
+.pt img{width:100%;height:100%;object-fit:cover;display:block}
+.pt span{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:13px;text-align:center;padding:10px}
+.nm{margin-top:8px;text-align:center;font-weight:900;font-size:20px;letter-spacing:3px}
+.ac{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ac b{font-size:12px;color:var(--mut)}
+.ac select{padding:7px 4px;text-align:center}
+.ex{display:inline-block;min-width:34px;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-weight:800;font-size:13px}
+.ex.neg{color:#ff6b6b;border-color:#ff6b6b}
+small{display:block;color:var(--mut);font-size:11px;line-height:1.2}
+.bar{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.bh{display:flex;align-items:center;gap:8px}
+.tag{font-weight:900;font-size:14px;padding:3px 12px;color:#fff;clip-path:polygon(0 0,100% 6%,96% 100%,0 94%);min-width:84px}
+.bh input{width:64px;text-align:center;font-weight:800}
+.bh i{font-style:normal;color:var(--mut)}
+.track{height:12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin:10px 0;overflow:hidden}
+.track u{display:block;height:100%;transition:width .2s}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.btns button{padding:9px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:800;font-size:15px}
+.btns button:active{background:var(--acc);color:var(--on)}
+.shield{position:relative;width:96px;margin:14px auto 10px}
+.shield svg{display:block;width:96px;height:auto}
+.shield input{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:52px;text-align:center;background:transparent;border:0;font-weight:900;font-size:26px;padding:0}
+.sg{margin-bottom:12px}
+.sg>b{display:block;margin:12px 0 6px;font-size:13px;color:var(--acc)}
+.sk{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px}
+.sk>span{font-weight:700}
+.sc{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:92px}
+.sc select{width:auto;padding:4px 6px;font-size:13px}
+.sc .r{display:flex;align-items:center;gap:4px}
+.die{display:block}
+.cd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.cdh{display:flex;gap:6px;margin-bottom:6px}
+.ct{font-weight:800}
+.x{border:1px solid var(--line);background:var(--bg);color:var(--mut);border-radius:8px;width:42px}
+.cfm{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--mut)}
+.cfm span{flex:1}
+.cfm button{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:700}
+.cfm [data-yes]{background:#e5484d;border-color:#e5484d;color:#fff}
+.add{width:100%;padding:11px;border-radius:10px;border:0;background:var(--acc);color:var(--on);font-weight:900;margin:8px 0}
+.empty{color:var(--mut);text-align:center;margin:24px 0}
+details{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+summary{font-weight:700;color:var(--mut)}
+details button{margin:8px 6px 0 0;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:700}
+.mb{flex:none!important;width:46px;display:grid;place-items:center;padding:0!important}
+.mb svg{width:20px;height:20px}
+#dr{position:fixed;inset:0;z-index:20}
+.scrim{position:absolute;inset:0;border:0;background:#0009;width:100%}
+.panel{position:absolute;left:0;top:0;bottom:0;width:min(78vw,300px);background:var(--card);border-right:1px solid var(--line);padding:calc(16px + env(safe-area-inset-top,0px)) 14px 16px;animation:sl .18s ease-out}
+@keyframes sl{from{transform:translateX(-100%)}}
+.panel b{display:inline-block;margin-bottom:14px;color:var(--acc);font-size:18px;font-weight:900}
+.mi{display:block;width:100%;text-align:left;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:700;font-size:15px}
+.pg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.pc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;min-height:190px;color:var(--text);font:inherit;text-align:left}
+.pc.cur{border-color:var(--acc)}
+.pc>img,.noimg{width:100%;height:130px;object-fit:cover;display:grid;place-items:center;background:var(--bg)}
+.pi{padding:8px 10px}
+.pi b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rn{padding:4px 6px;font-weight:700}
+.pb{position:absolute;top:6px;left:6px;display:flex;gap:4px}
+.pb button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#0e0f1acc;color:#fff;font-size:14px;padding:0}
+.pc.new{align-items:center;justify-content:center;border-style:dashed;color:var(--acc);font-weight:800;font-size:15px;background:transparent;text-align:center}
+.pc .cfm{position:absolute;inset:auto 0 0 0;margin:0;padding:8px;background:var(--card);flex-wrap:wrap}
+.cfm [data-cyes]{background:#e5484d;border-color:#e5484d;color:#fff}
+#warn{margin:8px 0;padding:10px;border-radius:10px;background:#e5484d;color:#fff;font-size:13px}
+.it{width:100%;border-collapse:collapse;margin:8px 0;text-align:center;font-size:14px}
+.it th,.it td{border:1px solid var(--line);padding:6px}
+.it td:first-child{text-align:left;color:var(--mut);font-weight:700}
+.bd{color:#ff6b6b;font-weight:800}
+.iv{margin-top:10px}
+.cr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.bs{width:auto;max-width:100%;padding:4px 6px;font-size:12px;color:var(--mut)}
+.rb{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;cursor:pointer;line-height:0}
+.rb:active{background:var(--acc)}
+#rl{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet{position:relative;width:100%;max-width:640px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px));animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(100%)}}
+.rt{font-weight:900;font-size:19px}
+.rt small{display:inline;margin-left:6px;font-weight:700}
+.rg{margin:12px 0}
+.rg>b{display:block;font-size:12px;color:var(--mut);margin-bottom:6px}
+.dd{display:flex;flex-wrap:wrap;gap:8px}
+.dv{line-height:0;border-radius:12px;padding:2px;animation:tb .45s ease-out}
+.dv.no{opacity:.35}
+.dv.ok{outline:2px solid var(--acc)}
+.dv.cr{box-shadow:0 0 0 3px #f5b942}
+@keyframes tb{from{transform:rotate(-200deg) scale(.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.dv,.sheet{animation:none}}
+.rs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.rs>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;text-align:center;padding:8px 4px}
+.rs b{display:block;font-size:28px}
+.rs small{color:var(--mut);font-weight:700}
+.bn{margin:8px 0;padding:10px;border-radius:10px;font-weight:800;text-align:center}
+.bn small{font-weight:500;color:var(--text)}
+.bn.c{background:#f5b94226;border:1px solid #f5b942}
+.bn.f{background:#e5484d26;border:1px solid #e5484d;color:#ff6b6b}
+.tag{flex:none;white-space:nowrap}
+.au{border-left:4px solid var(--acc)}
+.at{flex:1;font-weight:800}
+.bg{color:var(--mut);font-size:11px;border:1px solid var(--line);border-radius:99px;padding:2px 8px;align-self:center}
+.ax{margin:6px 0 0;font-size:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rt{display:flex;align-items:center;flex-wrap:wrap}
+.snd{margin-left:auto;font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--mut);font-weight:700}
+</style>
+</head>
+<body>
+<nav class="tabs"><button id="mbtn" class="mb" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button data-tab="ficha" class="on">Ficha</button><button data-tab="habs">Habilidades</button><button data-tab="itens">Inventário</button></nav>
+<main>
+<div id="warn" role="alert" hidden>Não foi possível salvar: o armazenamento do navegador está cheio. Faça um backup e exclua personagens ou fotos.</div>
+<section data-sec="ficha">
+  <label class="pt"><img id="img" alt="Retrato do personagem" hidden><span id="ph">Toque para adicionar uma foto</span><input id="file" type="file" accept="image/*" hidden></label>
+  <input class="nm" data-b="name" placeholder="NOME DO PERSONAGEM" aria-label="Nome do personagem">
+  <div class="h">Atributos</div>
+  <div id="attrs" class="g3"></div>
+  <div class="h">Informações do personagem</div>
+  <div class="g2">
+    <label class="f">Idade<input data-b="idade" inputmode="numeric"></label>
+    <label class="f">Perfil<select data-b="perfil" id="perfil"></select></label>
+    <label class="f">Estilo de Combate<select data-b="estilo" id="estilo"></select></label>
+    <label class="f">NEX<select data-b="nex" id="nex"></select></label>
+  </div>
+  <div class="h">Status</div>
+  <div id="bars"></div>
+  <div class="shield">
+    <svg viewBox="0 0 100 112" aria-hidden="true"><path d="M50 5 90 20v36c0 26-18 42-40 51C28 98 10 82 10 56V20z" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linejoin="round"/></svg>
+    <input data-b="escudo" inputmode="numeric" aria-label="Valor do escudo">
+  </div>
+  <label class="f">Resistências<textarea data-b="resist" rows="3"></textarea></label>
+  <div class="h">Perícias</div>
+  <div id="sk"></div>
+  <details>
+    <summary>Backup da ficha</summary>
+    <small style="margin-top:8px">Gere o texto, copie e guarde onde quiser. Para restaurar, cole aqui e toque em Importar: os personagens são adicionados à lista, sem apagar os atuais.</small>
+    <textarea id="bk" rows="4" style="margin-top:8px"></textarea>
+    <button id="bkgen">Backup deste personagem</button><button id="bkall">Backup de todos</button><button id="bkimp">Importar</button>
+    <small id="bkmsg"></small>
+  </details>
+</section>
+<section data-sec="chars" hidden><div class="h">Personagens</div><small id="chmsg" style="margin-bottom:8px"></small><div id="chars" class="pg"></div></section>
+<section data-sec="habs" hidden></section>
+<section data-sec="itens" hidden></section>
+</main>
+<aside id="dr" hidden><button class="scrim" data-close aria-label="Fechar menu"></button><div class="panel"><b>Menu</b><button class="mi" data-go="chars">Personagens</button></div></aside>
+<aside id="rl" hidden role="dialog" aria-modal="true" aria-label="Rolagem de dados"><button class="scrim" data-rclose aria-label="Fechar"></button><div class="sheet" id="rs"></div></aside>
+<script>
+const KEY="ficha-rpg-v2",OLD="ficha-rpg-v1",MAX=30,DICE=[2,4,6,8,10,12,20],$=s=>document.querySelector(s);
+const NAMES={2:"Debilitado",4:"Destreinado",6:"Treinado",8:"Mestre",10:"Grande Mestre",12:"Sobre-Humano",20:"Transcendente"};
+const EXTRA={2:-2,4:1,6:1,8:2,10:2,12:3,20:3};
+const COL={2:"#e5484d",4:"#8b8fa3",6:"#46c46a",8:"#a78bfa",10:"#f5b942",12:"#ff8a3d",20:"#f472b6"};
+const SHAPE={2:"50,8 92,86 8,86",4:"50,8 92,86 8,86",6:"50,5 90,28 90,72 50,95 10,72 10,28",8:"50,3 95,50 50,97 5,50",10:"50,3 94,42 50,97 6,42",12:"50,3 94,35 77,90 23,90 6,35",20:"50,3 92,27 92,73 50,97 8,73 8,27"};
+const LINES={10:"M50 3V54M6 42 50 54 94 42M50 54V97",12:"M50 30 72 46 63.5 73.5 36.5 73.5 28 46ZM50 3V30M94 35 72 46M77 90 63.5 73.5M23 90 36.5 73.5M6 35 28 46"};
+const AT=[["fisico","Físico"],["mente","Mente"],["emocao","Emoção"]];
+const SK={fisico:["Velocidade","Força","Vigor","Luta","Reflexos"],mente:["Conhecimento","Atenção","Ocultismo","Tática","Medicina"],emocao:["Vontade","Intuição","Enganação","Diplomacia","Intimidação"]};
+const BARS=[["vida","VIDA","#e5484d"],["nocaute","NOCAUTE","#d9822b"],["pd","DETERMINAÇÃO","#5b6cf0"]];
+const LISTS=[["habs","Habilidades"],["itens","Inventário"]];
+const def=()=>({estilo:"",bon:{},patente:"",name:"",portrait:"",idade:"",perfil:"",nex:"",escudo:7,resist:"",attrs:{},skills:{},bars:{vida:{c:"",m:""},nocaute:{c:"",m:""},pd:{c:"",m:""}},habs:[],itens:[]});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let DB=null,S;
+try{DB=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+if(!DB||!Array.isArray(DB.chars)){
+  DB={cur:"",chars:[]};
+  try{const o=JSON.parse(localStorage.getItem(OLD)||"null");if(o&&typeof o==="object")DB.chars.push(o)}catch(e){}
+}
+if(!DB.chars.length)DB.chars.push({});
+DB.chars=DB.chars.map(c=>Object.assign(def(),c,{id:c.id||uid()}));
+S=DB.chars.find(c=>c.id===DB.cur)||DB.chars[0];DB.cur=S.id;
+let tm;const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(DB));$("#warn").hidden=true}catch(e){$("#warn").hidden=false}},250)};
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+
+function die(n,sz,val){
+  if(!n)return `<svg class="die" width="${sz}" height="${sz}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="6" stroke-dasharray="10 8"/></svg>`;
+  return `<svg class="die" width="${sz}" height="${sz}" viewBox="0 0 100 100"><polygon points="${SHAPE[n]}" fill="${COL[n]}33" stroke="${COL[n]}" stroke-width="6" stroke-linejoin="round"/><path d="${LINES[n]||""}" fill="none" stroke="${COL[n]}" stroke-width="3" stroke-linejoin="round" opacity=".75"/><text x="50" y="${n<5?70:n>9?66:60}" text-anchor="middle" font-size="${n>9?28:38}" font-weight="800" fill="var(--text)" stroke="var(--card)" stroke-width="4" paint-order="stroke" font-family="system-ui,sans-serif">${val===undefined?n:val}</text></svg>`;
+}
+function exv(e){
+  const t=exT(e);
+  return `<span class="ex ${e<0?"neg":""}">${e>0?"+":""}${e}</span><small>${t}</small>`;
+}
+function ex(n){return n?exv(EXTRA[n]):`<span class="ex">—</span>`}
+const opts=(v,names)=>`<option value="">—</option>`+DICE.map(d=>`<option value="${d}" ${v==d?"selected":""}>${names?`d${d} ${NAMES[d]}`:"d"+d}</option>`).join("");
+
+function rAttrs(){lastLow=low();lastFis=fKey();
+  $("#attrs").innerHTML=AT.map(([k,n])=>`<div class="ac"><b>${n}</b>${die(k==="fisico"?fis():S.attrs[k],54)}<select data-a="${k}" aria-label="Dado de ${n}">${opts(S.attrs[k],false)}</select>${exv(bonusOf(k))}${k==="fisico"&&S.attrs.fisico&&passos()?'<small style="color:#ff6b6b">Sobrecarga: −'+passos()+' Passo'+(passos()>1?'s':'')+'</small>':""}${low()?'<small style="color:#ff6b6b">Debilitado: −1 no bônus</small>':""}<select class="bs" data-bon="${k}" aria-label="Bônus de ${n}">${bOpts(k)}</select></div>`).join("");
+}
+function rSkills(){
+  $("#sk").innerHTML=AT.map(([k,n])=>`<div class="sg"><b>${n}</b>`+SK[k].map(s=>{
+    const v=effSk(s),a=S.attrs[k];
+    return `<div class="sk"><span>${s}</span>
+    <div class="sc"><div class="r"><button class="rb" data-roll="${s}" data-rk="${k}" aria-label="Rolar ${s}" title="Rolar ${s}">${die(v,26)}</button><select data-sk="${s}" aria-label="Treinamento em ${s}">${optsSk(v,skP(s))}</select></div>${v?exv(skE(s,v)):ex(v)}</div>
+    <div class="sc"><div class="r">${die(k==="fisico"?fis():a,26)}<small>${n}</small></div>${exv(bonusOf(k))}</div></div>`}).join("")+`</div>`).join("");
+}
+function rBars(){
+  $("#bars").innerHTML=BARS.map(([k,n,c])=>`<div class="bar" data-k="${k}"><div class="bh"><span class="tag" style="background:${c}">${n}</span>
+  <input data-f="c" inputmode="numeric" aria-label="${n} atual"><i>/</i><input data-f="m" inputmode="numeric" aria-label="${n} máximo"></div>
+  <div class="track"><u style="background:${c}"></u></div>
+  <div class="btns"><button data-d="-5">&lt;&lt;</button><button data-d="-1">&lt;</button><button data-d="1">&gt;</button><button data-d="5">&gt;&gt;</button></div></div>`).join("");
+  BARS.forEach(([k])=>upBar(k,true));
+}
+function upBar(k,fill){
+  const el=$(`.bar[data-k="${k}"]`),b=S.bars[k],c=Number(b.c)||0,m=Number(b.m)||0;
+  if(fill){el.querySelector('[data-f="c"]').value=b.c;el.querySelector('[data-f="m"]').value=b.m}
+  el.querySelector("u").style.width=(m>0?Math.max(0,Math.min(100,c/m*100)):0)+"%";
+}
+function rCards(kind){
+  const q=($("#f-"+kind).value||"").toLowerCase();
+  const l=S[kind].filter(c=>(c.t+" "+c.x).toLowerCase().includes(q));
+  $("#l-"+kind).innerHTML=autoCards(kind,q)+l.map(c=>`<div class="cd" data-id="${c.id}"><div class="cdh"><input class="ct" placeholder="Título" value="${esc(c.t)}" aria-label="Título"><button class="x" data-del aria-label="Apagar card">✕</button></div>${kind==="itens"?itemExt(c):""}<textarea placeholder="Descrição" aria-label="Descrição">${esc(c.x)}</textarea></div>`).join("")||`<p class="empty">Nenhum card aqui. Toque em Novo card para criar.</p>`;
+}
+function build(){
+  LISTS.forEach(([k,n])=>{$(`[data-sec="${k}"]`).innerHTML=`<div class="h">${n}</div>${k==="itens"?invHead():""}<input id="f-${k}" placeholder="Filtrar ${n.toLowerCase()}" aria-label="Filtrar"><button class="add" data-add="${k}">Novo card</button><div id="l-${k}" data-kind="${k}"></div>`;rCards(k)});
+  const pt=$('#inv [data-b="patente"]');if(pt)pt.value=S.patente||"";rInvInfo();
+}
+function setPortrait(){const i=$("#img");i.hidden=!S.portrait;if(S.portrait)i.src=S.portrait;$("#ph").hidden=!!S.portrait}
+function init(){
+  syncBars();
+  rCatalogos();
+  document.querySelectorAll("[data-b]").forEach(e=>e.value=S[e.dataset.b]??"");
+  rAttrs();rSkills();rBars();build();setPortrait();
+}
+
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset.b){S[t.dataset.b]=t.value;save()}
+  else if(t.dataset.f){const k=t.closest(".bar").dataset.k;S.bars[k][t.dataset.f]=t.value;upBar(k);if(k==="vida")chkLow();save()}
+  else if(t.id&&t.id.startsWith("f-")){rCards(t.id.slice(2))}
+  else if(t.closest(".cd")){
+    const kind=t.closest("[data-kind]").dataset.kind,c=S[kind].find(x=>x.id==t.closest(".cd").dataset.id);
+    if(c){
+      if(t.classList.contains("ct"))c.t=t.value;
+      else if(t.classList.contains("sp")){
+        let v=Math.floor(Number(t.value)||0);const mx=maxInv();
+        if(v<-10){v=-10;t.value=v;invMsg("O mínimo é -10 espaços por item.")}
+        if(mx!==null){const al=mx-(usedSp()-spOf(c));if(v>al){v=Math.max(-10,al);t.value=v;invMsg("Limite de inventário: máximo de "+mx+" espaços em uso.")}}
+        c.sp=v;chkInv();
+      }else if(t.classList.contains("ca")){c.cat=t.value;rInvInfo()}
+      else c.x=t.value;
+      save();
+    }
+  }
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.a){S.attrs[t.dataset.a]=+t.value||0;syncBars();rBars();rAttrs();rSkills();chkInv();save()}
+  else if(t.dataset.sk){const L=+t.value;S.skills[t.dataset.sk]=L?DICE[Math.max(0,DICE.indexOf(L)-skP(t.dataset.sk))]:0;rSkills();chkInv();save()}
+  else if(t.dataset.bon){S.bon=S.bon||{};S.bon[t.dataset.bon]=t.value;rAttrs();rSkills();save()}
+  else if(t.dataset.b){S[t.dataset.b]=t.value;if(t.dataset.b==="patente")rInvInfo();if(t.dataset.b==="nex"){syncBars();rBars();rAttrs();rSkills()}if(t.dataset.b==="perfil"||t.dataset.b==="estilo")rCards("habs");if(t.dataset.b==="estilo"){syncBars();rBars();rAttrs();rSkills()}save()}
+});
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.tab){
+    document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b===t));
+    document.querySelectorAll("[data-sec]").forEach(s=>s.hidden=s.dataset.sec!==t.dataset.tab);window.scrollTo(0,0);
+  }else if(t.dataset.d){
+    const k=t.closest(".bar").dataset.k,b=S.bars[k];
+    const n=Math.max(0,(Number(b.c)||0)+Number(t.dataset.d));
+    b.c=n;upBar(k,true);if(k==="vida")chkLow();save();
+  }else if(t.dataset.add){
+    const k=t.dataset.add,it={id:Date.now()+Math.random(),t:"",x:""};
+    if(k==="itens"){it.sp=1;it.cat="0";const mx=maxInv();if(mx!==null){const al=mx-usedSp();if(al<0){invMsg("Limite de inventário atingido: máximo de "+mx+" espaços em uso.");return}if(al<1){it.sp=al;invMsg("Limite de inventário atingido ("+mx+"): o item entrou com 0 espaços. Itens negativos, como mochilas, liberam espaço.")}}}
+    S[k].unshift(it);rCards(k);save();if(k==="itens")chkInv();
+  }else if(t.hasAttribute("data-del")){
+    const cd=t.closest(".cd");
+    if(!cd.querySelector(".cfm"))cd.insertAdjacentHTML("beforeend",`<div class="cfm"><span>Apagar este card?</span><button data-yes>Apagar</button><button data-no>Cancelar</button></div>`);
+  }else if(t.hasAttribute("data-no")){
+    t.closest(".cfm").remove();
+  }else if(t.hasAttribute("data-yes")){
+    const kind=t.closest("[data-kind]").dataset.kind,id=t.closest(".cd").dataset.id;
+    S[kind]=S[kind].filter(x=>x.id!=id);rCards(kind);save();if(kind==="itens")chkInv();
+  }else if(t.id==="bkgen"){
+    const a=$("#bk");a.value=JSON.stringify(S);a.select();
+    let ok=false;try{ok=document.execCommand("copy")}catch(_){}
+    $("#bkmsg").textContent=ok?"Backup copiado. Cole em um lugar seguro.":"Selecione o texto e copie para guardar.";
+  }else if(t.id==="bkall"){
+    const a=$("#bk");a.value=JSON.stringify({chars:DB.chars});a.select();
+    let ok=false;try{ok=document.execCommand("copy")}catch(_){}
+    $("#bkmsg").textContent=ok?"Backup de todos copiado. Cole em um lugar seguro.":"Selecione o texto e copie para guardar.";
+  }else if(t.id==="bkimp"){
+    try{
+      const o=JSON.parse($("#bk").value),l=Array.isArray(o.chars)?o.chars:[o];
+      if(!l.length||!l[0]||typeof l[0]!=="object")throw 0;
+      let n=0;for(const c of l){if(DB.chars.length>=MAX)break;DB.chars.push(Object.assign(def(),c,{id:uid()}));n++}
+      save();$("#bkmsg").textContent=n?n+" personagem(ns) importado(s). Veja em Menu > Personagens.":"Limite de "+MAX+" personagens atingido."}
+    catch(_){$("#bkmsg").textContent="Esse texto não é um backup válido."}
+  }
+});
+$("#file").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+    const s=Math.min(1,400/Math.max(im.width,im.height)),c=document.createElement("canvas");
+    c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    S.portrait=c.toDataURL("image/jpeg",.75);setPortrait();save()};im.src=r.result};r.readAsDataURL(f);
+});
+function showSec(n){
+  document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("on",b.dataset.tab===n);b.hidden=n==="chars"});
+  document.querySelectorAll("[data-sec]").forEach(x=>x.hidden=x.dataset.sec!==n);
+  if(n==="chars")rChars();window.scrollTo(0,0);
+}
+function setCur(id){const c=DB.chars.find(x=>x.id===id);if(!c)return;S=c;DB.cur=id;save();init();showSec("ficha")}
+function rChars(){
+  $("#chmsg").textContent="";
+  $("#chars").innerHTML=DB.chars.map(c=>`<div class="pc ${c.id===S.id?"cur":""}" data-id="${c.id}"><div class="pb"><button data-pe aria-label="Editar nome" title="Editar nome">✎</button><button data-pd aria-label="Duplicar" title="Duplicar">⧉</button><button data-px aria-label="Excluir" title="Excluir">✕</button></div>${c.portrait?`<img src="${c.portrait}" alt="">`:`<div class="noimg">${die(20,52)}</div>`}<div class="pi"><b>${esc(c.name||"Sem nome")}</b><small>${c.nex?"NEX "+esc(c.nex):"&nbsp;"}</small></div></div>`).join("")+(DB.chars.length<MAX?`<button class="pc new" data-new>+ Novo personagem</button>`:"");
+}
+$("#chars").addEventListener("click",e=>{
+  const card=e.target.closest(".pc"),b=e.target.closest("button");
+  if(!card)return;
+  if(b&&b.hasAttribute("data-new")){const n=Object.assign(def(),{id:uid()});DB.chars.push(n);setCur(n.id);return}
+  const c=DB.chars.find(x=>x.id===card.dataset.id);
+  if(!c||e.target.closest(".rn"))return;
+  if(!b){setCur(c.id)}
+  else if(b.hasAttribute("data-pe")){
+    const nb=card.querySelector(".pi b"),inp=document.createElement("input");
+    inp.className="rn";inp.maxLength=60;inp.value=c.name;inp.setAttribute("aria-label","Nome do personagem");
+    nb.replaceWith(inp);inp.focus();inp.select();
+    let done=false;
+    const fin=()=>{if(done)return;done=true;c.name=inp.value.trim();if(c===S)$('[data-b="name"]').value=c.name;save();rChars()};
+    inp.addEventListener("blur",fin);
+    inp.addEventListener("keydown",k=>{if(k.key==="Enter")inp.blur();else if(k.key==="Escape"){inp.value=c.name;inp.blur()}});
+  }else if(b.hasAttribute("data-pd")){
+    if(DB.chars.length>=MAX){$("#chmsg").textContent="Limite de "+MAX+" personagens atingido.";return}
+    const cp=JSON.parse(JSON.stringify(c));cp.id=uid();cp.name=(c.name||"Sem nome")+" (cópia)";
+    DB.chars.splice(DB.chars.indexOf(c)+1,0,cp);save();rChars();
+  }else if(b.hasAttribute("data-px")){
+    if(!card.querySelector(".cfm"))card.insertAdjacentHTML("beforeend",`<div class="cfm"><span>Excluir este personagem?</span><button data-cyes>Excluir</button><button data-cno>Cancelar</button></div>`);
+  }else if(b.hasAttribute("data-cno")){
+    card.querySelector(".cfm").remove();
+  }else if(b.hasAttribute("data-cyes")){
+    DB.chars=DB.chars.filter(x=>x!==c);
+    if(!DB.chars.length)DB.chars.push(Object.assign(def(),{id:uid()}));
+    if(c===S){S=DB.chars[0];DB.cur=S.id;init()}
+    save();rChars();
+  }
+});
+const dr=$("#dr"),closeM=()=>{dr.hidden=true;$("#mbtn").focus()};
+$("#mbtn").addEventListener("click",()=>{dr.hidden=false;dr.querySelector(".mi").focus()});
+dr.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.hasAttribute("data-close"))closeM();else if(b.dataset.go){dr.hidden=true;showSec(b.dataset.go)}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!dr.hidden)closeM()});
+// Bônus de atributo: +2 fixo. Futuramente a regra por NEX entra aqui (S.nex). Com Vida atual <= 10, o bônus é 0.
+const low=()=>{const c=S.bars.vida.c;return c!==""&&c!=null&&Number(c)<=10};
+const LAD=[-2,1,2,3];
+const autoB=()=>{const n=parseInt(S.nex)||0;return n>=70?3:n>=30?2:1};
+const bonusOf=k=>{const m=S.bon&&S.bon[k];let b=m!==undefined&&m!==""?Number(m):autoB();if(low())b=LAD[Math.max(0,LAD.indexOf(b)-1)];return b};
+const exT=e=>e<0?"2 dados, pior":e==1?"1 dado":e+" dados, maior";
+const bOpts=k=>{const v=(S.bon&&S.bon[k])||"";return [["","Bônus auto"],["-2","Bônus −2"],["1","Bônus +1"],["2","Bônus +2"],["3","Bônus +3"]].map(([a,b])=>`<option value="${a}" ${v===a?"selected":""}>${b}</option>`).join("")};
+let lastLow=false,lastFis=null,tmMsg;
+const CATS=["0","I","II","III","IV"];
+const PAT={"Recruta":[2,0,0,0],"Operador":[3,1,0,0],"Agente Especial":[3,2,1,0],"Oficial":[3,3,2,1],"Agente de Elite":[3,3,3,2]};
+const spOf=c=>c.sp===undefined?1:Math.max(-10,Number(c.sp)||0);
+const catOf=c=>c.cat||"0";
+const usedSp=()=>S.itens.reduce((a,c)=>a+spOf(c),0);
+const limForca=()=>Math.min(10,S.skills["Força"]===undefined?4:S.skills["Força"]);
+const maxInv=()=>limForca()>0?limForca()*2:null;
+const passos=()=>{const e=usedSp()-limForca();return e>0?1+Math.floor(e/3):0};
+const passo=(n,k)=>n?DICE[Math.max(0,DICE.indexOf(n)-k)]:0;
+const fis=()=>S.attrs.fisico?passo(S.attrs.fisico,passos()):0;
+const fKey=()=>fis()+"|"+passos();
+const chkInv=()=>{rInvInfo();if(fKey()!==lastFis){rAttrs();rSkills()}};
+const invMsg=t=>{const e=$("#invmsg");if(!e)return;e.textContent=t;clearTimeout(tmMsg);tmMsg=setTimeout(()=>{e.textContent=""},5000)};
+const invHead=()=>`<div id="inv"><label class="f">Patente<select data-b="patente"><option value="">—</option>${Object.keys(PAT).map(p=>`<option>${p}</option>`).join("")}</select></label><div id="invt"></div><small id="invmsg" class="bd" role="alert"></small></div>`;
+const itemExt=c=>`<div class="cr"><label class="f">Espaços<input class="sp" type="number" min="-10" value="${spOf(c)}"></label><label class="f">Categoria<select class="ca">${CATS.map(v=>`<option ${catOf(c)===v?"selected":""}>${v}</option>`).join("")}</select></label></div>`;
+function rInvInfo(){
+  const el=$("#invt");if(!el)return;
+  const u=usedSp(),lim=limForca(),mx=maxInv(),L=PAT[S.patente]||[0,0,0,0],cnt=[0,0,0,0];
+  S.itens.forEach(c=>{const i=CATS.indexOf(catOf(c));if(i>0)cnt[i-1]++});
+  el.innerHTML=`<div class="iv"><b class="${u>lim?"bd":""}">Espaços: ${u} / ${lim}</b>${mx!==null?` <small style="display:inline">(máximo ${mx})</small>`:""}${u>lim?`<small class="bd">Sobrecarga: −${passos()} Passo${passos()>1?"s":""} no Físico</small>`:""}</div><table class="it"><tr><th></th><th>I</th><th>II</th><th>III</th><th>IV</th></tr><tr><td>Limite</td>${L.map(v=>`<td>${v||"—"}</td>`).join("")}</tr><tr><td>Inventário</td>${cnt.map((v,i)=>`<td class="${S.patente&&v>L[i]?"bd":""}">${v}</td>`).join("")}</tr></table>`;
+}
+const chkLow=()=>{if(low()!==lastLow){rAttrs();rSkills()}};
+$("#nex").innerHTML='<option value="">—</option>'+Array.from({length:20},(_,i)=>`<option>${(i+1)*5}%</option>`).join("");
+let PERFIS=[],ESTILOS=[],PERF={},ESTILO={};
+function rCatalogos(){
+  const op=(lista,v,primeiro)=>`<option value="">${primeiro}</option>`+lista.concat(v&&!lista.includes(v)?[v]:[]).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  $("#perfil").innerHTML=op(PERFIS,S.perfil,"Escolher");
+  $("#estilo").innerHTML=op(ESTILOS,S.estilo,"—");
+}
+function efeitosAtivos(){
+  return (PERF[S.perfil]||[]).concat([].concat(ESTILO[S.estilo]||[])).flatMap(a=>Array.isArray(a.efeitos)?a.efeitos:[]);
+}
+function autoCards(kind,q){
+  if(kind!=="habs")return "";
+  if(!S.perfil&&!S.estilo)return `<p class="empty" style="margin:8px 0">Escolha um Perfil e um Estilo de Combate na ficha para ver as habilidades deles aqui.</p>`;
+  const L=(PERF[S.perfil]||[]).map(a=>({a:a,g:S.perfil})).concat([].concat(ESTILO[S.estilo]||[]).map(a=>({a:a,g:"Estilo: "+S.estilo})));
+  return L.filter(o=>(o.a.t+" "+o.a.x).toLowerCase().includes(q)).map(o=>`<div class="cd au"><div class="cdh"><b class="at">${esc(o.a.t)}</b><small class="bg">${esc(o.g)}</small></div><p class="ax">${esc(o.a.x)}</p></div>`).join("");
+}
+// ===== Conteúdo editável pelo painel admin (Supabase) =====
+// Cole abaixo a URL e a chave pública do seu projeto. Se ficar como está, o app usa só os textos acima.
+const SB={url:"https://rqopfhwurwzxnxjlcjey.supabase.co",key:"sb_publishable_jSMSmmQunV9mu1M-01Zipg_JfpQP4nC"},CK="ficha-rpg-conteudo";
+function aplicarConteudo(rows,catalogos){
+  if(!Array.isArray(rows)||!rows.length)return false;
+  const P={},E={};
+  rows.forEach(r=>{
+    const a={t:r.titulo,x:r.texto,efeitos:Array.isArray(r.efeitos)?r.efeitos:[]};
+    if(r.tipo==="perfil")(P[r.grupo]=P[r.grupo]||[]).push(a);
+    else if(r.tipo==="estilo")(E[r.grupo]=E[r.grupo]||[]).push(a);
+  });
+  PERF=P;ESTILO=E;
+  if(Array.isArray(catalogos)&&catalogos.length){
+    PERFIS=catalogos.filter(r=>r.tipo==="perfil"&&r.ativo!==false).sort((a,b)=>(a.ordem||0)-(b.ordem||0)).map(r=>r.nome);
+    ESTILOS=catalogos.filter(r=>r.tipo==="estilo"&&r.ativo!==false).sort((a,b)=>(a.ordem||0)-(b.ordem||0)).map(r=>r.nome);
+  }else{PERFIS=Object.keys(P);ESTILOS=Object.keys(E)}
+  rCatalogos();return true;
+}
+async function carregarConteudo(){
+  try{const c=JSON.parse(localStorage.getItem(CK)||"null");if(c)aplicarConteudo(c.conteudo||c,c.catalogos)}catch(e){}
+  if(!SB.url||SB.url.indexOf("COLE")===0||!navigator.onLine)return;
+  try{
+    const [r,rc]=await Promise.all([fetch(SB.url+"/rest/v1/conteudo?select=*&ativo=eq.true&order=ordem.asc,id.asc",{headers:{apikey:SB.key}}),fetch(SB.url+"/rest/v1/catalogos?select=*&ativo=eq.true&order=ordem.asc,id.asc",{headers:{apikey:SB.key}})]);
+    if(!r.ok)return;
+    const rows=await r.json();
+    const catalogos=rc.ok?await rc.json():null;
+    if(aplicarConteudo(rows,catalogos)){try{localStorage.setItem(CK,JSON.stringify({conteudo:rows,catalogos:catalogos}))}catch(e){}if($("#l-habs"))rCards("habs");rAttrs();rSkills();syncBars();rBars()}
+  }catch(e){}
+}
+carregarConteudo();
+// Máximos: base + atributo, +ganho por NEX (de 5 em 5%). O valor muda por diferença, então ajustes manuais são preservados.
+function calcMax(k){
+  const n=parseInt(S.nex)||0,d=S.attrs[k==="vida"?"fisico":k==="nocaute"?"mente":"emocao"];
+  if(n<5||!d)return null;
+  const inc=k==="pd"?2:d>=6?3:d===4?2:1;
+  const bx=efeitosAtivos().filter(e=>e.tipo==="maximo_por_nex"&&e.alvo===k).reduce((s,e)=>s+Math.floor(n/(Number(e.cada)||10))*(Number(e.valor)||0),0);
+  return (k==="pd"?6:12)+d+(n/5-1)*inc+bx;
+}
+function syncBars(){
+  BARS.forEach(([k])=>{
+    const b=S.bars[k],nv=calcMax(k);if(nv===null)return;
+    const has=v=>v!==""&&v!=null;
+    if(b.calc==null){if(!has(b.m)){b.m=nv;if(!has(b.c))b.c=nv}}
+    else if(nv!==b.calc){const dl=nv-b.calc;if(has(b.m))b.m=Math.max(0,Number(b.m)+dl);if(has(b.c))b.c=Math.max(0,Number(b.c)+dl)}
+    b.calc=nv;
+  });
+  save();
+}
+let SOM=true,AC=null;try{SOM=localStorage.getItem("ficha-rpg-som")!=="0"}catch(e){}
+function rollSound(){
+  if(!SOM)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    const t0=AC.currentTime,n=7;
+    for(let i=0;i<n;i++){
+      const len=Math.floor(AC.sampleRate*0.035),buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+      for(let j=0;j<len;j++)d[j]=(Math.random()*2-1)*(1-j/len);
+      const src=AC.createBufferSource();src.buffer=buf;
+      const f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=1200+Math.random()*2200;f.Q.value=1.2;
+      const g=AC.createGain();g.gain.value=0.2*(1-i/(n+2));
+      src.connect(f);f.connect(g);g.connect(AC.destination);src.start(t0+i*0.055+Math.random()*0.02);
+    }
+  }catch(e){}
+}
+const skP=s=>efeitosAtivos().filter(e=>e.tipo==="passo_pericia"&&e.alvo===s).reduce((n,e)=>n+(Number(e.valor)||0),0);
+const baseSk=s=>S.skills[s]===undefined?4:S.skills[s];
+const effSk=s=>{const b=baseSk(s);return b?DICE[Math.min(DICE.length-1,DICE.indexOf(b)+skP(s))]:0};
+const LADD=[-2,1,2,3,4];
+const skE=(s,v)=>{const e=EXTRA[v],n=efeitosAtivos().filter(x=>x.tipo==="bonus_pericia"&&x.alvo===s).reduce((a,x)=>a+(Number(x.valor)||0),0);return n?LADD[Math.min(LADD.length-1,LADD.indexOf(e)+n)]:e};
+const optsSk=(v,p)=>`<option value="">—</option>`+DICE.filter((d,i)=>i>=p).map(d=>`<option value="${d}" ${v==d?"selected":""}>d${d} ${NAMES[d]}</option>`).join("");
+function rd(n){try{const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;let x;do{crypto.getRandomValues(a);x=a[0]}while(x>=lim);return x%n+1}catch(e){return Math.floor(Math.random()*n)+1}}
+let LR=null;
+function rollSkill(sk,k){
+  LR={s:sk,k:k};
+  const sv=effSk(sk),av=k==="fisico"?fis():S.attrs[k],an=AT.find(x=>x[0]===k)[1],box=$("#rs");
+  const open=()=>{$("#rl").hidden=false;const f=box.querySelector("[data-again],[data-rclose]");if(f)f.focus()};
+  const miss=[];if(!av)miss.push("o dado de "+an);if(!sv)miss.push("o treinamento em "+sk);
+  if(miss.length){box.innerHTML=`<div class="rt">${sk}<small>${an}</small></div><div class="bn f">Escolha ${miss.join(" e ")} antes de rolar.</div><button class="add" data-rclose>Fechar</button>`;open();return}
+  rollSound();
+  const g=(d,e)=>{const n=e<0?2:e,v=Array.from({length:n},()=>rd(d)),p=e<0?Math.min(...v):Math.max(...v);return{d:d,e:e,v:v,p:p,i:v.indexOf(p)}};
+  const A=g(av,bonusOf(k)),P=g(sv,skE(sk,sv)),all=A.v.concat(P.v);
+  const tot=A.p+P.p,ra=Math.max(...all),rb=Math.min(...all);
+  const pairs=[...new Set(A.v.filter(x=>x>=6&&P.v.includes(x)))].sort((a,b)=>b-a);
+  const row=(G,lb)=>`<div class="rg"><b>${lb} · d${G.d} · ${exT(G.e)}</b><div class="dd">${G.v.map((x,j)=>`<span class="dv ${j===G.i?"ok":"no"} ${pairs.includes(x)?"cr":""}">${die(G.d,52,x)}</span>`).join("")}</div></div>`;
+  let ban="";
+  if(all.every(x=>x===1))ban=`<div class="bn f">FALHA CRÍTICA</div>`;
+  if(pairs.length)ban+=`<div class="bn c">ACERTO CRÍTICO: ${pairs.map(x=>x+" + "+x+" = "+2*x).join(" · ")}<br><small>Escolha entre o Total (${tot}) e o Crítico.</small></div>`;
+  box.innerHTML=`<div class="rt">${sk}<small>${an} · ${NAMES[sv]}</small><button class="snd" data-snd>${SOM?"Som: ligado":"Som: desligado"}</button></div>${row(A,"Atributo")}${row(P,"Perícia")}<div class="rs"><div><small>Total</small><b>${tot}</b></div><div><small>RA</small><b>${ra}</b></div><div><small>RB</small><b>${rb}</b></div></div>${ban}<button class="add" data-again>Rolar de novo</button><button class="add" style="background:var(--bg);color:var(--text);border:1px solid var(--line)" data-rclose>Fechar</button>`;
+  open();
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-roll],[data-again],[data-rclose],[data-snd]");if(!b)return;
+  if(b.hasAttribute("data-roll"))rollSkill(b.dataset.roll,b.dataset.rk);
+  else if(b.hasAttribute("data-again")){if(LR)rollSkill(LR.s,LR.k)}
+  else if(b.hasAttribute("data-snd")){SOM=!SOM;try{localStorage.setItem("ficha-rpg-som",SOM?"1":"0")}catch(e){}b.textContent=SOM?"Som: ligado":"Som: desligado"}
+  else $("#rl").hidden=true;
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#rl").hidden)$("#rl").hidden=true});
+init();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})})}</script>
+</body>
+</html>
