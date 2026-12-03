@@ -1,16 +1,21 @@
 // Mude o número da versão abaixo toda vez que atualizar o index.html.
-const VERSAO = "ficha-rpg-v1";
+// O site real e o site de testes ficam no mesmo domínio do GitHub Pages e compartilham o armazenamento
+// do navegador. Por isso cada ambiente usa um prefixo próprio de cache e só mexe nos seus.
+const TESTE = /testes/i.test(self.location.pathname) || self.location.hostname === "localhost" || self.location.hostname === "127.0.0.1";
+const PREFIXO = TESTE ? "ficha-teste-v" : "ficha-rpg-v";
+const VERSAO = PREFIXO + "13";
 const ARQUIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS)));
+  // Um arquivo ausente não impede a instalação do restante.
+  e.waitUntil(caches.open(VERSAO).then(c => Promise.all(ARQUIVOS.map(a => c.add(a).catch(() => {})))));
   self.skipWaiting();
 });
 
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== VERSAO).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIXO) && k !== VERSAO).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -22,12 +27,12 @@ self.addEventListener("fetch", e => {
   // Supabase e outros sites externos, e o painel admin, passam direto pela rede (sem cache do service worker).
   if (u.origin !== location.origin || u.pathname.endsWith("/admin.html")) return;
   e.respondWith(
-    caches.match(e.request).then(cache => {
+    caches.open(VERSAO).then(c => c.match(e.request).then(cache => {
       const rede = fetch(e.request).then(r => {
-        if (r && r.ok) { const copia = r.clone(); caches.open(VERSAO).then(c => c.put(e.request, copia)); }
+        if (r && r.ok) { const copia = r.clone(); c.put(e.request, copia); }
         return r;
       }).catch(() => cache);
       return cache || rede;
-    })
+    }))
   );
 });
