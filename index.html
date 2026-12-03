@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ficha de RPG de Testes</title>
+<title>Ficha de RPG</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e0f1a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -133,6 +133,8 @@ details button{margin:8px 6px 0 0;padding:8px 12px;border-radius:8px;border:1px 
 .ax{margin:6px 0 0;font-size:14px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rt{display:flex;align-items:center;flex-wrap:wrap}
+.ctbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.ctx{padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:700;margin:6px 6px 0 0}
 .snd{margin-left:auto;font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--mut);font-weight:700}
 </style>
 </head>
@@ -172,11 +174,13 @@ details button{margin:8px 6px 0 0;padding:8px 12px;border-radius:8px;border:1px 
 <section data-sec="chars" hidden><div class="h">Personagens</div><small id="chmsg" style="margin-bottom:8px"></small><div id="chars" class="pg"></div></section>
 <section data-sec="habs" hidden></section>
 <section data-sec="itens" hidden></section>
+<section data-sec="conta" hidden></section>
 </main>
-<aside id="dr" hidden><button class="scrim" data-close aria-label="Fechar menu"></button><div class="panel"><b>Menu</b><button class="mi" data-go="chars">Personagens</button></div></aside>
+<aside id="dr" hidden><button class="scrim" data-close aria-label="Fechar menu"></button><div class="panel"><b>Menu</b><button class="mi" data-go="chars">Personagens</button><button class="mi" data-go="conta" style="margin-top:8px">Conta e nuvem</button></div></aside>
 <aside id="rl" hidden role="dialog" aria-modal="true" aria-label="Rolagem de dados"><button class="scrim" data-rclose aria-label="Fechar"></button><div class="sheet" id="rs"></div></aside>
 <script>
-const KEY="ficha-rpg-v2",OLD="ficha-rpg-v1",MAX=30,DICE=[2,4,6,8,10,12,20],$=s=>document.querySelector(s);
+const TESTE=/testes/i.test(location.pathname)||location.hostname==="localhost"||location.hostname==="127.0.0.1",SUF=TESTE?"-teste":"";
+const KEY="ficha-rpg"+SUF+"-v2",OLD="ficha-rpg"+SUF+"-v1",MAX=30,DICE=[2,4,6,8,10,12,20],$=s=>document.querySelector(s);
 const NAMES={2:"Debilitado",4:"Destreinado",6:"Treinado",8:"Mestre",10:"Grande Mestre",12:"Sobre-Humano",20:"Transcendente"};
 const EXTRA={2:-2,4:1,6:1,8:2,10:2,12:3,20:3};
 const COL={2:"#e5484d",4:"#8b8fa3",6:"#46c46a",8:"#a78bfa",10:"#f5b942",12:"#ff8a3d",20:"#f472b6"};
@@ -197,7 +201,7 @@ if(!DB||!Array.isArray(DB.chars)){
 if(!DB.chars.length)DB.chars.push({});
 DB.chars=DB.chars.map(c=>Object.assign(def(),c,{id:c.id||uid()}));
 S=DB.chars.find(c=>c.id===DB.cur)||DB.chars[0];DB.cur=S.id;
-let tm;const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(DB));$("#warn").hidden=true}catch(e){$("#warn").hidden=false}},250)};
+let tm;const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(DB));$("#warn").hidden=true}catch(e){$("#warn").hidden=false}try{window.agendarSync&&window.agendarSync()}catch(_){}},250)};
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 
 function die(n,sz,val){
@@ -323,9 +327,9 @@ $("#file").addEventListener("change",e=>{
     S.portrait=c.toDataURL("image/jpeg",.75);setPortrait();save()};im.src=r.result};r.readAsDataURL(f);
 });
 function showSec(n){
-  document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("on",b.dataset.tab===n);b.hidden=n==="chars"});
+  document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("on",b.dataset.tab===n);b.hidden=n==="chars"||n==="conta"});
   document.querySelectorAll("[data-sec]").forEach(x=>x.hidden=x.dataset.sec!==n);
-  if(n==="chars")rChars();window.scrollTo(0,0);
+  if(n==="chars")rChars();if(n==="conta"&&window.rConta)window.rConta();window.scrollTo(0,0);
 }
 function setCur(id){const c=DB.chars.find(x=>x.id===id);if(!c)return;S=c;DB.cur=id;save();init();showSec("ficha")}
 function rChars(){
@@ -356,6 +360,7 @@ $("#chars").addEventListener("click",e=>{
   }else if(b.hasAttribute("data-cno")){
     card.querySelector(".cfm").remove();
   }else if(b.hasAttribute("data-cyes")){
+    if(window.syncApagar)window.syncApagar(c.id);
     DB.chars=DB.chars.filter(x=>x!==c);
     if(!DB.chars.length)DB.chars.push(Object.assign(def(),{id:uid()}));
     if(c===S){S=DB.chars[0];DB.cur=S.id;init()}
@@ -416,8 +421,8 @@ function autoCards(kind,q){
   return L.filter(o=>(o.a.t+" "+o.a.x).toLowerCase().includes(q)).map(o=>`<div class="cd au"><div class="cdh"><b class="at">${esc(o.a.t)}</b><small class="bg">${esc(o.g)}</small></div><p class="ax">${esc(o.a.x)}</p></div>`).join("");
 }
 // ===== Conteúdo editável pelo painel admin (Supabase) =====
-// Cole abaixo a URL e a chave pública do seu projeto. Se ficar como está, o app usa só os textos acima.
-const SB={url:"https://rqopfhwurwzxnxjlcjey.supabase.co",key:"sb_publishable_jSMSmmQunV9mu1M-01Zipg_JfpQP4nC"},CK="ficha-rpg-conteudo";
+// URL e chave pública (publishable) de cada projeto. O mesmo arquivo serve ao site real e ao de testes.
+const SBS={prod:{url:"https://sheysneewzwywozyksem.supabase.co",key:"sb_publishable_NZMTruyoWUF5yhXd_DwP2w_8KYlctSZ"},teste:{url:"https://rqopfhwurwzxnxjlcjey.supabase.co",key:"sb_publishable_jSMSmmQunV9mu1M-01Zipg_JfpQP4nC"}},SB=TESTE?SBS.teste:SBS.prod,CK="ficha-rpg-conteudo"+SUF;
 function aplicarConteudo(rows,catalogos){
   if(!Array.isArray(rows)||!rows.length)return false;
   const P={},E={};
@@ -463,7 +468,7 @@ function syncBars(){
   });
   save();
 }
-let SOM=true,AC=null;try{SOM=localStorage.getItem("ficha-rpg-som")!=="0"}catch(e){}
+let SOM=true,AC=null;try{SOM=localStorage.getItem("ficha-rpg-som"+SUF)!=="0"}catch(e){}
 function rollSound(){
   if(!SOM)return;
   try{
@@ -510,11 +515,277 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-roll],[data-again],[data-rclose],[data-snd]");if(!b)return;
   if(b.hasAttribute("data-roll"))rollSkill(b.dataset.roll,b.dataset.rk);
   else if(b.hasAttribute("data-again")){if(LR)rollSkill(LR.s,LR.k)}
-  else if(b.hasAttribute("data-snd")){SOM=!SOM;try{localStorage.setItem("ficha-rpg-som",SOM?"1":"0")}catch(e){}b.textContent=SOM?"Som: ligado":"Som: desligado"}
+  else if(b.hasAttribute("data-snd")){SOM=!SOM;try{localStorage.setItem("ficha-rpg-som"+SUF,SOM?"1":"0")}catch(e){}b.textContent=SOM?"Som: ligado":"Som: desligado"}
   else $("#rl").hidden=true;
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#rl").hidden)$("#rl").hidden=true});
 init();
+// ===== Conta e sincronização com a nuvem (opcional; o app continua "local primeiro") =====
+(function(){
+const SYK="ficha-rpg-sync"+SUF,SEK="ficha-rpg-sessao"+SUF,enc=encodeURIComponent;
+const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")||d}catch(e){return d}};
+const gravaLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const novoSY=uid=>({uid:uid||"",chars:{},apagar:[],ignorar:[],ultima:"",decidiu:false});
+let SY=ler(SYK,null)||novoSY(),SE=ler(SEK,null);
+const salvaSY=()=>gravaLS(SYK,SY);
+const salvaSE=()=>{try{SE?localStorage.setItem(SEK,JSON.stringify(SE)):localStorage.removeItem(SEK)}catch(e){}};
+const st={txt:"",erro:false,rodando:false,again:false,pend:0,recup:false,msg:"",msgErro:false,reruns:0};
+const hs=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)+s.length.toString(36)};
+const hc=c=>hs(JSON.stringify(c));
+const vazia=c=>!c.name&&!c.portrait&&!(c.habs||[]).length&&!(c.itens||[]).length&&!Object.keys(c.attrs||{}).length&&!c.perfil&&!c.estilo&&!c.nex;
+const gravaDB=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+
+// ---------- Ambiente de testes: aviso visível ----------
+if(TESTE){document.title+=" (testes)";const b=document.createElement("div");b.textContent="AMBIENTE DE TESTES · dados separados do app real";b.style.cssText="background:#e5484d;color:#fff;text-align:center;font:700 12px system-ui,sans-serif;padding:4px";document.body.prepend(b)}
+
+// ---------- Rede ----------
+async function http(url,opt){const r=await fetch(url,opt);let j=null;try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j}}
+const AUTH=(p,corpo,tk,met)=>http(SB.url+"/auth/v1/"+p,{method:met||(corpo?"POST":"GET"),headers:Object.assign({apikey:SB.key,"Content-Type":"application/json"},tk?{Authorization:"Bearer "+tk}:{}),body:corpo?JSON.stringify(corpo):undefined});
+function defSessao(j){
+  SE={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),uid:j.user.id,email:j.user.email};
+  salvaSE();
+  if(SY.uid!==SE.uid){SY=novoSY(SE.uid);salvaSY()}
+}
+async function token(){
+  if(!SE)return null;
+  if(SE.expires_at*1000-Date.now()>60000)return SE.access_token;
+  const r=await AUTH("token?grant_type=refresh_token",{refresh_token:SE.refresh_token});
+  if(r.ok&&r.j&&r.j.access_token){
+    SE={access_token:r.j.access_token,refresh_token:r.j.refresh_token,expires_at:r.j.expires_at||Math.floor(Date.now()/1000)+(r.j.expires_in||3600),uid:SE.uid,email:SE.email};
+    salvaSE();return SE.access_token;
+  }
+  if(r.status>=400&&r.status<500){SE=null;salvaSE();st.txt="Sua sessão expirou. Entre de novo para voltar a sincronizar.";st.erro=true;rConta();return null}
+  throw new Error("servidor indisponível");
+}
+async function rest(met,path,corpo,prefer){
+  const tk=await token();if(!tk)throw new Error("semsessao");
+  const h={apikey:SB.key,Authorization:"Bearer "+tk,"Content-Type":"application/json"};if(prefer)h.Prefer=prefer;
+  const r=await http(SB.url+"/rest/v1/"+path,{method:met,headers:h,body:corpo?JSON.stringify(corpo):undefined});
+  if(!r.ok)throw new Error((r.j&&(r.j.message||r.j.hint))||"erro "+r.status);
+  return r.j;
+}
+
+// ---------- Sincronização ----------
+const novoCtx=()=>({mudou:false,trocouS:false,novas:0,aplicados:[]});
+function aplicar(c,d,ctx){Object.keys(c).forEach(k=>delete c[k]);Object.assign(c,d);ctx.aplicados.push(c.id);ctx.mudou=true;if(c===S)ctx.trocouS=true}
+function copia(dados,sufixo){
+  if(DB.chars.length>=MAX)return;
+  const n=Object.assign(def(),JSON.parse(JSON.stringify(dados)),{id:uid()});
+  n.name=(dados.name||"Sem nome")+" ("+sufixo+")";DB.chars.push(n);
+}
+function processa(r,ctx){
+  const id=r.local_id,m=SY.chars[id],c=DB.chars.find(x=>x.id===id);
+  if(!SY.ultima||r.atualizado_em>SY.ultima)SY.ultima=r.atualizado_em;
+  if(r.excluida){
+    if(c&&m&&hc(c)===m.hash){DB.chars=DB.chars.filter(x=>x!==c);delete SY.chars[id];ctx.mudou=true;if(c===S)ctx.trocouS=true}
+    else if(c&&m)m.base=r.atualizado_em;          // foi alterada aqui depois: prevalece e será reenviada
+    else if(m&&!c)delete SY.chars[id];
+    return;
+  }
+  const d=Object.assign(def(),r.dados,{id});
+  if(!c){
+    if(m&&SY.apagar.includes(id))return;           // apagada aqui; a exclusão ainda será enviada
+    DB.chars.push(d);SY.chars[id]={base:r.atualizado_em,hash:hc(d),mod:Date.parse(r.atualizado_em)||Date.now()};
+    ctx.mudou=true;ctx.novas++;return;
+  }
+  if(m&&m.base===r.atualizado_em)return;           // nada de novo na nuvem
+  const sujo=!m||hc(c)!==m.hash,igual=hc(c)===hc(d);
+  if(!sujo||igual){
+    if(!igual)aplicar(c,d,ctx);
+    SY.chars[id]={base:r.atualizado_em,hash:hc(c),mod:m?m.mod:Date.now()};
+    return;
+  }
+  // alterada aqui e na nuvem: vale a mais recente, e a outra versão vira cópia (nada se perde)
+  const remotoMaisNovo=!m||(Date.parse(r.atualizado_em)||0)>=m.mod;
+  if(remotoMaisNovo){
+    copia(c,"versão deste aparelho");aplicar(c,d,ctx);
+    SY.chars[id]={base:r.atualizado_em,hash:hc(c),mod:Date.parse(r.atualizado_em)||Date.now()};
+  }else{
+    copia(d,"versão da nuvem");m.base=r.atualizado_em;ctx.mudou=true;
+  }
+  st.again=true;
+}
+function fim(ctx){
+  if(ctx.novas){
+    DB.chars=DB.chars.filter(c=>!(vazia(c)&&!SY.chars[c.id]));   // some a ficha em branco de um aparelho novo
+    if(!DB.chars.includes(S)){S=DB.chars[0];DB.cur=S.id;ctx.trocouS=true}
+  }
+  if(!DB.chars.length){DB.chars.push(Object.assign(def(),{id:uid()}));S=DB.chars[0];DB.cur=S.id;ctx.trocouS=true}
+  if(!DB.chars.includes(S)){S=DB.chars.find(c=>c.id===DB.cur)||DB.chars[0];DB.cur=S.id;ctx.trocouS=true}
+  if(ctx.mudou){
+    gravaDB();
+    if(ctx.trocouS)init();
+    ctx.aplicados.forEach(id=>{const c=DB.chars.find(x=>x.id===id);if(c&&SY.chars[id])SY.chars[id].hash=hc(c)});
+    const sc=document.querySelector('[data-sec="chars"]');if(sc&&!sc.hidden)rChars();
+  }
+  salvaSY();
+}
+async function puxar(){
+  let q="fichas?select=local_id,dados,excluida,atualizado_em&order=atualizado_em.asc";
+  if(SY.ultima)q+="&atualizado_em=gt."+enc(SY.ultima);
+  const rows=await rest("GET",q),ctx=novoCtx();
+  rows.forEach(r=>processa(r,ctx));fim(ctx);
+}
+async function enviar(){
+  for(const id of SY.apagar.slice()){
+    const m=SY.chars[id];
+    SY.apagar=SY.apagar.filter(x=>x!==id);
+    if(!m)continue;
+    const r=await rest("PATCH","fichas?local_id=eq."+enc(id)+"&atualizado_em=eq."+enc(m.base),{excluida:true},"return=representation");
+    delete SY.chars[id];
+    if(!(r&&r.length)){SY.ultima="";st.again=true}   // foi alterada em outro aparelho: restaura
+    salvaSY();
+  }
+  const lista=DB.chars.filter(c=>!SY.ignorar.includes(c.id));
+  const novos=lista.filter(c=>!SY.chars[c.id]&&!vazia(c));
+  if(!SY.decidiu){if(novos.length)st.pend=novos.length;else{SY.decidiu=true;st.pend=0}}else st.pend=0;
+  for(const c of lista){
+    let m=SY.chars[c.id];
+    if(!m&&(vazia(c)||!SY.decidiu))continue;
+    const h=hc(c);
+    if(m&&m.hash===h)continue;
+    if(m&&!m.sujo){m.sujo=1;m.mod=Date.now();salvaSY()}   // (já marcada em marcaSujo; garante o caso raro)
+    const corpo={dados:c,excluida:false};
+    let r;
+    if(!m)r=await rest("POST","fichas?on_conflict=dono,local_id",Object.assign({local_id:c.id},corpo),"resolution=merge-duplicates,return=representation");
+    else r=await rest("PATCH","fichas?local_id=eq."+enc(c.id)+"&atualizado_em=eq."+enc(m.base),corpo,"return=representation");
+    if(r&&r[0]){SY.chars[c.id]={base:r[0].atualizado_em,hash:h,mod:m?m.mod:Date.now()};salvaSY()}
+    else{                                              // a nuvem mudou desde a última leitura: resolve o conflito
+      const rows=await rest("GET","fichas?local_id=eq."+enc(c.id)+"&select=local_id,dados,excluida,atualizado_em"),ctx=novoCtx();
+      if(rows[0])processa(rows[0],ctx);else delete SY.chars[c.id];
+      fim(ctx);st.again=true;
+    }
+  }
+}
+async function sincronizar(){
+  if(!SE)return;
+  if(st.rodando){st.again=true;return}
+  if(!navigator.onLine){st.txt="Sem internet. Tudo continua salvo neste aparelho.";st.erro=false;rConta(true);return}
+  st.rodando=true;st.txt="Sincronizando…";st.erro=false;rConta(true);
+  try{
+    await puxar();await enviar();
+    const h=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+    st.txt=st.pend?"Aguardando sua decisão sobre as fichas deste aparelho.":"Sincronizado às "+h+".";
+  }catch(e){
+    if(e.message!=="semsessao"){st.erro=true;st.txt="Não foi possível sincronizar agora ("+(e instanceof TypeError?"sem conexão com o servidor":e.message)+"). Suas fichas continuam salvas neste aparelho.";st.again=false}
+  }
+  st.rodando=false;
+  if(st.again&&st.reruns<4){st.again=false;st.reruns++;agendar(400)}else{st.again=false;st.reruns=0;rConta(true)}
+}
+let tmr;function agendar(ms){clearTimeout(tmr);tmr=setTimeout(sincronizar,ms==null?3000:ms)}
+function marcaSujo(){   // registra quando cada ficha mudou aqui, mesmo sem internet (serve para decidir conflitos)
+  let t=false;
+  DB.chars.forEach(c=>{const m=SY.chars[c.id];if(!m)return;const igual=hc(c)===m.hash;if(!igual&&!m.sujo){m.sujo=1;m.mod=Date.now();t=true}else if(igual&&m.sujo){delete m.sujo;t=true}});
+  if(t)salvaSY();
+}
+window.agendarSync=()=>{marcaSujo();if(SE)agendar()};
+window.syncApagar=id=>{if(SY.chars[id]&&!SY.apagar.includes(id)){SY.apagar.push(id);salvaSY()}};
+window.addEventListener("online",()=>{if(SE)agendar(500)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SE)agendar(500)});
+setInterval(()=>{if(SE&&!document.hidden)agendar(0)},90000);
+
+// ---------- Conta (tela) ----------
+function erroAuth(r){
+  const t=((r.j&&(r.j.msg||r.j.message||r.j.error_description||r.j.error))||"")+"";
+  if(/invalid login/i.test(t))return"E-mail ou senha incorretos.";
+  if(/already registered|already been registered/i.test(t))return"Este e-mail já tem conta. Use Entrar.";
+  if(/not confirmed/i.test(t))return"Confirme seu e-mail (veja a caixa de entrada) antes de entrar.";
+  if(/rate limit|too many/i.test(t))return"Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.";
+  if(/at least/i.test(t))return"A senha precisa ter pelo menos 6 caracteres.";
+  if(/signups? (are )?disabled|not allowed/i.test(t))return"Novos cadastros estão desativados no momento.";
+  return t||"Erro "+r.status+" ao falar com o servidor.";
+}
+function msg(t,erro){st.msg=t||"";st.msgErro=!!erro;const e=$("#ct-msg");if(e){e.textContent=st.msg;e.style.color=erro?"#ff6b6b":"var(--mut)"}}
+function rConta(suave){
+  const sec=document.querySelector('[data-sec="conta"]');if(!sec||sec.hidden)return;
+  const stEl=$("#ct-st");
+  if(suave&&(sec.querySelector("input")||stEl)&&stEl){stEl.textContent=st.txt;stEl.style.color=st.erro?"#ff6b6b":"var(--mut)";if(!!st.pend===!!sec.querySelector("[data-ct=enviar-sim]"))return}
+  const ign=SY.ignorar.filter(id=>DB.chars.some(c=>c.id===id)).length;
+  let h='<div class="h">Conta</div>';
+  if(st.recup){
+    h+='<small style="margin-bottom:10px">Escolha uma nova senha para a sua conta.</small><label class="f">Nova senha<input id="ct-nova" type="password" autocomplete="new-password"></label><button class="add" data-ct="novasenha">Salvar nova senha</button>';
+  }else if(!SE){
+    h+='<small style="margin-bottom:10px;line-height:1.35">Opcional. Entre para guardar suas fichas na nuvem e usá-las em outros aparelhos. Sem conta, tudo continua salvo só neste aparelho, como sempre. Entrar ou sair nunca apaga as fichas que já estão aqui.</small>'
+     +'<label class="f">E-mail<input id="ct-email" type="email" autocomplete="email" inputmode="email"></label>'
+     +'<label class="f" style="margin-top:8px">Senha<input id="ct-senha" type="password" autocomplete="current-password"></label>'
+     +'<button class="add" data-ct="entrar">Entrar</button><button class="ctx" data-ct="criar">Criar conta</button><button class="ctx" data-ct="esqueci">Esqueci a senha</button>';
+  }else{
+    h+='<div class="ctbox"><b>'+esc(SE.email||"")+'</b><small id="ct-st" style="margin-top:4px;color:'+(st.erro?"#ff6b6b":"var(--mut)")+'">'+esc(st.txt)+'</small></div>';
+    if(st.pend)h+='<div class="ctbox"><b>Fichas deste aparelho</b><small style="margin:4px 0 8px;line-height:1.35">Há '+st.pend+' personagem(ns) aqui que ainda não estão na sua conta. Enviar para a nuvem? Elas continuam neste aparelho de qualquer jeito.</small><button class="ctx" data-ct="enviar-sim" style="background:var(--acc);color:var(--on);border-color:var(--acc)">Enviar para a minha conta</button><button class="ctx" data-ct="enviar-nao">Agora não</button></div>';
+    if(ign)h+='<button class="ctx" data-ct="enviar-ign">Enviar as '+ign+' ficha(s) que deixei só neste aparelho</button>';
+    h+='<button class="add" data-ct="agora">Sincronizar agora</button><button class="ctx" data-ct="sair">Sair da conta</button><small style="margin-top:8px">Sair não apaga nenhuma ficha deste aparelho.</small>';
+  }
+  h+='<small id="ct-msg" style="margin-top:10px;line-height:1.35;color:'+(st.msgErro?"#ff6b6b":"var(--mut)")+'">'+esc(st.msg)+'</small>';
+  sec.innerHTML=h;
+}
+window.rConta=()=>rConta(false);
+async function entrar(criar){
+  const email=($("#ct-email")||{}).value,senha=($("#ct-senha")||{}).value;
+  if(!email||!email.trim()||!senha||senha.length<6){msg("Informe o e-mail e uma senha de pelo menos 6 caracteres.",true);return}
+  msg("Aguarde…");
+  try{
+    const r=criar?await AUTH("signup",{email:email.trim(),password:senha}):await AUTH("token?grant_type=password",{email:email.trim(),password:senha});
+    if(!r.ok){msg(erroAuth(r),true);return}
+    if(r.j&&r.j.access_token&&r.j.user){defSessao(r.j);st.txt="";msg("");rConta();agendar(0)}
+    else msg("Conta criada. Enviamos um e-mail de confirmação: abra o link e depois volte aqui para entrar.");
+  }catch(e){msg("Sem conexão com o servidor. Verifique a internet e tente de novo.",true)}
+}
+async function esqueci(){
+  const email=($("#ct-email")||{}).value;
+  if(!email||!email.trim()){msg("Digite seu e-mail no campo acima e toque em Esqueci a senha.",true);return}
+  msg("Aguarde…");
+  try{
+    const r=await AUTH("recover?redirect_to="+enc(location.origin+location.pathname),{email:email.trim()});
+    msg(r.ok?"Se este e-mail tiver conta, enviamos um link para criar uma nova senha.":erroAuth(r),!r.ok);
+  }catch(e){msg("Sem conexão com o servidor.",true)}
+}
+async function novaSenha(){
+  const s=($("#ct-nova")||{}).value;
+  if(!s||s.length<6){msg("A senha precisa ter pelo menos 6 caracteres.",true);return}
+  try{
+    const r=await AUTH("user",{password:s},SE&&SE.access_token,"PUT");
+    if(r.ok){st.recup=false;msg("Senha alterada.");rConta();agendar(0)}else msg(erroAuth(r),true);
+  }catch(e){msg("Sem conexão com o servidor.",true)}
+}
+function sair(){
+  const tk=SE&&SE.access_token;SE=null;salvaSE();st.txt="";st.erro=false;st.pend=0;
+  if(tk)AUTH("logout",{},tk).catch(()=>{});
+  msg("");rConta();
+}
+document.querySelector('[data-sec="conta"]').addEventListener("click",e=>{
+  const b=e.target.closest("[data-ct]");if(!b)return;
+  const a=b.dataset.ct;
+  if(a==="entrar")entrar(false);
+  else if(a==="criar")entrar(true);
+  else if(a==="esqueci")esqueci();
+  else if(a==="novasenha")novaSenha();
+  else if(a==="sair")sair();
+  else if(a==="agora")sincronizar();
+  else if(a==="enviar-sim"||a==="enviar-nao"){
+    if(a==="enviar-nao")DB.chars.filter(c=>!SY.chars[c.id]&&!vazia(c)).forEach(c=>SY.ignorar.push(c.id));
+    SY.decidiu=true;st.pend=0;salvaSY();rConta();sincronizar();
+  }else if(a==="enviar-ign"){SY.ignorar=[];salvaSY();rConta();sincronizar()}
+});
+
+// ---------- Ao abrir: links de e-mail (confirmação/recuperação) e primeira sincronização ----------
+(async function(){
+  const h=new URLSearchParams(location.hash.replace(/^#/,"")),at=h.get("access_token"),ty=h.get("type");
+  if(at&&ty){
+    try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+    try{
+      const u=await AUTH("user",null,at);
+      if(u.ok&&u.j&&u.j.id){
+        defSessao({access_token:at,refresh_token:h.get("refresh_token"),expires_at:+h.get("expires_at")||0,expires_in:+h.get("expires_in")||3600,user:u.j});
+        if(ty==="recovery")st.recup=true;
+        showSec("conta");if(!st.recup)agendar(0);return;
+      }
+    }catch(e){}
+    showSec("conta");msg("Esse link expirou ou já foi usado. Tente entrar ou peça um novo.",true);return;
+  }
+  if(h.get("error_description")){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}showSec("conta");msg((h.get("error_description")||"").replace(/\+/g," "),true);return}
+  if(SE)agendar(1500);
+})();
+})();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})})}</script>
 </body>
