@@ -136,6 +136,27 @@ details button{margin:8px 6px 0 0;padding:8px 12px;border-radius:8px;border:1px 
 .ctbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
 .ctx{padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:700;margin:6px 6px 0 0}
 .snd{margin-left:auto;font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--mut);font-weight:700}
+.cmc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;color:var(--text);font:inherit;cursor:pointer}
+.cmc b{display:block;font-size:16px}
+.cmb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.cmb button{padding:11px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:800;font-size:14px}
+.cmb button[disabled]{opacity:.5}
+.cmp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.cmh{display:flex;align-items:center;gap:8px}
+.cmh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmch{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px}
+.cmch>div{flex:1;min-width:0}
+.cmch b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmst{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.cmst span{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;color:#fff}
+.cmbtn{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:700;font-size:13px}
+.cmbtn.pr{background:var(--acc);color:var(--on);border-color:var(--acc)}
+#mbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:2px solid var(--acc)}
+#mbar>span{flex:1;min-width:0;font-size:13px;line-height:1.25}
+#mbar b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.vendo main{padding-bottom:96px}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;max-width:616px;margin:0 auto;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--acc);color:var(--text);font-size:14px;box-shadow:0 4px 18px #0006;cursor:pointer}
+body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
@@ -175,9 +196,13 @@ details button{margin:8px 6px 0 0;padding:8px 12px;border-radius:8px;border:1px 
 <section data-sec="habs" hidden></section>
 <section data-sec="itens" hidden></section>
 <section data-sec="conta" hidden></section>
+<section data-sec="camps" hidden></section>
+<section data-sec="camp" hidden></section>
 </main>
-<aside id="dr" hidden><button class="scrim" data-close aria-label="Fechar menu"></button><div class="panel"><b>Menu</b><button class="mi" data-go="chars">Personagens</button><button class="mi" data-go="conta" style="margin-top:8px">Conta e nuvem</button></div></aside>
+<aside id="dr" hidden><button class="scrim" data-close aria-label="Fechar menu"></button><div class="panel"><b>Menu</b><button class="mi" data-go="chars">Personagens</button><button class="mi" data-go="camps" style="margin-top:8px">Campanhas</button><button class="mi" data-go="conta" style="margin-top:8px">Conta e nuvem</button></div></aside>
 <aside id="rl" hidden role="dialog" aria-modal="true" aria-label="Rolagem de dados"><button class="scrim" data-rclose aria-label="Fechar"></button><div class="sheet" id="rs"></div></aside>
+<div id="mbar" hidden><span><b id="mbtxt"></b><small id="mbst"></small></span><button class="cmbtn" id="mbvolta">Voltar à campanha</button></div>
+<div id="toast" role="status" hidden></div>
 <script>
 const TESTE=/testes/i.test(location.pathname)||location.hostname==="localhost"||location.hostname==="127.0.0.1",SUF=TESTE?"-teste":"";
 const KEY="ficha-rpg"+SUF+"-v2",OLD="ficha-rpg"+SUF+"-v1",MAX=30,DICE=[2,4,6,8,10,12,20],$=s=>document.querySelector(s);
@@ -201,7 +226,7 @@ if(!DB||!Array.isArray(DB.chars)){
 if(!DB.chars.length)DB.chars.push({});
 DB.chars=DB.chars.map(c=>Object.assign(def(),c,{id:c.id||uid()}));
 S=DB.chars.find(c=>c.id===DB.cur)||DB.chars[0];DB.cur=S.id;
-let tm;const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(DB));$("#warn").hidden=true}catch(e){$("#warn").hidden=false}try{window.agendarSync&&window.agendarSync()}catch(_){}},250)};
+let tm;const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(window.modoRemoto&&window.modoRemoto()){window.remotoSalvar();return}try{localStorage.setItem(KEY,JSON.stringify(DB));$("#warn").hidden=true}catch(e){$("#warn").hidden=false}try{window.agendarSync&&window.agendarSync()}catch(_){}},250)};
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 
 function die(n,sz,val){
@@ -327,9 +352,12 @@ $("#file").addEventListener("change",e=>{
     S.portrait=c.toDataURL("image/jpeg",.75);setPortrait();save()};im.src=r.result};r.readAsDataURL(f);
 });
 function showSec(n){
-  document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("on",b.dataset.tab===n);b.hidden=n==="chars"||n==="conta"});
+  if(window.modoRemoto&&window.modoRemoto()&&(n==="chars"||n==="conta"||n==="camps"||n==="camp"))window.encerraRemoto();
+  document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("on",b.dataset.tab===n);b.hidden=n==="chars"||n==="conta"||n==="camps"||n==="camp"});
   document.querySelectorAll("[data-sec]").forEach(x=>x.hidden=x.dataset.sec!==n);
-  if(n==="chars")rChars();if(n==="conta"&&window.rConta)window.rConta();window.scrollTo(0,0);
+  if(n==="chars")rChars();if(n==="conta"&&window.rConta)window.rConta();if(n==="camps"&&window.rCamps)window.rCamps();
+  if(window.atualizaMbar)window.atualizaMbar(n);
+  window.scrollTo(0,0);
 }
 function setCur(id){const c=DB.chars.find(x=>x.id===id);if(!c)return;S=c;DB.cur=id;save();init();showSec("ficha")}
 function rChars(){
@@ -566,7 +594,8 @@ async function rest(met,path,corpo,prefer){
 }
 
 // ---------- Sincronização ----------
-const novoCtx=()=>({mudou:false,trocouS:false,novas:0,aplicados:[]});
+const novoCtx=()=>({mudou:false,trocouS:false,novas:0,aplicados:[],avisos:[]});
+const emRemoto=()=>!!(window.modoRemoto&&window.modoRemoto());
 function aplicar(c,d,ctx){Object.keys(c).forEach(k=>delete c[k]);Object.assign(c,d);ctx.aplicados.push(c.id);ctx.mudou=true;if(c===S)ctx.trocouS=true}
 function copia(dados,sufixo){
   if(DB.chars.length>=MAX)return;
@@ -590,6 +619,7 @@ function processa(r,ctx){
   }
   if(m&&m.base===r.atualizado_em)return;           // nada de novo na nuvem
   const sujo=!m||hc(c)!==m.hash,igual=hc(c)===hc(d);
+  if(r.editada_por&&SE&&r.editada_por!==SE.uid&&!igual)ctx.avisos.push(d.name||"Sem nome");
   if(!sujo||igual){
     if(!igual)aplicar(c,d,ctx);
     SY.chars[id]={base:r.atualizado_em,hash:hc(c),mod:m?m.mod:Date.now()};
@@ -608,10 +638,10 @@ function processa(r,ctx){
 function fim(ctx){
   if(ctx.novas){
     DB.chars=DB.chars.filter(c=>!(vazia(c)&&!SY.chars[c.id]));   // some a ficha em branco de um aparelho novo
-    if(!DB.chars.includes(S)){S=DB.chars[0];DB.cur=S.id;ctx.trocouS=true}
+    if(!emRemoto()&&!DB.chars.includes(S)){S=DB.chars[0];DB.cur=S.id;ctx.trocouS=true}
   }
   if(!DB.chars.length){DB.chars.push(Object.assign(def(),{id:uid()}));S=DB.chars[0];DB.cur=S.id;ctx.trocouS=true}
-  if(!DB.chars.includes(S)){S=DB.chars.find(c=>c.id===DB.cur)||DB.chars[0];DB.cur=S.id;ctx.trocouS=true}
+  if(!emRemoto()&&!DB.chars.includes(S)){S=DB.chars.find(c=>c.id===DB.cur)||DB.chars[0];DB.cur=S.id;ctx.trocouS=true}
   if(ctx.mudou){
     gravaDB();
     if(ctx.trocouS)init();
@@ -619,9 +649,10 @@ function fim(ctx){
     const sc=document.querySelector('[data-sec="chars"]');if(sc&&!sc.hidden)rChars();
   }
   salvaSY();
+  if(ctx.avisos.length&&window.mostraToast)window.mostraToast(ctx.avisos.length>1?"O mestre alterou "+ctx.avisos.length+" das suas fichas.":"O mestre alterou a ficha “"+ctx.avisos[0]+"”.");
 }
 async function puxar(){
-  let q="fichas?select=local_id,dados,excluida,atualizado_em&order=atualizado_em.asc";
+  let q="fichas?select=local_id,dados,excluida,atualizado_em,editada_por&dono=eq."+enc(SE.uid)+"&order=atualizado_em.asc";
   if(SY.ultima)q+="&atualizado_em=gt."+enc(SY.ultima);
   const rows=await rest("GET",q),ctx=novoCtx();
   rows.forEach(r=>processa(r,ctx));fim(ctx);
@@ -631,7 +662,7 @@ async function enviar(){
     const m=SY.chars[id];
     SY.apagar=SY.apagar.filter(x=>x!==id);
     if(!m)continue;
-    const r=await rest("PATCH","fichas?local_id=eq."+enc(id)+"&atualizado_em=eq."+enc(m.base),{excluida:true},"return=representation");
+    const r=await rest("PATCH","fichas?dono=eq."+enc(SE.uid)+"&local_id=eq."+enc(id)+"&atualizado_em=eq."+enc(m.base),{excluida:true},"return=representation");
     delete SY.chars[id];
     if(!(r&&r.length)){SY.ultima="";st.again=true}   // foi alterada em outro aparelho: restaura
     salvaSY();
@@ -648,10 +679,10 @@ async function enviar(){
     const corpo={dados:c,excluida:false};
     let r;
     if(!m)r=await rest("POST","fichas?on_conflict=dono,local_id",Object.assign({local_id:c.id},corpo),"resolution=merge-duplicates,return=representation");
-    else r=await rest("PATCH","fichas?local_id=eq."+enc(c.id)+"&atualizado_em=eq."+enc(m.base),corpo,"return=representation");
+    else r=await rest("PATCH","fichas?dono=eq."+enc(SE.uid)+"&local_id=eq."+enc(c.id)+"&atualizado_em=eq."+enc(m.base),corpo,"return=representation");
     if(r&&r[0]){SY.chars[c.id]={base:r[0].atualizado_em,hash:h,mod:m?m.mod:Date.now()};salvaSY()}
     else{                                              // a nuvem mudou desde a última leitura: resolve o conflito
-      const rows=await rest("GET","fichas?local_id=eq."+enc(c.id)+"&select=local_id,dados,excluida,atualizado_em"),ctx=novoCtx();
+      const rows=await rest("GET","fichas?dono=eq."+enc(SE.uid)+"&local_id=eq."+enc(c.id)+"&select=local_id,dados,excluida,atualizado_em,editada_por"),ctx=novoCtx();
       if(rows[0])processa(rows[0],ctx);else delete SY.chars[c.id];
       fim(ctx);st.again=true;
     }
@@ -726,7 +757,7 @@ async function entrar(criar){
   try{
     const r=criar?await AUTH("signup",{email:email.trim(),password:senha}):await AUTH("token?grant_type=password",{email:email.trim(),password:senha});
     if(!r.ok){msg(erroAuth(r),true);return}
-    if(r.j&&r.j.access_token&&r.j.user){defSessao(r.j);st.txt="";msg("");rConta();agendar(0)}
+    if(r.j&&r.j.access_token&&r.j.user){defSessao(r.j);st.txt="";msg("");rConta();agendar(0);if(ler(CK_CONV,null))tentaConvite()}
     else msg("Conta criada. Enviamos um e-mail de confirmação: abra o link e depois volte aqui para entrar.");
   }catch(e){msg("Sem conexão com o servidor. Verifique a internet e tente de novo.",true)}
 }
@@ -748,6 +779,7 @@ async function novaSenha(){
   }catch(e){msg("Sem conexão com o servidor.",true)}
 }
 function sair(){
+  if(REM)window.encerraRemoto();CP.lista=null;CP.painel=null;CP.atual=null;
   const tk=SE&&SE.access_token;SE=null;salvaSE();st.txt="";st.erro=false;st.pend=0;
   if(tk)AUTH("logout",{},tk).catch(()=>{});
   msg("");rConta();
@@ -767,8 +799,316 @@ document.querySelector('[data-sec="conta"]').addEventListener("click",e=>{
   }else if(a==="enviar-ign"){SY.ignorar=[];salvaSY();rConta();sincronizar()}
 });
 
+// ---------- Campanhas (fase 2) ----------
+const CK_CONV="ficha-rpg-convite"+SUF;
+const CP={lista:null,atual:null,painel:null,novo:false,link:false,pick:false,conf:"",msg:"",msgErro:false,busy:false};
+let REM=null;   // ficha de um jogador aberta pelo mestre: {camp,dono,local,base,hash,nome,tmr,busy,again}
+function cmErro(e){
+  const t=(e&&e.message)||"";
+  if(e instanceof TypeError)return"Sem conexão com o servidor.";
+  if(/convite_invalido/.test(t))return"Convite inválido ou desativado. Peça um novo link ao mestre.";
+  if(/campanha_cheia/.test(t))return"Esta campanha já tem o máximo de 20 jogadores.";
+  if(/limite_campanhas/.test(t))return"Você já tem 20 campanhas, que é o limite.";
+  if(/semsessao|sem_sessao/.test(t))return"Entre na sua conta para usar campanhas.";
+  if(/foreign key/i.test(t))return"A ficha ainda não está na nuvem. Toque em Sincronizar agora (Conta e nuvem) e tente de novo.";
+  if(/find the function|schema cache|does not exist/i.test(t))return"O servidor ainda não tem as tabelas de campanha. Rode o SQL da fase 2 no Supabase.";
+  return t||"Erro inesperado.";
+}
+function cmMsg(t,erro){CP.msg=t||"";CP.msgErro=!!erro;document.querySelectorAll(".cmmsg").forEach(e=>{e.textContent=CP.msg;e.style.color=erro?"#ff6b6b":"var(--mut)"})}
+const cmMsgHtml=()=>'<small class="cmmsg" style="margin-top:10px;line-height:1.35;color:'+(CP.msgErro?"#ff6b6b":"var(--mut)")+'">'+esc(CP.msg)+'</small>';
+const apelidoEmail=()=>((SE&&SE.email)||"").split("@")[0].slice(0,40);
+const linkConvite=cod=>location.origin+location.pathname+"?convite="+cod;
+
+// --- aviso discreto ---
+let tmToast;
+window.mostraToast=t=>{const e=$("#toast");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(tmToast);tmToast=setTimeout(()=>{e.hidden=true},9000)};
+$("#toast").addEventListener("click",()=>{$("#toast").hidden=true});
+
+// --- lista de campanhas ---
+async function carregaCamps(){
+  try{CP.lista=await rest("GET","campanhas?select=id,nome,descricao,mestre,criado_em&order=criado_em.desc")}
+  catch(e){CP.lista=[];cmMsg(cmErro(e),true)}
+  rCamps();
+}
+function rCamps(){
+  const sec=document.querySelector('[data-sec="camps"]');if(!sec||sec.hidden)return;
+  let h='<div class="h">Campanhas</div>';
+  if(!SE){
+    sec.innerHTML=h+'<p class="empty">Entre na sua conta para criar campanhas ou participar de uma. Suas fichas continuam funcionando normalmente sem conta.</p><button class="add" data-cm="conta">Ir para Conta e nuvem</button>';
+    return;
+  }
+  if(CP.lista===null){sec.innerHTML=h+'<p class="empty">Carregando…</p>';carregaCamps();return}
+  if(CP.novo){
+    h+='<div class="ctbox"><label class="f">Nome da campanha<input id="cm-nome" maxlength="80"></label><label class="f" style="margin-top:8px">Descrição (opcional)<textarea id="cm-desc" rows="3" maxlength="1000"></textarea></label><button class="add" data-cm="cria">Criar campanha</button><button class="cmbtn" data-cm="cancela">Cancelar</button></div>';
+  }else h+='<button class="add" data-cm="novo">Nova campanha</button>';
+  h+='<div class="ctbox"><label class="f">Entrar com um convite<input id="cm-cod" placeholder="Cole o link ou o código" autocapitalize="off" autocomplete="off"></label><button class="cmbtn pr" data-cm="entra" style="margin-top:8px">Entrar na campanha</button></div>';
+  const m=CP.lista.filter(c=>c.mestre===SE.uid),j=CP.lista.filter(c=>c.mestre!==SE.uid);
+  const card=c=>'<button class="cmc" data-cm="abrir" data-id="'+esc(c.id)+'"><b>'+esc(c.nome)+'</b>'+(c.descricao?'<small>'+esc(c.descricao.length>110?c.descricao.slice(0,110)+"…":c.descricao)+'</small>':'')+'</button>';
+  if(m.length)h+='<div class="h">Como mestre</div>'+m.map(card).join("");
+  if(j.length)h+='<div class="h">Como jogador</div>'+j.map(card).join("");
+  if(!m.length&&!j.length)h+='<p class="empty">Você ainda não está em nenhuma campanha.</p>';
+  sec.innerHTML=h+cmMsgHtml();
+}
+async function criaCamp(){
+  const nome=(($("#cm-nome")||{}).value||"").trim(),desc=(($("#cm-desc")||{}).value||"").trim();
+  if(!nome){cmMsg("Dê um nome à campanha.",true);return}
+  if(CP.busy)return;CP.busy=true;
+  try{
+    const r=await rest("POST","campanhas",{nome:nome.slice(0,80),descricao:desc.slice(0,1000)},"return=representation");
+    CP.busy=false;CP.novo=false;CP.lista=null;
+    await abreCamp(r[0].id,"Campanha criada. Toque em Convidar jogadores para enviar o link.");
+  }catch(e){CP.busy=false;cmMsg(cmErro(e),true)}
+}
+async function entraCod(){
+  const v=(($("#cm-cod")||{}).value||"").trim(),m=v.match(/convite=([a-z0-9]+)/i),cod=(m?m[1]:v).toLowerCase();
+  if(!cod){cmMsg("Cole o link ou o código do convite.",true);return}
+  try{
+    const r=await rest("POST","rpc/entrar_campanha",{p_codigo:cod,p_apelido:apelidoEmail()});
+    CP.lista=null;
+    await abreCamp(r.id,r.mestre?"Você é o mestre desta campanha.":"Você entrou na campanha. Escolha um personagem para levar.");
+  }catch(e){cmMsg(cmErro(e),true)}
+}
+async function tentaConvite(){
+  const cod=ler(CK_CONV,null);if(!cod||!SE)return;
+  try{
+    const r=await rest("POST","rpc/entrar_campanha",{p_codigo:cod,p_apelido:apelidoEmail()});
+    try{localStorage.removeItem(CK_CONV)}catch(e){}
+    CP.lista=null;
+    await abreCamp(r.id,r.mestre?"Você é o mestre desta campanha.":"Você entrou na campanha. Escolha um personagem para levar.");
+  }catch(e){
+    if(e.message==="semsessao"||e instanceof TypeError)return;   // tenta de novo na próxima abertura
+    try{localStorage.removeItem(CK_CONV)}catch(_){}
+    showSec("camps");cmMsg(cmErro(e),true);
+  }
+}
+
+// --- tela da campanha ---
+async function abreCamp(id,m){
+  CP.atual=id;CP.painel=null;CP.link=false;CP.pick=false;CP.conf="";CP.msg=m||"";CP.msgErro=false;
+  showSec("camp");rCamp();
+  await carregaPainel();
+}
+async function carregaPainel(){
+  if(!CP.atual)return;
+  try{
+    const p=await rest("POST","rpc/campanha_painel",{p_campanha:CP.atual});
+    if(!p){CP.atual=null;CP.lista=null;showSec("camps");cmMsg("Você não tem acesso a essa campanha.",true);return}
+    CP.painel=p;
+  }catch(e){CP.msg=cmErro(e);CP.msgErro=true}
+  rCamp();
+}
+const chipV=t=>t===null||t===undefined||t===""?"—":esc(t);
+const chips=x=>'<div class="cmst"><span style="background:#e5484d">Vida '+chipV(x.vida_c)+'/'+chipV(x.vida_m)+'</span><span style="background:#d9822b">Nocaute '+chipV(x.noc_c)+'/'+chipV(x.noc_m)+'</span><span style="background:#5b6cf0">Det. '+chipV(x.pd_c)+'/'+chipV(x.pd_m)+'</span></div>';
+function linhaPers(x,acoes){
+  const sub=[x.perfil,x.nex?"NEX "+x.nex:""].filter(Boolean).map(esc).join(" · ");
+  return '<div class="cmch"><div><b>'+esc(x.nome||"Sem nome")+'</b>'+(sub?'<small>'+sub+'</small>':'')+chips(x)+'</div>'+acoes+'</div>';
+}
+const btnAbrir=x=>'<button class="cmbtn pr" data-cm="ficha" data-o="'+esc(x.dono)+'" data-l="'+esc(x.local_id)+'">Abrir</button>';
+const btnTirar=x=>'<button class="cmbtn" data-cm="tirar" data-o="'+esc(x.dono)+'" data-l="'+esc(x.local_id)+'">Tirar</button>';
+const confirma=(txt,sim,extra)=>'<div class="cfm"><span>'+txt+'</span><button data-cm="'+sim+'" '+(extra||"")+' style="background:#e5484d;border-color:#e5484d;color:#fff">Confirmar</button><button data-cm="cancelac">Cancelar</button></div>';
+function pickerHtml(p){
+  const meus=new Set(p.personagens.filter(x=>x.dono===SE.uid).map(x=>x.local_id));
+  const l=DB.chars.filter(c=>!vazia(c)&&!meus.has(c.id));
+  let h='<div class="ctbox"><b>Escolha o personagem</b>';
+  if(!l.length)h+='<small style="margin-top:6px;line-height:1.35">Não há personagens disponíveis. Crie ou preencha um em Menu > Personagens.</small>';
+  else h+=l.map(c=>'<div class="cmch"><div><b>'+esc(c.name||"Sem nome")+'</b><small>'+esc([c.perfil,c.nex?"NEX "+c.nex:""].filter(Boolean).join(" · "))+'</small></div><button class="cmbtn pr" data-cm="addp" data-l="'+esc(c.id)+'">Adicionar</button></div>').join("");
+  return h+'</div>';
+}
+function rCamp(){
+  const sec=document.querySelector('[data-sec="camp"]');if(!sec||sec.hidden)return;
+  const p=CP.painel;
+  let h='<button class="cmbtn" data-cm="lista" style="margin-top:10px">← Campanhas</button>';
+  if(!p){
+    sec.innerHTML=h+(CP.msgErro?'<p class="empty">'+esc(CP.msg)+'</p><button class="add" data-cm="atualiza">Tentar de novo</button>':'<p class="empty">Carregando…</p>');
+    return;
+  }
+  h+='<div class="h">'+esc(p.nome)+'</div>';
+  if(p.descricao)h+='<p style="margin:0 0 8px;white-space:pre-wrap">'+esc(p.descricao)+'</p>';
+  const meus=p.personagens.filter(x=>x.dono===SE.uid);
+  if(p.mestre){
+    h+='<div class="cmb"><button data-cm="convite">Convidar jogadores</button><button data-cm="pick">Adicionar personagens</button><button disabled title="Chega na fase 2.1">Combate (em breve)</button><button data-cm="atualiza">Atualizar</button></div>';
+    if(CP.link){
+      const lk=linkConvite(p.codigo);
+      h+='<div class="ctbox"><b>Link de convite</b>';
+      if(p.convite_ativo){
+        h+='<input id="cm-link" readonly value="'+esc(lk)+'" style="margin-top:8px"><div style="margin-top:8px"><button class="cmbtn pr" data-cm="copia">Copiar</button> '+(navigator.share?'<button class="cmbtn" data-cm="compartilha">Compartilhar</button> ':'')+'<button class="cmbtn" data-cm="novolink">Gerar novo link</button> <button class="cmbtn" data-cm="revoga">Desativar</button></div>'
+         +'<small style="margin-top:8px;line-height:1.35">Quem abrir o link entra na campanha e escolhe um personagem para levar. Gerar um novo link invalida o anterior.</small>';
+      }else h+='<small style="margin:6px 0 8px;line-height:1.35">O convite está desativado: ninguém novo consegue entrar.</small><button class="cmbtn pr" data-cm="novolink">Gerar novo link</button>';
+      h+='</div>';
+    }
+    if(CP.pick)h+=pickerHtml(p);
+    h+='<div class="h">Jogadores</div>';
+    if(!p.jogadores.length)h+='<p class="empty" style="margin:8px 0">Ninguém entrou ainda. Use Convidar jogadores.</p>';
+    p.jogadores.forEach(j=>{
+      const ps=p.personagens.filter(x=>x.dono===j.user_id);
+      h+='<div class="cmp"><div class="cmh"><b>'+esc(j.apelido||"Jogador")+'</b><button class="cmbtn" data-cm="rem" data-u="'+esc(j.user_id)+'">Remover</button></div>';
+      if(CP.conf==="rem:"+j.user_id)h+=confirma("Remover este jogador e os personagens dele da campanha?","remsim",'data-u="'+esc(j.user_id)+'"');
+      h+=ps.length?ps.map(x=>linhaPers(x,btnAbrir(x))).join(""):'<small style="margin-top:6px">Ainda não escolheu um personagem.</small>';
+      h+='</div>';
+    });
+    h+='<div class="h">Seus personagens</div>';
+    h+=meus.length?meus.map(x=>linhaPers(x,btnAbrir(x)+btnTirar(x))).join(""):'<p class="empty" style="margin:8px 0">Nenhum personagem seu na campanha. Use Adicionar personagens.</p>';
+    h+='<div style="margin-top:24px"><button class="cmbtn" data-cm="excluir">Excluir campanha</button></div>';
+    if(CP.conf==="del")h+=confirma("Excluir a campanha? Os jogadores perdem o acesso. As fichas não são apagadas.","excluirsim");
+  }else{
+    h+='<div class="ctbox"><label class="f">Seu nome na campanha<input id="cm-ap" maxlength="40" value="'+esc(p.meu_apelido||"")+'"></label><button class="cmbtn pr" data-cm="apelido" style="margin-top:8px">Salvar nome</button></div>';
+    h+='<div class="h">Seus personagens</div>';
+    h+=meus.length?meus.map(x=>linhaPers(x,btnTirar(x))).join(""):'<p class="empty" style="margin:8px 0">Você ainda não levou nenhum personagem.</p>';
+    h+='<button class="add" data-cm="pick">Adicionar personagem</button>';
+    if(CP.pick)h+=pickerHtml(p);
+    h+='<small style="line-height:1.35">Enquanto um personagem estiver na campanha, o mestre pode ver e editar a ficha dele. Você pode tirá-lo quando quiser.</small>';
+    h+='<div class="cmb"><button data-cm="atualiza">Atualizar</button><button data-cm="sair">Sair da campanha</button></div>';
+    if(CP.conf==="sair")h+=confirma("Sair da campanha? Seus personagens saem dela junto.","sairsim");
+  }
+  sec.innerHTML=h+cmMsgHtml();
+}
+
+// --- ações ---
+async function garanteNuvem(c){
+  if(SY.chars[c.id])return;
+  const r=await rest("POST","fichas?on_conflict=dono,local_id",{local_id:c.id,dados:c,excluida:false},"resolution=merge-duplicates,return=representation");
+  if(!(r&&r[0]))throw new Error("Não foi possível enviar a ficha para a nuvem.");
+  SY.chars[c.id]={base:r[0].atualizado_em,hash:hc(c),mod:Date.now()};
+  SY.ignorar=SY.ignorar.filter(x=>x!==c.id);
+  salvaSY();
+}
+async function addPers(id){
+  const c=DB.chars.find(x=>x.id===id);if(!c||CP.busy)return;
+  CP.busy=true;CP.msg="";
+  try{
+    await garanteNuvem(c);
+    await rest("POST","campanha_personagens",{campanha_id:CP.atual,dono:SE.uid,local_id:c.id},"resolution=ignore-duplicates");
+    CP.msg="“"+(c.name||"Sem nome")+"” foi adicionado à campanha.";CP.msgErro=false;CP.pick=false;
+    agendar(0);
+  }catch(e){CP.msg=cmErro(e);CP.msgErro=true}
+  CP.busy=false;await carregaPainel();
+}
+async function chama(fn,okMsg){
+  if(CP.busy)return;CP.busy=true;CP.msg="";
+  try{await fn();CP.msg=okMsg||"";CP.msgErro=false}catch(e){CP.msg=cmErro(e);CP.msgErro=true}
+  CP.busy=false;await carregaPainel();
+}
+async function copiaLink(){
+  const lk=linkConvite(CP.painel.codigo);let ok=false;
+  try{await navigator.clipboard.writeText(lk);ok=true}catch(e){const i=$("#cm-link");if(i){i.focus();i.select();try{ok=document.execCommand("copy")}catch(_){}}}
+  cmMsg(ok?"Link copiado.":"Selecione o link acima e copie.",!ok);
+}
+async function acao(a,b){
+  const d=b.dataset;
+  if(a==="conta"){showSec("conta");return}
+  if(a==="lista"){CP.lista=null;CP.msg="";showSec("camps");return}
+  if(a==="novo"){CP.novo=true;rCamps();return}
+  if(a==="cancela"){CP.novo=false;rCamps();return}
+  if(a==="cria")return criaCamp();
+  if(a==="entra")return entraCod();
+  if(a==="abrir")return abreCamp(d.id);
+  if(a==="atualiza"){CP.msg="";return carregaPainel()}
+  if(a==="convite"){CP.link=!CP.link;rCamp();return}
+  if(a==="pick"){CP.pick=!CP.pick;rCamp();return}
+  if(a==="copia")return copiaLink();
+  if(a==="compartilha"){try{await navigator.share({title:"Convite para a campanha "+CP.painel.nome,text:"Entre na campanha “"+CP.painel.nome+"”:",url:linkConvite(CP.painel.codigo)})}catch(e){}return}
+  if(a==="revoga")return chama(()=>rest("PATCH","campanhas?id=eq."+enc(CP.atual),{convite_ativo:false}),"Convite desativado.");
+  if(a==="novolink"){CP.link=true;return chama(()=>rest("POST","rpc/renovar_convite",{p_campanha:CP.atual}),"Novo link gerado. O anterior não funciona mais.")}
+  if(a==="addp")return addPers(d.l);
+  if(a==="tirar")return chama(()=>rest("DELETE","campanha_personagens?campanha_id=eq."+enc(CP.atual)+"&dono=eq."+enc(d.o)+"&local_id=eq."+enc(d.l)),"Personagem tirado da campanha.");
+  if(a==="rem"){CP.conf="rem:"+d.u;rCamp();return}
+  if(a==="remsim"){CP.conf="";return chama(()=>rest("POST","rpc/remover_membro",{p_campanha:CP.atual,p_user:d.u}),"Jogador removido.")}
+  if(a==="sair"){CP.conf="sair";rCamp();return}
+  if(a==="sairsim"){
+    if(CP.busy)return;CP.busy=true;
+    try{await rest("POST","rpc/remover_membro",{p_campanha:CP.atual,p_user:SE.uid});CP.busy=false;CP.atual=null;CP.painel=null;CP.conf="";CP.lista=null;showSec("camps");cmMsg("Você saiu da campanha.");}
+    catch(e){CP.busy=false;cmMsg(cmErro(e),true)}
+    return;
+  }
+  if(a==="excluir"){CP.conf="del";rCamp();return}
+  if(a==="excluirsim"){
+    if(CP.busy)return;CP.busy=true;
+    try{await rest("DELETE","campanhas?id=eq."+enc(CP.atual));CP.busy=false;CP.atual=null;CP.painel=null;CP.conf="";CP.lista=null;showSec("camps");cmMsg("Campanha excluída.")}
+    catch(e){CP.busy=false;cmMsg(cmErro(e),true)}
+    return;
+  }
+  if(a==="cancelac"){CP.conf="";rCamp();return}
+  if(a==="apelido"){const v=(($("#cm-ap")||{}).value||"").trim();return chama(()=>rest("POST","rpc/definir_apelido",{p_campanha:CP.atual,p_apelido:v}),"Nome salvo.")}
+  if(a==="ficha")return abreFicha(d.o,d.l);
+}
+["camps","camp"].forEach(n=>document.querySelector('[data-sec="'+n+'"]').addEventListener("click",e=>{
+  const b=e.target.closest("[data-cm]");if(b&&!b.disabled)acao(b.dataset.cm,b);
+}));
+
+// --- mestre abre e edita a ficha de um jogador ---
+window.modoRemoto=()=>!!REM;
+window.atualizaMbar=n=>{
+  const on=!!REM&&(n==="ficha"||n==="habs"||n==="itens");
+  $("#mbar").hidden=!on;document.body.classList.toggle("vendo",on);
+};
+const mbSt=(t,erro)=>{const e=$("#mbst");if(e){e.textContent=t||"";e.style.color=erro?"#ff6b6b":"var(--mut)"}};
+async function abreFicha(dono,local){
+  if(dono===SE.uid){const c=DB.chars.find(x=>x.id===local);if(c){setCur(c.id);return}}
+  if(CP.busy)return;CP.busy=true;CP.msg="";
+  try{
+    const rows=await rest("GET","fichas?dono=eq."+enc(dono)+"&local_id=eq."+enc(local)+"&select=local_id,dados,excluida,atualizado_em");
+    if(!rows.length||rows[0].excluida){CP.msg="Essa ficha não está mais disponível.";CP.msgErro=true;CP.busy=false;await carregaPainel();return}
+    clearTimeout(tm);gravaDB();if(window.agendarSync)window.agendarSync();   // fecha o que estava pendente na sua própria ficha
+    const j=(CP.painel&&CP.painel.jogadores||[]).find(x=>x.user_id===dono);
+    REM={camp:CP.atual,dono:dono,local:local,base:rows[0].atualizado_em,hash:"",nome:(j&&j.apelido)||"Jogador",tmr:0,busy:false,again:false};
+    S=Object.assign(def(),rows[0].dados,{id:local});
+    init();REM.hash=hc(S);
+    $("#mbtxt").textContent="Ficha de "+REM.nome+": "+(S.name||"Sem nome");mbSt("As mudanças são salvas na ficha do jogador.");
+    showSec("ficha");
+  }catch(e){CP.msg=cmErro(e);CP.msgErro=true;await carregaPainel()}
+  CP.busy=false;
+}
+window.remotoSalvar=()=>{
+  if(!REM)return;
+  if(S.id!==REM.local){mbSt("Não foi possível salvar: a ficha aberta mudou. Volte à campanha e abra de novo.",true);return}
+  clearTimeout(REM.tmr);REM.tmr=setTimeout(()=>enviaRemoto(REM),700);
+};
+async function enviaRemoto(R){
+  if(!R||REM!==R)return;
+  if(R.busy){R.again=true;return}
+  const h=hc(S);if(h===R.hash)return;
+  const snap=JSON.parse(JSON.stringify(S));
+  R.busy=true;mbSt("Salvando…");let falhou=false;
+  try{
+    const r=await rest("PATCH","fichas?dono=eq."+enc(R.dono)+"&local_id=eq."+enc(R.local)+"&atualizado_em=eq."+enc(R.base),{dados:snap},"return=representation");
+    if(r&&r[0]){R.base=r[0].atualizado_em;R.hash=hc(snap);if(REM===R)mbSt("Salvo.")}
+    else{
+      const rows=await rest("GET","fichas?dono=eq."+enc(R.dono)+"&local_id=eq."+enc(R.local)+"&select=dados,excluida,atualizado_em");
+      if(REM===R){
+        if(!rows.length||rows[0].excluida){mbSt("O jogador removeu esta ficha.",true);falhou=true}
+        else{
+          R.base=rows[0].atualizado_em;S=Object.assign(def(),rows[0].dados,{id:R.local});init();R.hash=hc(S);
+          mbSt("O jogador mudou a ficha ao mesmo tempo. Mostrando a versão mais recente: refaça sua última mudança.",true);
+        }
+      }
+    }
+  }catch(e){falhou=true;if(REM===R){mbSt("Não foi possível salvar ("+cmErro(e)+").",true);if(e instanceof TypeError)setTimeout(()=>enviaRemoto(R),8000)}}
+  R.busy=false;
+  if(REM===R&&!falhou&&(R.again||hc(S)!==R.hash)){R.again=false;remotoSalvar()}
+}
+async function enviaFinal(R,snap,nome){
+  for(let i=0;i<100&&R.busy;i++)await new Promise(r=>setTimeout(r,100));
+  try{
+    const r=await rest("PATCH","fichas?dono=eq."+enc(R.dono)+"&local_id=eq."+enc(R.local)+"&atualizado_em=eq."+enc(R.base),{dados:snap},"return=representation");
+    if(!(r&&r[0]))window.mostraToast("O jogador alterou a ficha ao mesmo tempo: sua última mudança em “"+nome+"” não foi salva.");
+  }catch(e){window.mostraToast("Não foi possível salvar as últimas mudanças em “"+nome+"”.")}
+}
+window.encerraRemoto=()=>{
+  const R=REM;if(!R)return null;
+  clearTimeout(R.tmr);
+  const pend=hc(S)!==R.hash?JSON.parse(JSON.stringify(S)):null,nome=S.name||"Sem nome";
+  REM=null;$("#mbar").hidden=true;document.body.classList.remove("vendo");
+  S=DB.chars.find(c=>c.id===DB.cur)||DB.chars[0];DB.cur=S.id;init();
+  if(pend)enviaFinal(R,pend,nome);
+  return R.camp;
+};
+$("#mbvolta").addEventListener("click",()=>{const camp=window.encerraRemoto();if(camp)abreCamp(camp)});
+window.rCamps=rCamps;
+
+
 // ---------- Ao abrir: links de e-mail (confirmação/recuperação) e primeira sincronização ----------
 (async function(){
+  try{const q=new URLSearchParams(location.search).get("convite");if(q){gravaLS(CK_CONV,q.toLowerCase());const u=new URL(location.href);u.searchParams.delete("convite");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}
   const h=new URLSearchParams(location.hash.replace(/^#/,"")),at=h.get("access_token"),ty=h.get("type");
   if(at&&ty){
     try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
@@ -777,12 +1117,16 @@ document.querySelector('[data-sec="conta"]').addEventListener("click",e=>{
       if(u.ok&&u.j&&u.j.id){
         defSessao({access_token:at,refresh_token:h.get("refresh_token"),expires_at:+h.get("expires_at")||0,expires_in:+h.get("expires_in")||3600,user:u.j});
         if(ty==="recovery")st.recup=true;
-        showSec("conta");if(!st.recup)agendar(0);return;
+        showSec("conta");if(!st.recup){agendar(0);if(ler(CK_CONV,null))setTimeout(tentaConvite,300)}return;
       }
     }catch(e){}
     showSec("conta");msg("Esse link expirou ou já foi usado. Tente entrar ou peça um novo.",true);return;
   }
   if(h.get("error_description")){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}showSec("conta");msg((h.get("error_description")||"").replace(/\+/g," "),true);return}
+  if(ler(CK_CONV,null)){
+    if(SE)tentaConvite();
+    else{showSec("conta");msg("Você recebeu um convite de campanha. Entre ou crie sua conta para participar.")}
+  }
   if(SE)agendar(1500);
 })();
 })();
