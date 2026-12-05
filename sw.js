@@ -3,7 +3,7 @@
 // do navegador. Por isso cada ambiente usa um prefixo próprio de cache e só mexe nos seus.
 const TESTE = /testes/i.test(self.location.pathname) || self.location.hostname === "localhost" || self.location.hostname === "127.0.0.1";
 const PREFIXO = TESTE ? "ficha-teste-v" : "ficha-rpg-v";
-const VERSAO = PREFIXO + "13";
+const VERSAO = PREFIXO + "14";
 const ARQUIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -27,7 +27,7 @@ self.addEventListener("fetch", e => {
   // Supabase e outros sites externos, e o painel admin, passam direto pela rede (sem cache do service worker).
   if (u.origin !== location.origin || u.pathname.endsWith("/admin.html")) return;
   e.respondWith(
-    caches.open(VERSAO).then(c => c.match(e.request).then(cache => {
+    caches.open(VERSAO).then(c => c.match(e.request, e.request.mode === "navigate" ? { ignoreSearch: true } : undefined).then(cache => {
       const rede = fetch(e.request).then(r => {
         if (r && r.ok) { const copia = r.clone(); c.put(e.request, copia); }
         return r;
