@@ -3,7 +3,7 @@
 // do navegador. Por isso cada ambiente usa um prefixo próprio de cache e só mexe nos seus.
 const TESTE = /testes/i.test(self.location.pathname) || self.location.hostname === "localhost" || self.location.hostname === "127.0.0.1";
 const PREFIXO = TESTE ? "ficha-teste-v" : "ficha-rpg-v";
-const VERSAO = PREFIXO + "14";
+const VERSAO = PREFIXO + "15";
 const ARQUIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
