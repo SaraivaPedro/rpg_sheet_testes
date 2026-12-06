@@ -157,6 +157,23 @@ details button{margin:8px 6px 0 0;padding:8px 12px;border-radius:8px;border:1px 
 body.vendo main{padding-bottom:96px}
 #toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;max-width:616px;margin:0 auto;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--acc);color:var(--text);font-size:14px;box-shadow:0 4px 18px #0006;cursor:pointer}
 body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.cbc{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.cbc.vez{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.cbc.arrasta{opacity:.75;box-shadow:0 6px 18px #0008}
+.cbc.off{opacity:.6}
+.cbh{display:flex;align-items:center;gap:8px}
+.cbh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbg{font-size:22px;line-height:1;padding:6px 8px;margin:-6px 0 -6px -6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mut)}
+.cbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.cbst{text-align:center;min-width:0}
+.cbct{display:flex;align-items:center;justify-content:center;gap:2px;margin-top:4px}
+.cbct button{width:30px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:18px;font-weight:800;padding:0}
+.cbct .cbv{width:auto;min-width:0;flex:1;font-size:13px}
+.cbv0{margin-top:8px;color:var(--mut)}
+.cbtop{display:flex;align-items:center;gap:10px;margin:6px 0}
+.cbrod{font-weight:800;font-size:16px;white-space:nowrap}
+.cbtop .cbprox{flex:1;margin:0}
+.cbq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -198,6 +215,8 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <section data-sec="conta" hidden></section>
 <section data-sec="camps" hidden></section>
 <section data-sec="camp" hidden></section>
+<section data-sec="combs" hidden></section>
+<section data-sec="comb" hidden></section>
 </main>
 <aside id="dr" hidden><button class="scrim" data-close aria-label="Fechar menu"></button><div class="panel"><b>Menu</b><button class="mi" data-go="chars">Personagens</button><button class="mi" data-go="camps" style="margin-top:8px">Campanhas</button><button class="mi" data-go="conta" style="margin-top:8px">Conta e nuvem</button></div></aside>
 <aside id="rl" hidden role="dialog" aria-modal="true" aria-label="Rolagem de dados"><button class="scrim" data-rclose aria-label="Fechar"></button><div class="sheet" id="rs"></div></aside>
@@ -352,10 +371,10 @@ $("#file").addEventListener("change",e=>{
     S.portrait=c.toDataURL("image/jpeg",.75);setPortrait();save()};im.src=r.result};r.readAsDataURL(f);
 });
 function showSec(n){
-  if(window.modoRemoto&&window.modoRemoto()&&(n==="chars"||n==="conta"||n==="camps"||n==="camp"))window.encerraRemoto();
-  document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("on",b.dataset.tab===n);b.hidden=n==="chars"||n==="conta"||n==="camps"||n==="camp"});
+  if(window.modoRemoto&&window.modoRemoto()&&(n==="chars"||n==="conta"||n==="camps"||n==="camp"||n==="combs"||n==="comb"))window.encerraRemoto();
+  document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("on",b.dataset.tab===n);b.hidden=n==="chars"||n==="conta"||n==="camps"||n==="camp"||n==="combs"||n==="comb"});
   document.querySelectorAll("[data-sec]").forEach(x=>x.hidden=x.dataset.sec!==n);
-  if(n==="chars")rChars();if(n==="conta"&&window.rConta)window.rConta();if(n==="camps"&&window.rCamps)window.rCamps();
+  if(n==="chars")rChars();if(n==="conta"&&window.rConta)window.rConta();if(n==="camps"&&window.rCamps)window.rCamps();if(n==="combs"&&window.rCombs)window.rCombs();
   if(window.atualizaMbar)window.atualizaMbar(n);
   window.scrollTo(0,0);
 }
@@ -779,7 +798,7 @@ async function novaSenha(){
   }catch(e){msg("Sem conexão com o servidor.",true)}
 }
 function sair(){
-  if(REM)window.encerraRemoto();CP.lista=null;CP.painel=null;CP.atual=null;
+  if(REM)window.encerraRemoto();CP.lista=null;CP.painel=null;CP.atual=null;CB.lista=null;CB.dados=null;CB.atual=null;
   const tk=SE&&SE.access_token;SE=null;salvaSE();st.txt="";st.erro=false;st.pend=0;
   if(tk)AUTH("logout",{},tk).catch(()=>{});
   msg("");rConta();
@@ -926,7 +945,7 @@ function rCamp(){
   if(p.descricao)h+='<p style="margin:0 0 8px;white-space:pre-wrap">'+esc(p.descricao)+'</p>';
   const meus=p.personagens.filter(x=>x.dono===SE.uid);
   if(p.mestre){
-    h+='<div class="cmb"><button data-cm="convite">Convidar jogadores</button><button data-cm="pick">Adicionar personagens</button><button disabled title="Chega na fase 2.1">Combate (em breve)</button><button data-cm="atualiza">Atualizar</button></div>';
+    h+='<div class="cmb"><button data-cm="convite">Convidar jogadores</button><button data-cm="pick">Adicionar personagens</button><button data-cm="combates">Combate</button><button data-cm="atualiza">Atualizar</button></div>';
     if(CP.link){
       const lk=linkConvite(p.codigo);
       h+='<div class="ctbox"><b>Link de convite</b>';
@@ -1030,6 +1049,7 @@ async function acao(a,b){
   if(a==="cancelac"){CP.conf="";rCamp();return}
   if(a==="apelido"){const v=(($("#cm-ap")||{}).value||"").trim();return chama(()=>rest("POST","rpc/definir_apelido",{p_campanha:CP.atual,p_apelido:v}),"Nome salvo.")}
   if(a==="ficha")return abreFicha(d.o,d.l);
+  if(a==="combates")return abreCombs();
 }
 ["camps","camp"].forEach(n=>document.querySelector('[data-sec="'+n+'"]').addEventListener("click",e=>{
   const b=e.target.closest("[data-cm]");if(b&&!b.disabled)acao(b.dataset.cm,b);
@@ -1038,19 +1058,25 @@ async function acao(a,b){
 // --- mestre abre e edita a ficha de um jogador ---
 window.modoRemoto=()=>!!REM;
 window.atualizaMbar=n=>{
-  const on=!!REM&&(n==="ficha"||n==="habs"||n==="itens");
+  if(n==="chars"||n==="conta"||n==="camps"||n==="camp"||n==="combs"||n==="comb")VOLTA=null;
+  const v=REM?REM.volta:VOLTA,on=!!v&&(n==="ficha"||n==="habs"||n==="itens");
+  if(on){
+    $("#mbvolta").textContent=v.t==="comb"?"Voltar ao combate":"Voltar à campanha";
+    if(!REM){$("#mbtxt").textContent="Ficha: "+(S.name||"Sem nome");mbSt("")}
+  }
   $("#mbar").hidden=!on;document.body.classList.toggle("vendo",on);
 };
 const mbSt=(t,erro)=>{const e=$("#mbst");if(e){e.textContent=t||"";e.style.color=erro?"#ff6b6b":"var(--mut)"}};
-async function abreFicha(dono,local){
-  if(dono===SE.uid){const c=DB.chars.find(x=>x.id===local);if(c){setCur(c.id);return}}
+async function abreFicha(dono,local,volta){
+  volta=volta||{t:"camp",camp:CP.atual};
+  if(dono===SE.uid){const c=DB.chars.find(x=>x.id===local);if(c){VOLTA=volta;setCur(c.id);return}}
   if(CP.busy)return;CP.busy=true;CP.msg="";
   try{
     const rows=await rest("GET","fichas?dono=eq."+enc(dono)+"&local_id=eq."+enc(local)+"&select=local_id,dados,excluida,atualizado_em");
     if(!rows.length||rows[0].excluida){CP.msg="Essa ficha não está mais disponível.";CP.msgErro=true;CP.busy=false;await carregaPainel();return}
     clearTimeout(tm);gravaDB();if(window.agendarSync)window.agendarSync();   // fecha o que estava pendente na sua própria ficha
     const j=(CP.painel&&CP.painel.jogadores||[]).find(x=>x.user_id===dono);
-    REM={camp:CP.atual,dono:dono,local:local,base:rows[0].atualizado_em,hash:"",nome:(j&&j.apelido)||"Jogador",tmr:0,busy:false,again:false};
+    REM={camp:CP.atual,volta:volta,dono:dono,local:local,base:rows[0].atualizado_em,hash:"",nome:(j&&j.apelido)||"Jogador",tmr:0,busy:false,again:false};
     S=Object.assign(def(),rows[0].dados,{id:local});
     init();REM.hash=hc(S);
     $("#mbtxt").textContent="Ficha de "+REM.nome+": "+(S.name||"Sem nome");mbSt("As mudanças são salvas na ficha do jogador.");
@@ -1100,11 +1126,264 @@ window.encerraRemoto=()=>{
   REM=null;$("#mbar").hidden=true;document.body.classList.remove("vendo");
   S=DB.chars.find(c=>c.id===DB.cur)||DB.chars[0];DB.cur=S.id;init();
   if(pend)enviaFinal(R,pend,nome);
-  return R.camp;
+  return R.volta;
 };
-$("#mbvolta").addEventListener("click",()=>{const camp=window.encerraRemoto();if(camp)abreCamp(camp)});
+$("#mbvolta").addEventListener("click",async()=>{
+  const propria=!REM,v=REM?window.encerraRemoto():VOLTA;VOLTA=null;
+  if(!v)return;
+  if(propria){clearTimeout(tm);gravaDB();if(window.agendarSync)window.agendarSync();try{await sincronizar()}catch(e){}}   // leva as mudanças da ficha própria antes de mostrar a campanha/combate
+  CP.atual=v.camp;
+  if(v.t==="comb")abreComb(v.id);else abreCamp(v.camp);
+});
 window.rCamps=rCamps;
 
+
+// ---------- Combate (fase 2.1) ----------
+const CB={lista:null,atual:null,dados:null,add:false,conf:"",msg:"",msgErro:false,busy:false};
+let VOLTA=null;   // de onde o mestre veio ao abrir uma ficha: {t:"camp"|"comb",camp,id}
+const BARRAS=[["vida","vida_c","vida_m","Vida","#e5484d"],["nocaute","noc_c","noc_m","Nocaute","#d9822b"],["pd","pd_c","pd_m","Det.","#5b6cf0"]];
+function cbMsg(t,erro){CB.msg=t||"";CB.msgErro=!!erro;document.querySelectorAll(".cbmsg").forEach(e=>{e.textContent=CB.msg;e.style.color=erro?"#ff6b6b":"var(--mut)"})}
+const cbMsgHtml=()=>'<small class="cbmsg" style="margin-top:10px;line-height:1.35;color:'+(CB.msgErro?"#ff6b6b":"var(--mut)")+'">'+esc(CB.msg)+'</small>';
+function cbErro(e){
+  const t=(e&&e.message)||"";
+  if(/limite_combates/.test(t))return"Esta campanha já tem 15 combates, que é o limite. Exclua algum.";
+  if(/combate_cheio/.test(t))return"Este combate já tem 60 combatentes, que é o limite.";
+  if(/ficha_indisponivel/.test(t))return"A ficha desse combatente não está mais disponível.";
+  if(/find the function|schema cache|does not exist/i.test(t))return"O servidor ainda não tem as tabelas de combate. Rode o SQL da fase 2.1 no Supabase.";
+  return cmErro(e);
+}
+const nomeComb=()=>CB.dados?CB.dados.nome:"";
+
+// --- lista de combates ---
+async function abreCombs(){
+  CB.lista=null;CB.msg="";CB.msgErro=false;CB.conf="";
+  showSec("combs");
+}
+async function carregaCombs(){
+  try{CB.lista=await rest("GET","combates?select=id,nome,rodada,turno_id,criado_em&campanha_id=eq."+enc(CP.atual)+"&order=criado_em.desc")}
+  catch(e){CB.lista=[];CB.msg=cbErro(e);CB.msgErro=true}
+  rCombs();
+}
+function rCombs(){
+  const sec=document.querySelector('[data-sec="combs"]');if(!sec||sec.hidden)return;
+  let h='<button class="cmbtn" data-cb="campanha" style="margin-top:10px">← Campanha</button><div class="h">Combates'+(CP.painel?' · '+esc(CP.painel.nome):'')+'</div>';
+  if(CB.lista===null){sec.innerHTML=h+'<p class="empty">Carregando…</p>';carregaCombs();return}
+  h+='<div class="ctbox"><label class="f">Novo combate<input id="cb-nome" maxlength="60" placeholder="Ex.: Emboscada no armazém"></label><button class="add" data-cb="cria">Criar combate</button></div>';
+  if(!CB.lista.length)h+='<p class="empty">Nenhum combate ainda. Crie o primeiro acima.</p>';
+  CB.lista.forEach(c=>{
+    h+='<div class="cmp"><div class="cmh"><b>'+esc(c.nome)+'</b><button class="cmbtn pr" data-cb="abrir" data-id="'+esc(c.id)+'">Abrir</button><button class="cmbtn" data-cb="exc" data-id="'+esc(c.id)+'">Excluir</button></div><small style="margin-top:4px">Rodada '+esc(c.rodada)+(c.turno_id?'':' · não iniciado')+'</small>';
+    if(CB.conf==="exc:"+c.id)h+=confirma("Excluir este combate? Os personagens e as fichas não são apagados.","excsim",'data-id="'+esc(c.id)+'" data-cb-x="1"');
+    h+='</div>';
+  });
+  sec.innerHTML=h+cbMsgHtml();
+}
+async function criaCombate(){
+  const nome=((($("#cb-nome")||{}).value)||"").trim()||("Combate "+((CB.lista||[]).length+1));
+  if(CB.busy)return;CB.busy=true;
+  try{
+    const r=await rest("POST","combates",{campanha_id:CP.atual,nome:nome.slice(0,60)},"return=representation");
+    CB.busy=false;await abreComb(r[0].id,"Combate criado. Use Adicionar para colocar os combatentes.",true);
+  }catch(e){CB.busy=false;cbMsg(cbErro(e),true)}
+}
+
+// --- tela do combate ---
+async function abreComb(id,m,abreAdd){
+  CB.atual=id;CB.dados=null;CB.add=!!abreAdd;CB.conf="";CB.msg=m||"";CB.msgErro=false;
+  showSec("comb");rComb();
+  await carregaComb();
+}
+async function carregaComb(){
+  if(!CB.atual)return;
+  try{
+    const [d,p]=await Promise.all([rest("POST","rpc/combate_painel",{p_combate:CB.atual}),rest("POST","rpc/campanha_painel",{p_campanha:CP.atual})]);
+    if(!d){CB.atual=null;showSec("combs");cbMsg("Esse combate não existe mais.",true);return}
+    CB.dados=d;if(p)CP.painel=p;
+  }catch(e){CB.msg=cbErro(e);CB.msgErro=true}
+  rComb();
+}
+const cbV=v=>v===null||v===undefined?"—":esc(v);
+function cardComb(x,vez){
+  let h='<div class="cbc'+(vez?' vez':'')+(x.sumiu?' off':'')+'" data-id="'+esc(x.id)+'"><div class="cbh"><span class="cbg" data-grip title="Arraste para mudar a ordem">☰</span><b>'+esc(x.nome||"Sem nome")+'</b>';
+  if(x.tipo==="ficha"&&!x.sumiu)h+='<button class="cmbtn" data-cb="ficha" data-o="'+esc(x.dono)+'" data-l="'+esc(x.local_id)+'" title="Abrir a ficha">Ficha</button>';
+  h+='<button class="cmbtn" data-cb="tira" data-id="'+esc(x.id)+'" title="Tirar do combate">✕</button></div>';
+  if(x.sumiu)return h+'<small>A ficha deste personagem não está mais disponível.</small></div>';
+  h+='<div class="cbs">';
+  BARRAS.forEach(([b,c,m,n,cor])=>{
+    const tem=x[m]!==null&&x[m]!==undefined||x[c]!==null&&x[c]!==undefined;
+    h+='<div class="cbst"><span class="tag" style="background:'+cor+'">'+n+'</span>';
+    if(!tem)h+='<div class="cbv0">—</div>';
+    else h+='<div class="cbct"><button data-cb="aj" data-id="'+esc(x.id)+'" data-b="'+b+'" data-delta="-1" aria-label="Diminuir '+n+'">−</button><button class="cbv" data-cb="edv" data-id="'+esc(x.id)+'" data-b="'+b+'">'+cbV(x[c])+'/'+cbV(x[m])+'</button><button data-cb="aj" data-id="'+esc(x.id)+'" data-b="'+b+'" data-delta="1" aria-label="Aumentar '+n+'">+</button></div>';
+    h+='</div>';
+  });
+  return h+'</div></div>';
+}
+function addPainel(d){
+  const p=CP.painel,noComb=new Set(d.combatentes.filter(x=>x.tipo==="ficha").map(x=>x.dono+"|"+x.local_id));
+  const disp=p?p.personagens.filter(x=>!noComb.has(x.dono+"|"+x.local_id)):[];
+  let h='<div class="ctbox"><b>Personagens da campanha</b>';
+  if(!disp.length)h+='<small style="margin-top:6px;line-height:1.35">'+(p&&p.personagens.length?'Todos já estão neste combate.':'Ninguém levou personagem para a campanha ainda.')+'</small>';
+  else{
+    const nj=id=>{const j=p.jogadores.find(y=>y.user_id===id);return id===SE.uid?"Mestre":(j&&j.apelido)||"Jogador"};
+    h+=disp.map(x=>'<div class="cmch"><div><b>'+esc(x.nome||"Sem nome")+'</b><small>'+esc(nj(x.dono))+'</small></div><button class="cmbtn pr" data-cb="addf" data-o="'+esc(x.dono)+'" data-l="'+esc(x.local_id)+'">Adicionar</button></div>').join("");
+    if(disp.length>1)h+='<button class="cmbtn" data-cb="addtodos" style="margin-top:8px">Adicionar todos</button>';
+  }
+  h+='</div><div class="ctbox"><b>Combatente rápido</b><small style="margin:4px 0 8px;line-height:1.35">Para criaturas e NPCs, sem ficha completa. Deixe Nocaute e Det. vazios se não usar.</small>'
+   +'<label class="f">Nome<input id="cb-qn" maxlength="50" placeholder="Ex.: Capanga"></label>'
+   +'<div class="cbq"><label class="f">Qtde<input id="cb-qq" inputmode="numeric" value="1"></label><label class="f">Vida máx.<input id="cb-qv" inputmode="numeric"></label><label class="f">Nocaute máx.<input id="cb-qc" inputmode="numeric"></label><label class="f">Det. máx.<input id="cb-qd" inputmode="numeric"></label></div>'
+   +'<button class="cmbtn pr" data-cb="addq" style="margin-top:8px">Adicionar</button></div>';
+  return h;
+}
+function rComb(){
+  const sec=document.querySelector('[data-sec="comb"]');if(!sec||sec.hidden)return;
+  const d=CB.dados;
+  let h='<div class="cmh" style="margin-top:10px"><button class="cmbtn" data-cb="lista">← Combates</button><button class="cmbtn" data-cb="campanha">Campanha</button></div>';
+  if(!d){sec.innerHTML=h+(CB.msgErro?'<p class="empty">'+esc(CB.msg)+'</p><button class="add" data-cb="atualiza">Tentar de novo</button>':'<p class="empty">Carregando…</p>');return}
+  h+='<div class="h">'+esc(d.nome)+'</div><div class="cbtop"><span class="cbrod">Rodada '+esc(d.rodada)+'</span><button class="add cbprox" data-cb="prox">'+(d.turno_id?'Próximo turno':'Iniciar combate')+'</button></div>';
+  h+='<div class="cmb"><button data-cb="add">'+(CB.add?'Fechar adição':'Adicionar combatentes')+'</button><button data-cb="atualiza">Atualizar</button></div>';
+  if(CB.add)h+=addPainel(d);
+  if(!d.combatentes.length)h+='<p class="empty">Nenhum combatente. Toque em Adicionar combatentes.</p>';
+  else h+='<div id="cblista">'+d.combatentes.map(x=>cardComb(x,x.id===d.turno_id)).join("")+'</div><small style="margin-top:8px;line-height:1.35">Arraste o ☰ para mudar a ordem da iniciativa. Toque no valor para digitar (ex.: 12, +5 ou -3).</small>';
+  h+='<div style="margin-top:20px"><button class="cmbtn" data-cb="reinicia">Reiniciar rodadas</button></div>';
+  if(CB.conf==="reinicia")h+=confirma("Voltar para a rodada 1 e tirar a vez de todos?","reiniciasim");
+  sec.innerHTML=h+cbMsgHtml();
+}
+
+// --- ações do combate ---
+async function cbChama(fn,okMsg){
+  if(CB.busy)return;CB.busy=true;CB.msg="";
+  try{await fn();CB.msg=okMsg||"";CB.msgErro=false}catch(e){CB.msg=cbErro(e);CB.msgErro=true}
+  CB.busy=false;await carregaComb();
+}
+const proxOrdem=()=>(CB.dados.combatentes.reduce((m,x)=>Math.max(m,x.ordem||0),0))+1;
+async function addFicha(lista){
+  let o=proxOrdem();
+  return cbChama(()=>rest("POST","combatentes",lista.map(x=>({combate_id:CB.atual,tipo:"ficha",dono:x.o,local_id:x.l,ordem:o++}))),"Adicionado ao combate.");
+}
+async function addRapido(){
+  const nome=((($("#cb-qn")||{}).value)||"").trim().slice(0,50),n=Math.max(1,Math.min(30,parseInt(($("#cb-qq")||{}).value,10)||1));
+  const num=id=>{const v=parseInt(($(id)||{}).value,10);return Number.isFinite(v)&&v>=0?Math.min(v,99999):null};
+  const vm=num("#cb-qv"),cm=num("#cb-qc"),dm=num("#cb-qd");
+  if(!nome){cbMsg("Dê um nome ao combatente.",true);return}
+  if(vm===null){cbMsg("Informe a Vida máxima.",true);return}
+  let o=proxOrdem();const linhas=[];
+  for(let i=1;i<=n;i++)linhas.push({combate_id:CB.atual,tipo:"rapido",nome:(n>1?nome+" "+i:nome).slice(0,60),vida_c:vm,vida_m:vm,noc_c:cm,noc_m:cm,pd_c:dm,pd_m:dm,ordem:o++});
+  return cbChama(()=>rest("POST","combatentes",linhas),n>1?n+" combatentes adicionados.":"Combatente adicionado.");
+}
+async function proximoTurno(){
+  const d=CB.dados;if(!d||!d.combatentes.length){cbMsg("Adicione combatentes primeiro.",true);return}
+  const ids=d.combatentes.map(x=>x.id);let rod=d.rodada,idx=ids.indexOf(d.turno_id);
+  if(idx<0)idx=0;else{idx++;if(idx>=ids.length){idx=0;rod++}}
+  const prev={t:d.turno_id,r:d.rodada};
+  d.turno_id=ids[idx];d.rodada=rod;rComb();
+  try{await rest("PATCH","combates?id=eq."+enc(CB.atual),{turno_id:d.turno_id,rodada:rod})}
+  catch(e){d.turno_id=prev.t;d.rodada=prev.r;cbMsg(cbErro(e),true);rComb()}
+}
+const filaAj={};
+function ajusta(id,barra,valor){
+  const x=CB.dados.combatentes.find(y=>y.id===id);if(!x)return;
+  const b=BARRAS.find(y=>y[0]===barra),v=Math.max(0,Math.min(99999,Math.round(valor)));
+  x[b[1]]=v;
+  const card=document.querySelector('.cbc[data-id="'+id+'"]');if(card)card.outerHTML=cardComb(x,x.id===CB.dados.turno_id);
+  filaAj[id]=(filaAj[id]||Promise.resolve()).then(()=>rest("POST","rpc/combate_ajustar",{p_combatente:id,p_barra:barra,p_valor:v})).catch(e=>{cbMsg(cbErro(e),true);carregaComb()});
+}
+function editaValor(id,barra){
+  const x=CB.dados.combatentes.find(y=>y.id===id);if(!x)return;
+  const b=BARRAS.find(y=>y[0]===barra),atual=Number(x[b[1]])||0;
+  const t=prompt(b[3]+" atual de "+(x.nome||"Sem nome")+" (número, ou +N / -N):",String(atual));
+  if(t===null)return;
+  const s=t.trim().replace(",",".");if(!/^[+-]?\d+(\.\d+)?$/.test(s)){cbMsg("Valor inválido.",true);return}
+  ajusta(id,barra,/^[+-]/.test(s)?atual+Number(s):Number(s));
+}
+async function tiraComb(id){
+  const d=CB.dados,x=d.combatentes.find(y=>y.id===id);if(!x)return;
+  let extra=null;
+  if(d.turno_id===id){   // passa a vez antes de tirar quem está na vez
+    const ids=d.combatentes.map(y=>y.id),i=ids.indexOf(id),rest2=ids.filter(y=>y!==id);
+    if(rest2.length){const ni=i%rest2.length;extra={turno_id:rest2[ni],rodada:i>=rest2.length?d.rodada+1:d.rodada}}else extra={turno_id:null,rodada:d.rodada};
+  }
+  return cbChama(async()=>{
+    if(extra)await rest("PATCH","combates?id=eq."+enc(CB.atual),extra);
+    await rest("DELETE","combatentes?id=eq."+enc(id));
+  },"Tirado do combate.");
+}
+async function reordena(ids){
+  const d=CB.dados;
+  d.combatentes.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));d.combatentes.forEach((x,i)=>x.ordem=i+1);
+  try{await rest("POST","rpc/combate_reordenar",{p_combate:CB.atual,p_ids:ids})}
+  catch(e){cbMsg(cbErro(e),true);await carregaComb()}
+}
+
+// --- arrastar para mudar a ordem ---
+function iniciaArraste(ev,card){
+  const lista=card.parentElement,grip=ev.target.closest("[data-grip]");if(!lista||!grip)return;
+  ev.preventDefault();
+  try{grip.setPointerCapture(ev.pointerId)}catch(e){}
+  const antes=[...lista.children].map(c=>c.dataset.id).join(",");
+  card.classList.add("arrasta");let y=ev.clientY,raf=0;
+  const mover=()=>{
+    const outros=[...lista.children].filter(c=>c!==card);let alvo=null;
+    for(const c of outros){const r=c.getBoundingClientRect();if(y<r.top+r.height/2){alvo=c;break}}
+    if(alvo){if(card.nextSibling!==alvo)lista.insertBefore(card,alvo)}
+    else if(lista.lastElementChild!==card)lista.appendChild(card);
+  };
+  const rola=()=>{
+    if(y<80)window.scrollBy(0,-14);else if(y>window.innerHeight-80)window.scrollBy(0,14);
+    mover();raf=requestAnimationFrame(rola);
+  };
+  raf=requestAnimationFrame(rola);
+  const mv=e=>{y=e.clientY;mover()};
+  const fim=()=>{
+    cancelAnimationFrame(raf);grip.removeEventListener("pointermove",mv);grip.removeEventListener("pointerup",fim);grip.removeEventListener("pointercancel",fim);
+    card.classList.remove("arrasta");
+    const ids=[...lista.children].map(c=>c.dataset.id);
+    if(ids.join(",")!==antes)reordena(ids);
+  };
+  grip.addEventListener("pointermove",mv);grip.addEventListener("pointerup",fim);grip.addEventListener("pointercancel",fim);
+}
+
+// --- cliques ---
+async function acaoCb(a,b){
+  const d=b.dataset;
+  if(a==="campanha"){abreCamp(CP.atual);return}
+  if(a==="lista"){CB.lista=null;showSec("combs");return}
+  if(a==="cria")return criaCombate();
+  if(a==="abrir")return abreComb(d.id);
+  if(a==="exc"){CB.conf="exc:"+d.id;rCombs();return}
+  if(a==="excsim"){CB.conf="";if(CB.busy)return;CB.busy=true;try{await rest("DELETE","combates?id=eq."+enc(d.id));CB.lista=null}catch(e){cbMsg(cbErro(e),true)}CB.busy=false;rCombs();return}
+  if(a==="cancelac"){CB.conf="";if(CB.atual&&!document.querySelector('[data-sec="comb"]').hidden)rComb();else rCombs();return}
+  if(a==="atualiza"){CB.msg="";return carregaComb()}
+  if(a==="add"){CB.add=!CB.add;rComb();return}
+  if(a==="addf")return addFicha([{o:d.o,l:d.l}]);
+  if(a==="addtodos"){
+    const noComb=new Set(CB.dados.combatentes.filter(x=>x.tipo==="ficha").map(x=>x.dono+"|"+x.local_id));
+    return addFicha(CP.painel.personagens.filter(x=>!noComb.has(x.dono+"|"+x.local_id)).map(x=>({o:x.dono,l:x.local_id})));
+  }
+  if(a==="addq")return addRapido();
+  if(a==="prox")return proximoTurno();
+  if(a==="aj"){const x=CB.dados.combatentes.find(y=>y.id===d.id),bb=BARRAS.find(y=>y[0]===d.b);if(x&&bb)ajusta(d.id,d.b,(Number(x[bb[1]])||0)+Number(d.delta));return}
+  if(a==="edv")return editaValor(d.id,d.b);
+  if(a==="tira")return tiraComb(d.id);
+  if(a==="ficha")return abreFicha(d.o,d.l,{t:"comb",camp:CP.atual,id:CB.atual});
+  if(a==="reinicia"){CB.conf="reinicia";rComb();return}
+  if(a==="reiniciasim"){CB.conf="";return cbChama(()=>rest("PATCH","combates?id=eq."+enc(CB.atual),{rodada:1,turno_id:null}),"Rodadas reiniciadas.")}
+}
+["combs","comb"].forEach(n=>{
+  const sec=document.querySelector('[data-sec="'+n+'"]');
+  sec.addEventListener("click",e=>{
+    const b=e.target.closest("[data-cb],[data-cm]");if(!b||b.disabled)return;
+    if(b.dataset.cm==="cancelac"||b.dataset.cm==="reiniciasim"||b.dataset.cm==="excsim"){acaoCb(b.dataset.cm,b);return}
+    if(b.dataset.cb)acaoCb(b.dataset.cb,b);
+  });
+});
+document.querySelector('[data-sec="comb"]').addEventListener("pointerdown",e=>{
+  const g=e.target.closest("[data-grip]");if(!g)return;
+  const card=g.closest(".cbc");if(card)iniciaArraste(e,card);
+});
+window.rCombs=rCombs;
+window.abreCombs=abreCombs;
+window.setVolta=v=>{VOLTA=v};
+window.getVolta=()=>VOLTA;
+window.clearVolta=()=>{VOLTA=null};
 
 // ---------- Ao abrir: links de e-mail (confirmação/recuperação) e primeira sincronização ----------
 (async function(){
