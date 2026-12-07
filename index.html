@@ -163,7 +163,7 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .cbc.off{opacity:.6}
 .cbh{display:flex;align-items:center;gap:8px}
 .cbh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cbg{font-size:22px;line-height:1;padding:6px 8px;margin:-6px 0 -6px -6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mut)}
+.cbg{font-size:22px;line-height:1;padding:10px 12px;margin:-10px 0 -10px -10px;-webkit-touch-callout:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mut)}
 .cbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .cbst{text-align:center;min-width:0}
 .cbct{display:flex;align-items:center;justify-content:center;gap:2px;margin-top:4px}
@@ -173,7 +173,15 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .cbtop{display:flex;align-items:center;gap:10px;margin:6px 0}
 .cbrod{font-weight:800;font-size:16px;white-space:nowrap}
 .cbtop .cbprox{flex:1;margin:0}
+.cbar{padding:6px 9px;font-size:13px;line-height:1}
+.cmbtn[disabled]{opacity:.3}
 .cbq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pb button svg{display:block;margin:auto}
+#cs{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.cpv{display:flex;gap:12px;align-items:center;margin:12px 0}
+.cpv img,.cpv .ph{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:var(--bg);border:1px solid var(--line)}
+.cpv .ph{display:grid;place-items:center}
+.cpv b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -202,6 +210,11 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div class="h">Perícias</div>
   <div id="sk"></div>
   <details>
+    <summary>Compartilhar cópia</summary>
+    <small style="margin-top:8px">Gere um link para enviar esta ficha a outro jogador. Ele recebe uma cópia independente: o que um mudar depois não muda a ficha do outro.</small>
+    <button data-cpa="abrir">Compartilhar cópia desta ficha</button>
+  </details>
+  <details>
     <summary>Backup da ficha</summary>
     <small style="margin-top:8px">Gere o texto, copie e guarde onde quiser. Para restaurar, cole aqui e toque em Importar: os personagens são adicionados à lista, sem apagar os atuais.</small>
     <textarea id="bk" rows="4" style="margin-top:8px"></textarea>
@@ -209,7 +222,7 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     <small id="bkmsg"></small>
   </details>
 </section>
-<section data-sec="chars" hidden><div class="h">Personagens</div><small id="chmsg" style="margin-bottom:8px"></small><div id="chars" class="pg"></div></section>
+<section data-sec="chars" hidden><div class="h">Personagens</div><small id="chmsg" style="margin-bottom:8px"></small><div id="chars" class="pg"></div><div class="ctbox" style="margin-top:14px"><label class="f">Recebeu um link de cópia de ficha?<input id="cp-cod" placeholder="Cole o link ou o código" autocapitalize="off" autocomplete="off"></label><button class="cmbtn pr" data-cpa="ver" style="margin-top:8px">Ver cópia</button></div></section>
 <section data-sec="habs" hidden></section>
 <section data-sec="itens" hidden></section>
 <section data-sec="conta" hidden></section>
@@ -220,6 +233,7 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 </main>
 <aside id="dr" hidden><button class="scrim" data-close aria-label="Fechar menu"></button><div class="panel"><b>Menu</b><button class="mi" data-go="chars">Personagens</button><button class="mi" data-go="camps" style="margin-top:8px">Campanhas</button><button class="mi" data-go="conta" style="margin-top:8px">Conta e nuvem</button></div></aside>
 <aside id="rl" hidden role="dialog" aria-modal="true" aria-label="Rolagem de dados"><button class="scrim" data-rclose aria-label="Fechar"></button><div class="sheet" id="rs"></div></aside>
+<aside id="cs" hidden role="dialog" aria-modal="true" aria-label="Compartilhar cópia de ficha"><button class="scrim" data-cpclose aria-label="Fechar"></button><div class="sheet" id="csb"></div></aside>
 <div id="mbar" hidden><span><b id="mbtxt"></b><small id="mbst"></small></span><button class="cmbtn" id="mbvolta">Voltar à campanha</button></div>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -381,7 +395,7 @@ function showSec(n){
 function setCur(id){const c=DB.chars.find(x=>x.id===id);if(!c)return;S=c;DB.cur=id;save();init();showSec("ficha")}
 function rChars(){
   $("#chmsg").textContent="";
-  $("#chars").innerHTML=DB.chars.map(c=>`<div class="pc ${c.id===S.id?"cur":""}" data-id="${c.id}"><div class="pb"><button data-pe aria-label="Editar nome" title="Editar nome">✎</button><button data-pd aria-label="Duplicar" title="Duplicar">⧉</button><button data-px aria-label="Excluir" title="Excluir">✕</button></div>${c.portrait?`<img src="${c.portrait}" alt="">`:`<div class="noimg">${die(20,52)}</div>`}<div class="pi"><b>${esc(c.name||"Sem nome")}</b><small>${c.nex?"NEX "+esc(c.nex):"&nbsp;"}</small></div></div>`).join("")+(DB.chars.length<MAX?`<button class="pc new" data-new>+ Novo personagem</button>`:"");
+  $("#chars").innerHTML=DB.chars.map(c=>`<div class="pc ${c.id===S.id?"cur":""}" data-id="${c.id}"><div class="pb"><button data-pe aria-label="Editar nome" title="Editar nome">✎</button><button data-pd aria-label="Duplicar" title="Duplicar">⧉</button><button data-ps aria-label="Compartilhar cópia" title="Compartilhar cópia"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8 15.7 6.2M8.3 13.2l7.4 4.6"/></svg></button><button data-px aria-label="Excluir" title="Excluir">✕</button></div>${c.portrait?`<img src="${c.portrait}" alt="">`:`<div class="noimg">${die(20,52)}</div>`}<div class="pi"><b>${esc(c.name||"Sem nome")}</b><small>${c.nex?"NEX "+esc(c.nex):"&nbsp;"}</small></div></div>`).join("")+(DB.chars.length<MAX?`<button class="pc new" data-new>+ Novo personagem</button>`:"");
 }
 $("#chars").addEventListener("click",e=>{
   const card=e.target.closest(".pc"),b=e.target.closest("button");
@@ -402,6 +416,8 @@ $("#chars").addEventListener("click",e=>{
     if(DB.chars.length>=MAX){$("#chmsg").textContent="Limite de "+MAX+" personagens atingido.";return}
     const cp=JSON.parse(JSON.stringify(c));cp.id=uid();cp.name=(c.name||"Sem nome")+" (cópia)";
     DB.chars.splice(DB.chars.indexOf(c)+1,0,cp);save();rChars();
+  }else if(b.hasAttribute("data-ps")){
+    if(window.abreCompartilhar)window.abreCompartilhar(c.id);
   }else if(b.hasAttribute("data-px")){
     if(!card.querySelector(".cfm"))card.insertAdjacentHTML("beforeend",`<div class="cfm"><span>Excluir este personagem?</span><button data-cyes>Excluir</button><button data-cno>Cancelar</button></div>`);
   }else if(b.hasAttribute("data-cno")){
@@ -1202,8 +1218,10 @@ async function carregaComb(){
   rComb();
 }
 const cbV=v=>v===null||v===undefined?"—":esc(v);
-function cardComb(x,vez){
-  let h='<div class="cbc'+(vez?' vez':'')+(x.sumiu?' off':'')+'" data-id="'+esc(x.id)+'"><div class="cbh"><span class="cbg" data-grip title="Arraste para mudar a ordem">☰</span><b>'+esc(x.nome||"Sem nome")+'</b>';
+function cardComb(x,vez,i,n){
+  let h='<div class="cbc'+(vez?' vez':'')+(x.sumiu?' off':'')+'" data-id="'+esc(x.id)+'"><div class="cbh"><span class="cbg" data-grip title="Arraste para mudar a ordem">☰</span><b>'+esc(x.nome||"Sem nome")+'</b>'
+    +'<button class="cmbtn cbar" data-cb="mov" data-id="'+esc(x.id)+'" data-dir="-1" aria-label="Subir na ordem"'+(i===0?' disabled':'')+'>▲</button>'
+    +'<button class="cmbtn cbar" data-cb="mov" data-id="'+esc(x.id)+'" data-dir="1" aria-label="Descer na ordem"'+(i===n-1?' disabled':'')+'>▼</button>';
   if(x.tipo==="ficha"&&!x.sumiu)h+='<button class="cmbtn" data-cb="ficha" data-o="'+esc(x.dono)+'" data-l="'+esc(x.local_id)+'" title="Abrir a ficha">Ficha</button>';
   h+='<button class="cmbtn" data-cb="tira" data-id="'+esc(x.id)+'" title="Tirar do combate">✕</button></div>';
   if(x.sumiu)return h+'<small>A ficha deste personagem não está mais disponível.</small></div>';
@@ -1242,7 +1260,7 @@ function rComb(){
   h+='<div class="cmb"><button data-cb="add">'+(CB.add?'Fechar adição':'Adicionar combatentes')+'</button><button data-cb="atualiza">Atualizar</button></div>';
   if(CB.add)h+=addPainel(d);
   if(!d.combatentes.length)h+='<p class="empty">Nenhum combatente. Toque em Adicionar combatentes.</p>';
-  else h+='<div id="cblista">'+d.combatentes.map(x=>cardComb(x,x.id===d.turno_id)).join("")+'</div><small style="margin-top:8px;line-height:1.35">Arraste o ☰ para mudar a ordem da iniciativa. Toque no valor para digitar (ex.: 12, +5 ou -3).</small>';
+  else h+='<div id="cblista">'+d.combatentes.map((x,i)=>cardComb(x,x.id===d.turno_id,i,d.combatentes.length)).join("")+'</div><small style="margin-top:8px;line-height:1.35">Mude a ordem da iniciativa arrastando o ☰ ou com as setas ▲ ▼. Toque no valor para digitar (ex.: 12, +5 ou -3).</small>';
   h+='<div style="margin-top:20px"><button class="cmbtn" data-cb="reinicia">Reiniciar rodadas</button></div>';
   if(CB.conf==="reinicia")h+=confirma("Voltar para a rodada 1 e tirar a vez de todos?","reiniciasim");
   sec.innerHTML=h+cbMsgHtml();
@@ -1283,7 +1301,7 @@ function ajusta(id,barra,valor){
   const x=CB.dados.combatentes.find(y=>y.id===id);if(!x)return;
   const b=BARRAS.find(y=>y[0]===barra),v=Math.max(0,Math.min(99999,Math.round(valor)));
   x[b[1]]=v;
-  const card=document.querySelector('.cbc[data-id="'+id+'"]');if(card)card.outerHTML=cardComb(x,x.id===CB.dados.turno_id);
+  const card=document.querySelector('.cbc[data-id="'+id+'"]');if(card)card.outerHTML=cardComb(x,x.id===CB.dados.turno_id,CB.dados.combatentes.indexOf(x),CB.dados.combatentes.length);
   filaAj[id]=(filaAj[id]||Promise.resolve()).then(()=>rest("POST","rpc/combate_ajustar",{p_combatente:id,p_barra:barra,p_valor:v})).catch(e=>{cbMsg(cbErro(e),true);carregaComb()});
 }
 function editaValor(id,barra){
@@ -1306,11 +1324,27 @@ async function tiraComb(id){
     await rest("DELETE","combatentes?id=eq."+enc(id));
   },"Tirado do combate.");
 }
+let filaOrd=Promise.resolve();
+function enviaOrdem(ids){
+  filaOrd=filaOrd.then(()=>rest("POST","rpc/combate_reordenar",{p_combate:CB.atual,p_ids:ids})).catch(e=>{cbMsg(cbErro(e),true);carregaComb()});
+}
 async function reordena(ids){
   const d=CB.dados;
   d.combatentes.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));d.combatentes.forEach((x,i)=>x.ordem=i+1);
-  try{await rest("POST","rpc/combate_reordenar",{p_combate:CB.atual,p_ids:ids})}
-  catch(e){cbMsg(cbErro(e),true);await carregaComb()}
+  const lista=document.querySelector("#cblista");   // redesenha para atualizar as setas do primeiro e do último
+  if(lista)lista.innerHTML=d.combatentes.map((x,k)=>cardComb(x,x.id===d.turno_id,k,d.combatentes.length)).join("");
+  enviaOrdem(ids);
+}
+function move(id,dir){
+  const l=CB.dados.combatentes,i=l.findIndex(x=>x.id===id),j=i+dir;
+  if(i<0||j<0||j>=l.length)return;
+  [l[i],l[j]]=[l[j],l[i]];l.forEach((x,k)=>x.ordem=k+1);
+  const lista=document.querySelector("#cblista");
+  if(lista){
+    lista.innerHTML=l.map((x,k)=>cardComb(x,x.id===CB.dados.turno_id,k,l.length)).join("");
+    const c=lista.querySelector('.cbc[data-id="'+id+'"]');if(c&&c.scrollIntoView)c.scrollIntoView({block:"nearest"});
+  }
+  enviaOrdem(l.map(x=>x.id));
 }
 
 // --- arrastar para mudar a ordem ---
@@ -1360,6 +1394,7 @@ async function acaoCb(a,b){
   }
   if(a==="addq")return addRapido();
   if(a==="prox")return proximoTurno();
+  if(a==="mov")return move(d.id,Number(d.dir));
   if(a==="aj"){const x=CB.dados.combatentes.find(y=>y.id===d.id),bb=BARRAS.find(y=>y[0]===d.b);if(x&&bb)ajusta(d.id,d.b,(Number(x[bb[1]])||0)+Number(d.delta));return}
   if(a==="edv")return editaValor(d.id,d.b);
   if(a==="tira")return tiraComb(d.id);
@@ -1385,9 +1420,205 @@ window.setVolta=v=>{VOLTA=v};
 window.getVolta=()=>VOLTA;
 window.clearVolta=()=>{VOLTA=null};
 
+// ---------- Compartilhar cópia de ficha ----------
+// Quem compartilha (logado) gera um link; o servidor guarda um instantâneo da ficha naquele momento.
+// Quem recebe não precisa de conta: o app busca o instantâneo pelo código e cria uma ficha nova e independente.
+const CPY={id:null,info:undefined,busy:false,msg:"",erro:false,rec:null};   // info: undefined=carregando, null=sem link, objeto={codigo,ativo,criado_em}
+const linkCopia=cod=>location.origin+location.pathname+"?copia="+cod;
+const quando=iso=>{try{return new Date(iso).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}catch(e){return""}};
+function cpErro(e){
+  const t=(e&&e.message)||"";
+  if(e instanceof TypeError)return"Sem conexão com o servidor.";
+  if(/copia_invalida/.test(t))return"Este link de cópia é inválido ou foi desativado. Peça um novo a quem enviou.";
+  if(/ficha_grande/.test(t))return"A ficha é grande demais para compartilhar. Tente remover ou reduzir a foto.";
+  if(/limite_copias/.test(t))return"Você já tem 100 links de cópia. Desative algum para criar outro.";
+  if(/semsessao|sem_sessao/.test(t))return"Entre na sua conta para compartilhar uma cópia.";
+  if(/find the function|schema cache|does not exist/i.test(t))return"O servidor ainda não tem o recurso de cópia. Rode o SQL copia-ficha.sql no Supabase.";
+  return t||"Erro inesperado.";
+}
+const cpMsg=(t,erro)=>{CPY.msg=t||"";CPY.erro=!!erro;document.querySelectorAll(".cpmsg").forEach(e=>{e.textContent=CPY.msg;e.style.color=erro?"#ff6b6b":"var(--mut)"})};
+const cpMsgHtml=()=>'<small class="cpmsg" style="margin-top:10px;line-height:1.35;color:'+(CPY.erro?"#ff6b6b":"var(--mut)")+'">'+esc(CPY.msg)+'</small>';
+const BTN_FECHA=t=>'<button class="add" style="background:var(--bg);color:var(--text);border:1px solid var(--line)" data-cpclose>'+t+'</button>';
+const csAbre=()=>{$("#cs").hidden=false;const f=$("#csb").querySelector("button");if(f)f.focus()};
+const csFecha=()=>{$("#cs").hidden=true;CPY.id=null;CPY.rec=null;CPY.info=undefined};
+
+// --- quem compartilha ---
+function rCs(){
+  const c=DB.chars.find(x=>x.id===CPY.id);
+  if(!c){csFecha();return}
+  let h='<div class="rt">Compartilhar cópia<small>'+esc(c.name||"Sem nome")+'</small></div>';
+  if(!SE){
+    h+='<p style="line-height:1.4">Para gerar um link de cópia, entre na sua conta. Quem recebe o link não precisa de conta.</p><button class="add" data-cpa="conta">Ir para Conta e nuvem</button>';
+  }else if(CPY.info===undefined){
+    h+='<p class="empty">Carregando…</p>';
+  }else{
+    h+='<small style="line-height:1.4;margin:8px 0">Quem abrir o link recebe uma cópia desta ficha como ela está agora. Depois disso, as duas fichas são independentes: o que um mudar não muda a do outro.</small>';
+    if(CPY.info&&CPY.info.ativo){
+      h+='<input id="cs-link" readonly value="'+esc(linkCopia(CPY.info.codigo))+'">';
+      h+='<div style="margin-top:8px"><button class="cmbtn pr" data-cpa="copiar">Copiar link</button> '+(navigator.share?'<button class="cmbtn" data-cpa="enviar">Compartilhar</button> ':'')+'</div>';
+      h+='<small style="margin-top:10px;line-height:1.4">Cópia tirada em '+esc(quando(CPY.info.criado_em))+'. Mudanças feitas na ficha depois disso não entram nela. Para enviar a versão atual, gere um novo link (o anterior para de funcionar).</small>';
+      h+='<div style="margin-top:8px"><button class="cmbtn" data-cpa="gerar">Gerar novo link</button> <button class="cmbtn" data-cpa="desativar">Desativar link</button></div>';
+    }else{
+      if(CPY.info)h+='<small style="margin:0 0 8px;line-height:1.4">O link anterior desta ficha está desativado.</small>';
+      h+='<button class="add" data-cpa="gerar">Gerar link de cópia</button>';
+    }
+  }
+  $("#csb").innerHTML=h+cpMsgHtml()+BTN_FECHA("Fechar");
+}
+window.abreCompartilhar=async id=>{
+  if(emRemoto()){window.mostraToast("Só o dono da ficha pode compartilhar a cópia. Abra uma ficha sua.");return}
+  const c=DB.chars.find(x=>x.id===id);if(!c)return;
+  CPY.id=id;CPY.rec=null;CPY.info=SE?undefined:null;CPY.msg="";CPY.erro=false;CPY.busy=false;
+  rCs();csAbre();
+  if(!SE)return;
+  try{
+    const r=await rest("GET","copias?select=codigo,ativo,criado_em&dono=eq."+enc(SE.uid)+"&local_id=eq."+enc(id));
+    if(CPY.id!==id)return;
+    CPY.info=(r&&r[0])||null;
+  }catch(e){if(CPY.id!==id)return;CPY.info=null;CPY.msg=cpErro(e);CPY.erro=true}
+  rCs();
+};
+async function cpGerar(){
+  const id=CPY.id,c=DB.chars.find(x=>x.id===id);
+  if(!c||CPY.busy)return;
+  CPY.busy=true;CPY.msg="Gerando…";CPY.erro=false;rCs();
+  try{
+    const snap=JSON.parse(JSON.stringify(c));delete snap.id;
+    const r=await rest("POST","rpc/gerar_copia",{p_local_id:id,p_dados:snap});
+    if(CPY.id===id){CPY.info={codigo:r.codigo,ativo:true,criado_em:r.criado_em};CPY.msg="Link gerado.";CPY.erro=false}
+  }catch(e){if(CPY.id===id){CPY.msg=cpErro(e);CPY.erro=true}}
+  CPY.busy=false;if(CPY.id===id)rCs();
+}
+async function cpDesativar(){
+  const id=CPY.id;if(!id||CPY.busy)return;
+  CPY.busy=true;CPY.msg="";rCs();
+  try{
+    await rest("POST","rpc/desativar_copia",{p_local_id:id});
+    if(CPY.id===id){CPY.info=Object.assign({},CPY.info,{ativo:false});CPY.msg="Link desativado. Quem já recebeu a cópia continua com ela.";CPY.erro=false}
+  }catch(e){if(CPY.id===id){CPY.msg=cpErro(e);CPY.erro=true}}
+  CPY.busy=false;if(CPY.id===id)rCs();
+}
+async function cpCopiar(){
+  if(!CPY.info)return;
+  let ok=false;
+  try{await navigator.clipboard.writeText(linkCopia(CPY.info.codigo));ok=true}
+  catch(e){const i=$("#cs-link");if(i){i.focus();i.select();try{ok=document.execCommand("copy")}catch(_){}}}
+  cpMsg(ok?"Link copiado.":"Selecione o link acima e copie.",!ok);
+}
+async function cpEnviar(){
+  if(!CPY.info)return;
+  const c=DB.chars.find(x=>x.id===CPY.id),n=c&&c.name?c.name:"";
+  try{await navigator.share({title:"Cópia de ficha",text:"Abra para receber uma cópia da ficha"+(n?" “"+n+"”":"")+":",url:linkCopia(CPY.info.codigo)})}catch(e){}
+}
+// Ao excluir um personagem, o link de cópia dele também é desativado (melhor esforço; ignora falhas)
+const syncApagarBase=window.syncApagar;
+window.syncApagar=id=>{if(syncApagarBase)syncApagarBase(id);if(SE)rest("POST","rpc/desativar_copia",{p_local_id:id}).catch(()=>{})};
+
+// --- quem recebe ---
+// Reconstrói a ficha recebida campo a campo, só com tipos e valores válidos: o conteúdo vem de outra pessoa
+// e vários campos são desenhados com innerHTML, então nada é copiado "como veio".
+function sanitizaFicha(d){
+  if(!d||typeof d!=="object"||Array.isArray(d))return null;
+  const txt=(v,n)=>typeof v==="string"?v.slice(0,n):(typeof v==="number"&&isFinite(v)?String(v).slice(0,n):"");
+  const num=v=>{if(v===""||v==null)return"";const n=typeof v==="number"?v:(typeof v==="string"&&/^-?\d{1,6}$/.test(v.trim())?Number(v):NaN);return isFinite(n)?n:""};
+  const seguro=s=>typeof s==="string"&&s.length<=60&&!(s in {});   // evita chaves como "constructor" e "__proto__"
+  const n=def();
+  n.name=txt(d.name,80);n.idade=txt(d.idade,20);n.resist=txt(d.resist,5000);
+  n.perfil=seguro(d.perfil)?d.perfil:"";n.estilo=seguro(d.estilo)?d.estilo:"";
+  n.nex=Array.from({length:20},(_,i)=>(i+1)*5+"%").includes(d.nex)?d.nex:"";
+  n.patente=typeof d.patente==="string"&&Object.prototype.hasOwnProperty.call(PAT,d.patente)?d.patente:"";
+  const sh=num(d.escudo);n.escudo=sh===""&&d.escudo!==""?7:sh;
+  n.portrait=typeof d.portrait==="string"&&d.portrait.length<=400000&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(d.portrait)?d.portrait:"";
+  const A=d.attrs&&typeof d.attrs==="object"?d.attrs:{},K=d.skills&&typeof d.skills==="object"?d.skills:{},B=d.bon&&typeof d.bon==="object"?d.bon:{};
+  AT.forEach(([k])=>{
+    if(DICE.includes(A[k]))n.attrs[k]=A[k];
+    const b=String(B[k]);if(["-2","1","2","3"].includes(b))n.bon[k]=b;
+  });
+  Object.keys(SK).forEach(g=>SK[g].forEach(s=>{if(K[s]===0||DICE.includes(K[s]))n.skills[s]=K[s]}));
+  BARS.forEach(([k])=>{
+    const b=d.bars&&typeof d.bars==="object"&&d.bars[k]&&typeof d.bars[k]==="object"?d.bars[k]:{};
+    const o={c:num(b.c),m:num(b.m)};
+    if(typeof b.calc==="number"&&isFinite(b.calc))o.calc=b.calc;
+    n.bars[k]=o;
+  });
+  const base=Date.now()*1000,lista=(a,f)=>Array.isArray(a)?a.slice(0,300).filter(x=>x&&typeof x==="object").map(f):[];
+  n.habs=lista(d.habs,(x,i)=>({id:base+i,t:txt(x.t,200),x:txt(x.x,10000)}));
+  n.itens=lista(d.itens,(x,i)=>{
+    const o={id:base+i,t:txt(x.t,200),x:txt(x.x,10000)};
+    if(typeof x.sp==="number"&&isFinite(x.sp))o.sp=Math.max(-10,Math.min(50,Math.trunc(x.sp)));
+    if(CATS.includes(x.cat))o.cat=x.cat;
+    return o;
+  });
+  return n;
+}
+const soVazia=()=>DB.chars.length===1&&vazia(DB.chars[0])&&!SY.chars[DB.chars[0].id];
+function rCsRec(){
+  const R=CPY.rec;if(!R)return;
+  let h='<div class="rt">Receber cópia de ficha</div>';
+  if(R.estado==="carregando")h+='<p class="empty">Buscando a ficha…</p>';
+  else if(R.estado==="erro")h+='<div class="bn f">'+esc(R.msg)+'</div>';
+  else{
+    const f=R.ficha,sub=[f.perfil,f.nex?"NEX "+f.nex:""].filter(Boolean).map(esc).join(" · ");
+    h+='<div class="cpv">'+(f.portrait?'<img src="'+f.portrait+'" alt="">':'<div class="ph">'+die(20,36)+'</div>')+'<div style="min-width:0"><b>'+esc(f.name||"Sem nome")+'</b><small>'+(sub||"&nbsp;")+'</small><small>'+f.habs.length+' habilidade(s) · '+f.itens.length+' item(ns)</small></div></div>';
+    h+='<small style="line-height:1.4;margin-bottom:10px">Você recebe uma cópia só sua. O que você mudar nela não altera a ficha de quem enviou, e o contrário também.'+(R.criado_em?' Cópia tirada em '+esc(quando(R.criado_em))+'.':'')+'</small>';
+    h+=DB.chars.length>=MAX&&!soVazia()?'<div class="bn f">Limite de '+MAX+' personagens atingido. Exclua um personagem para receber esta cópia.</div>':'<button class="add" data-cpa="receber">Adicionar aos meus personagens</button>';
+  }
+  $("#csb").innerHTML=h+BTN_FECHA(R.estado==="ok"?"Agora não":"Fechar");
+}
+async function abreCopia(entrada){
+  let cod=String(entrada||"").trim();
+  const m=cod.match(/copia=([a-z0-9]+)/i);cod=(m?m[1]:cod).toLowerCase();
+  CPY.id=null;CPY.info=undefined;
+  if(!/^[a-z0-9]{16,64}$/.test(cod)){CPY.rec={cod:"",estado:"erro",msg:cpErro(new Error("copia_invalida"))};rCsRec();csAbre();return}
+  CPY.rec={cod:cod,estado:"carregando"};rCsRec();csAbre();
+  try{
+    const r=await http(SB.url+"/rest/v1/rpc/obter_copia",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({p_codigo:cod})});
+    if(!CPY.rec||CPY.rec.cod!==cod)return;
+    if(!r.ok)throw new Error((r.j&&(r.j.message||r.j.hint))||"erro "+r.status);
+    const f=sanitizaFicha(r.j&&r.j.dados);
+    if(!f)throw new Error("copia_invalida");
+    CPY.rec={cod:cod,estado:"ok",ficha:f,criado_em:r.j.criado_em};
+  }catch(e){
+    if(!CPY.rec||CPY.rec.cod!==cod)return;
+    CPY.rec={cod:cod,estado:"erro",msg:cpErro(e)};
+  }
+  rCsRec();
+}
+function cpReceber(){
+  const R=CPY.rec;if(!R||R.estado!=="ok")return;
+  const sub=soVazia();
+  if(DB.chars.length>=MAX&&!sub){rCsRec();return}
+  const n=Object.assign({},R.ficha,{id:uid()});
+  if(sub)DB.chars=[];   // a ficha em branco de um aparelho novo é substituída pela cópia
+  DB.chars.push(n);
+  csFecha();
+  const campo=$("#cp-cod");if(campo)campo.value="";
+  setCur(n.id);
+  window.mostraToast("Cópia de “"+(n.name||"Sem nome")+"” adicionada aos seus personagens.");
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-cpa],[data-cpclose]");if(!b)return;
+  if(b.hasAttribute("data-cpclose")){csFecha();return}
+  const a=b.dataset.cpa;
+  if(a==="abrir")window.abreCompartilhar(S.id);
+  else if(a==="ver"){
+    const v=(($("#cp-cod")||{}).value||"").trim();
+    if(!v){$("#chmsg").textContent="Cole o link ou o código da cópia.";return}
+    $("#chmsg").textContent="";abreCopia(v);
+  }
+  else if(a==="conta"){csFecha();showSec("conta")}
+  else if(a==="gerar")cpGerar();
+  else if(a==="desativar")cpDesativar();
+  else if(a==="copiar")cpCopiar();
+  else if(a==="enviar")cpEnviar();
+  else if(a==="receber")cpReceber();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#cs").hidden)csFecha()});
+
 // ---------- Ao abrir: links de e-mail (confirmação/recuperação) e primeira sincronização ----------
 (async function(){
   try{const q=new URLSearchParams(location.search).get("convite");if(q){gravaLS(CK_CONV,q.toLowerCase());const u=new URL(location.href);u.searchParams.delete("convite");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}
+  try{const q=new URLSearchParams(location.search).get("copia");if(q){const u=new URL(location.href);u.searchParams.delete("copia");history.replaceState(null,"",u.pathname+u.search+u.hash);abreCopia(q)}}catch(e){}
   const h=new URLSearchParams(location.hash.replace(/^#/,"")),at=h.get("access_token"),ty=h.get("type");
   if(at&&ty){
     try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
