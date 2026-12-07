@@ -21,8 +21,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 [hidden]{display:none!important}
 main{max-width:640px;margin:0 auto;padding:0 14px 40px}
 .tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;gap:6px;max-width:640px;margin:0 auto;padding:10px 14px;background:var(--bg)}
-.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:10px;font-weight:700;font-size:14px}
+.tabs button{flex:1 0 auto;white-space:nowrap;padding:10px 12px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:10px;font-weight:700;font-size:14px}
 .tabs button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs .mb{position:sticky;left:14px;z-index:1;box-shadow:6px 0 0 var(--bg)}
 .h{display:inline-block;margin:22px 0 10px;padding:5px 18px 5px 12px;background:var(--acc);color:var(--on);font-weight:900;font-size:17px;letter-spacing:.2px;clip-path:polygon(0 10%,4% 0,96% 8%,100% 0,97% 90%,100% 100%,3% 94%)}
 input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
@@ -182,10 +185,19 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .cpv img,.cpv .ph{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:var(--bg);border:1px solid var(--line)}
 .cpv .ph{display:grid;place-items:center}
 .cpv b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.rlh{display:flex;gap:6px;margin-bottom:10px}
+.rln{min-width:0;font-weight:800}
+.rlb{display:flex;align-items:center;gap:12px}
+.dots{display:flex;gap:10px}
+.dot{width:36px;height:36px;border-radius:50%;border:2px solid var(--mut);background:transparent;padding:0}
+.dot.on{background:var(--acc);border-color:var(--acc)}
+.rl.neg .dot.on{background:#e5484d;border-color:#e5484d}
+.rls{margin-left:auto;white-space:nowrap}
 </style>
 </head>
 <body>
-<nav class="tabs"><button id="mbtn" class="mb" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button data-tab="ficha" class="on">Ficha</button><button data-tab="habs">Habilidades</button><button data-tab="itens">Inventário</button></nav>
+<nav class="tabs"><button id="mbtn" class="mb" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button data-tab="ficha" class="on">Ficha</button><button data-tab="habs">Habilidades</button><button data-tab="rels">Relacionamentos</button><button data-tab="trau">Traumas e Lesões</button><button data-tab="itens">Inventário</button></nav>
 <main>
 <div id="warn" role="alert" hidden>Não foi possível salvar: o armazenamento do navegador está cheio. Faça um backup e exclua personagens ou fotos.</div>
 <section data-sec="ficha">
@@ -224,6 +236,8 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 </section>
 <section data-sec="chars" hidden><div class="h">Personagens</div><small id="chmsg" style="margin-bottom:8px"></small><div id="chars" class="pg"></div><div class="ctbox" style="margin-top:14px"><label class="f">Recebeu um link de cópia de ficha?<input id="cp-cod" placeholder="Cole o link ou o código" autocapitalize="off" autocomplete="off"></label><button class="cmbtn pr" data-cpa="ver" style="margin-top:8px">Ver cópia</button></div></section>
 <section data-sec="habs" hidden></section>
+<section data-sec="rels" hidden></section>
+<section data-sec="trau" hidden></section>
 <section data-sec="itens" hidden></section>
 <section data-sec="conta" hidden></section>
 <section data-sec="camps" hidden></section>
@@ -247,8 +261,9 @@ const LINES={10:"M50 3V54M6 42 50 54 94 42M50 54V97",12:"M50 30 72 46 63.5 73.5 
 const AT=[["fisico","Físico"],["mente","Mente"],["emocao","Emoção"]];
 const SK={fisico:["Velocidade","Força","Vigor","Luta","Reflexos"],mente:["Conhecimento","Atenção","Ocultismo","Tática","Medicina"],emocao:["Vontade","Intuição","Enganação","Diplomacia","Intimidação"]};
 const BARS=[["vida","VIDA","#e5484d"],["nocaute","NOCAUTE","#d9822b"],["pd","DETERMINAÇÃO","#5b6cf0"]];
-const LISTS=[["habs","Habilidades"],["itens","Inventário"]];
-const def=()=>({estilo:"",bon:{},patente:"",name:"",portrait:"",idade:"",perfil:"",nex:"",escudo:7,resist:"",attrs:{},skills:{},bars:{vida:{c:"",m:""},nocaute:{c:"",m:""},pd:{c:"",m:""}},habs:[],itens:[]});
+const LISTS=[["habs","Habilidades"],["trau","Traumas e Lesões"],["itens","Inventário"]];
+const PH={trau:["Trauma ou lesão","Efeito"]};
+const def=()=>({estilo:"",bon:{},patente:"",name:"",portrait:"",idade:"",perfil:"",nex:"",escudo:7,resist:"",attrs:{},skills:{},bars:{vida:{c:"",m:""},nocaute:{c:"",m:""},pd:{c:"",m:""}},habs:[],itens:[],rels:[],trau:[]});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let DB=null,S;
 try{DB=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
@@ -297,13 +312,44 @@ function upBar(k,fill){
 }
 function rCards(kind){
   const q=($("#f-"+kind).value||"").toLowerCase();
-  const l=S[kind].filter(c=>(c.t+" "+c.x).toLowerCase().includes(q));
-  $("#l-"+kind).innerHTML=autoCards(kind,q)+l.map(c=>`<div class="cd" data-id="${c.id}"><div class="cdh"><input class="ct" placeholder="Título" value="${esc(c.t)}" aria-label="Título"><button class="x" data-del aria-label="Apagar card">✕</button></div>${kind==="itens"?itemExt(c):""}<textarea placeholder="Descrição" aria-label="Descrição">${esc(c.x)}</textarea></div>`).join("")||`<p class="empty">Nenhum card aqui. Toque em Novo card para criar.</p>`;
+  const l=S[kind].filter(c=>(c.t+" "+c.x).toLowerCase().includes(q)),[pt,px]=PH[kind]||["Título","Descrição"];
+  $("#l-"+kind).innerHTML=autoCards(kind,q)+l.map(c=>`<div class="cd" data-id="${c.id}"><div class="cdh"><input class="ct" placeholder="${pt}" value="${esc(c.t)}" aria-label="${pt}"><button class="x" data-del aria-label="Apagar card">✕</button></div>${kind==="itens"?itemExt(c):""}<textarea placeholder="${px}" aria-label="${px}">${esc(c.x)}</textarea></div>`).join("")||`<p class="empty">Nenhum card aqui. Toque em Novo card para criar.</p>`;
 }
 function build(){
   LISTS.forEach(([k,n])=>{$(`[data-sec="${k}"]`).innerHTML=`<div class="h">${n}</div>${k==="itens"?invHead():""}<input id="f-${k}" placeholder="Filtrar ${n.toLowerCase()}" aria-label="Filtrar"><button class="add" data-add="${k}">Novo card</button><div id="l-${k}" data-kind="${k}"></div>`;rCards(k)});
-  const pt=$('#inv [data-b="patente"]');if(pt)pt.value=S.patente||"";rInvInfo();
+  const pt=$('#inv [data-b="patente"]');if(pt)pt.value=S.patente||"";rInvInfo();rRels();
 }
+// ===== Relacionamentos: personagens com 3 pontos de relação, positiva ou negativa =====
+const RLMAX=100,RL=()=>Array.isArray(S.rels)?S.rels:(S.rels=[]);
+function rlCard(c){
+  const neg=!!c.neg,v=Math.max(0,Math.min(3,Number(c.v)||0));
+  return `<div class="rl${neg?" neg":""}" data-id="${esc(c.id)}"><div class="rlh"><input class="rln" maxlength="60" placeholder="Nome do personagem" aria-label="Nome do personagem" value="${esc(c.n||"")}"><button class="x" data-rl="del" aria-label="Remover relacionamento">✕</button></div><div class="rlb"><div class="dots" role="group" aria-label="Pontos de relação: ${v} de 3">${[1,2,3].map(i=>`<button class="dot${i<=v?" on":""}" data-rl="dot" data-v="${i}" aria-pressed="${i<=v}" aria-label="Ponto ${i}"></button>`).join("")}</div><button class="cmbtn rls" data-rl="sinal" aria-label="${neg?"Relação negativa. Tocar para mudar para positiva":"Relação positiva. Tocar para mudar para negativa"}">${neg?"− Negativa":"+ Positiva"}</button></div></div>`;
+}
+function rRels(){
+  const sec=document.querySelector('[data-sec="rels"]');if(!sec)return;
+  sec.innerHTML=`<div class="h">Relacionamentos</div><button class="add" data-rl="add">Novo relacionamento</button><div id="l-rels">${RL().map(rlCard).join("")||`<p class="empty">Nenhum relacionamento ainda. Toque em Novo relacionamento para criar.</p>`}</div>`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-rl]");if(!b)return;
+  const a=b.dataset.rl,L=RL();
+  if(a==="add"){
+    if(L.length>=RLMAX){if(window.mostraToast)window.mostraToast("Limite de "+RLMAX+" relacionamentos.");return}
+    L.unshift({id:Date.now()+Math.random(),n:"",v:0,neg:false});rRels();save();
+    const i=document.querySelector("#l-rels .rln");if(i)i.focus();
+    return;
+  }
+  const card=b.closest(".rl"),c=card&&L.find(x=>x.id==card.dataset.id);if(!c)return;
+  if(a==="dot"){const v=+b.dataset.v;c.v=c.v===v?v-1:v;rRels();save()}
+  else if(a==="sinal"){c.neg=!c.neg;rRels();save()}
+  else if(a==="del"){if(!card.querySelector(".cfm"))card.insertAdjacentHTML("beforeend",`<div class="cfm"><span>Remover este relacionamento?</span><button data-rl="delsim" style="background:#e5484d;border-color:#e5484d;color:#fff">Remover</button><button data-rl="delno">Cancelar</button></div>`)}
+  else if(a==="delno"){const f=card.querySelector(".cfm");if(f)f.remove()}
+  else if(a==="delsim"){S.rels=L.filter(x=>x!==c);rRels();save()}
+});
+document.addEventListener("input",e=>{
+  const t=e.target;if(!t.classList||!t.classList.contains("rln"))return;
+  const card=t.closest(".rl"),c=card&&RL().find(x=>x.id==card.dataset.id);
+  if(c){c.n=t.value;save()}
+});
 function setPortrait(){const i=$("#img");i.hidden=!S.portrait;if(S.portrait)i.src=S.portrait;$("#ph").hidden=!!S.portrait}
 function init(){
   syncBars();
@@ -343,6 +389,7 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.tab){
     document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b===t));
+    if(t.scrollIntoView)t.scrollIntoView({inline:"center",block:"nearest"});
     document.querySelectorAll("[data-sec]").forEach(s=>s.hidden=s.dataset.sec!==t.dataset.tab);window.scrollTo(0,0);
   }else if(t.dataset.d){
     const k=t.closest(".bar").dataset.k,b=S.bars[k];
@@ -388,6 +435,7 @@ function showSec(n){
   if(window.modoRemoto&&window.modoRemoto()&&(n==="chars"||n==="conta"||n==="camps"||n==="camp"||n==="combs"||n==="comb"))window.encerraRemoto();
   document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("on",b.dataset.tab===n);b.hidden=n==="chars"||n==="conta"||n==="camps"||n==="camp"||n==="combs"||n==="comb"});
   document.querySelectorAll("[data-sec]").forEach(x=>x.hidden=x.dataset.sec!==n);
+  {const on=document.querySelector("[data-tab].on");if(on&&!on.hidden&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"})}
   if(n==="chars")rChars();if(n==="conta"&&window.rConta)window.rConta();if(n==="camps"&&window.rCamps)window.rCamps();if(n==="combs"&&window.rCombs)window.rCombs();
   if(window.atualizaMbar)window.atualizaMbar(n);
   window.scrollTo(0,0);
@@ -595,7 +643,7 @@ const salvaSE=()=>{try{SE?localStorage.setItem(SEK,JSON.stringify(SE)):localStor
 const st={txt:"",erro:false,rodando:false,again:false,pend:0,recup:false,msg:"",msgErro:false,reruns:0};
 const hs=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)+s.length.toString(36)};
 const hc=c=>hs(JSON.stringify(c));
-const vazia=c=>!c.name&&!c.portrait&&!(c.habs||[]).length&&!(c.itens||[]).length&&!Object.keys(c.attrs||{}).length&&!c.perfil&&!c.estilo&&!c.nex;
+const vazia=c=>!c.name&&!c.portrait&&!(c.habs||[]).length&&!(c.itens||[]).length&&!(c.rels||[]).length&&!(c.trau||[]).length&&!Object.keys(c.attrs||{}).length&&!c.perfil&&!c.estilo&&!c.nex;
 const gravaDB=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
 
 // ---------- Ambiente de testes: aviso visível ----------
@@ -1075,7 +1123,7 @@ async function acao(a,b){
 window.modoRemoto=()=>!!REM;
 window.atualizaMbar=n=>{
   if(n==="chars"||n==="conta"||n==="camps"||n==="camp"||n==="combs"||n==="comb")VOLTA=null;
-  const v=REM?REM.volta:VOLTA,on=!!v&&(n==="ficha"||n==="habs"||n==="itens");
+  const v=REM?REM.volta:VOLTA,on=!!v&&(n==="ficha"||n==="habs"||n==="rels"||n==="trau"||n==="itens");
   if(on){
     $("#mbvolta").textContent=v.t==="comb"?"Voltar ao combate":"Voltar à campanha";
     if(!REM){$("#mbtxt").textContent="Ficha: "+(S.name||"Sem nome");mbSt("")}
@@ -1543,6 +1591,8 @@ function sanitizaFicha(d){
   });
   const base=Date.now()*1000,lista=(a,f)=>Array.isArray(a)?a.slice(0,300).filter(x=>x&&typeof x==="object").map(f):[];
   n.habs=lista(d.habs,(x,i)=>({id:base+i,t:txt(x.t,200),x:txt(x.x,10000)}));
+  n.rels=lista(d.rels,(x,i)=>({id:base+i,n:txt(x.n,60),v:Math.max(0,Math.min(3,Math.trunc(Number(x.v))||0)),neg:x.neg===true})).slice(0,100);
+  n.trau=lista(d.trau,(x,i)=>({id:base+i,t:txt(x.t,200),x:txt(x.x,10000)}));
   n.itens=lista(d.itens,(x,i)=>{
     const o={id:base+i,t:txt(x.t,200),x:txt(x.x,10000)};
     if(typeof x.sp==="number"&&isFinite(x.sp))o.sp=Math.max(-10,Math.min(50,Math.trunc(x.sp)));
