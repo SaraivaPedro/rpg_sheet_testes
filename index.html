@@ -6,14 +6,32 @@
 <title>Ficha de RPG</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e0f1a">
+<script>(function(){try{var t=/testes/i.test(location.pathname)||location.hostname==="localhost"||location.hostname==="127.0.0.1",c=JSON.parse(localStorage.getItem("ficha-rpg-cfg"+(t?"-teste":""))||"{}"),d=document.documentElement,l=c.modo==="claro"||(c.modo!=="escuro"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);d.dataset.m=l?"light":"dark";if(/^[a-z]{3,12}$/.test(c.cor||""))d.dataset.cor=c.cor}catch(e){}})()</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ficha">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#0e0f1a;--card:#171829;--line:#2a2c45;--text:#e8e9f5;--mut:#8b8fa3;--acc:#7ed321;--on:#0e0f1a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f1f2f8;--card:#fff;--line:#d9dbea;--text:#1b1c2e;--mut:#5d6178;--acc:#5aa312;--on:#fff;color-scheme:light}}
+:root{--bg:#0e0f1a;--card:#171829;--line:#2a2c45;--text:#e8e9f5;--mut:#8b8fa3;--acc:#7ed321;--on:#0e0f1a;--pos:#4aa3ff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-m="light"]{--bg:#f1f2f8;--card:#fff;--line:#d9dbea;--text:#1b1c2e;--mut:#5d6178;--acc:#5aa312;--on:#fff;--pos:#2b7de9;color-scheme:light}
+/* Paleta de temas: cada cor tem versão para tema escuro e para claro. O atributo data-cor pode estar na raiz (cor do app/ficha) ou num elemento (ex.: cartão de personagem). */
+[data-cor="verde"]{--acc:#7ed321;--on:#0e0f1a}
+[data-cor="azul"]{--acc:#4aa3ff;--on:#0e0f1a}
+[data-cor="roxo"]{--acc:#a78bfa;--on:#0e0f1a}
+[data-cor="vermelho"]{--acc:#ff5d73;--on:#0e0f1a}
+[data-cor="laranja"]{--acc:#ff9f43;--on:#0e0f1a}
+[data-cor="rosa"]{--acc:#f472b6;--on:#0e0f1a}
+[data-cor="turquesa"]{--acc:#2dd4bf;--on:#0e0f1a}
+[data-cor="dourado"]{--acc:#f5c542;--on:#0e0f1a}
+[data-m="light"][data-cor="verde"],[data-m="light"] [data-cor="verde"]{--acc:#5aa312;--on:#fff}
+[data-m="light"][data-cor="azul"],[data-m="light"] [data-cor="azul"]{--acc:#2563eb;--on:#fff}
+[data-m="light"][data-cor="roxo"],[data-m="light"] [data-cor="roxo"]{--acc:#7c3aed;--on:#fff}
+[data-m="light"][data-cor="vermelho"],[data-m="light"] [data-cor="vermelho"]{--acc:#c81e45;--on:#fff}
+[data-m="light"][data-cor="laranja"],[data-m="light"] [data-cor="laranja"]{--acc:#b04f08;--on:#fff}
+[data-m="light"][data-cor="rosa"],[data-m="light"] [data-cor="rosa"]{--acc:#be185d;--on:#fff}
+[data-m="light"][data-cor="turquesa"],[data-m="light"] [data-cor="turquesa"]{--acc:#0f766e;--on:#fff}
+[data-m="light"][data-cor="dourado"],[data-m="light"] [data-cor="dourado"]{--acc:#8f5a05;--on:#fff}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -23,9 +41,8 @@ main{max-width:640px;margin:0 auto;padding:0 14px 40px}
 .tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;gap:6px;max-width:640px;margin:0 auto;padding:10px 14px;background:var(--bg)}
 .tabs button{flex:1 0 auto;white-space:nowrap;padding:10px 12px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:10px;font-weight:700;font-size:14px}
 .tabs button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
-.tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.tabs::-webkit-scrollbar{display:none}
-.tabs .mb{position:sticky;left:14px;z-index:1;box-shadow:6px 0 0 var(--bg)}
+.ts{position:relative;display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:3px 2px;margin:-3px -2px}
+.ts::-webkit-scrollbar{display:none}
 .h{display:inline-block;margin:22px 0 10px;padding:5px 18px 5px 12px;background:var(--acc);color:var(--on);font-weight:900;font-size:17px;letter-spacing:.2px;clip-path:polygon(0 10%,4% 0,96% 8%,100% 0,97% 90%,100% 100%,3% 94%)}
 input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
@@ -191,18 +208,30 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .rlb{display:flex;align-items:center;gap:12px}
 .dots{display:flex;gap:10px}
 .dot{width:36px;height:36px;border-radius:50%;border:2px solid var(--mut);background:transparent;padding:0}
-.dot.on{background:var(--acc);border-color:var(--acc)}
+.dot.on{background:var(--pos);border-color:var(--pos)}
 .rl.neg .dot.on{background:#e5484d;border-color:#e5484d}
 .rls{margin-left:auto;white-space:nowrap}
+.nmr{display:flex;gap:8px;align-items:center;margin-top:8px}
+.nmr::before{content:"";width:44px;flex:none}
+.nmr .nm{margin-top:0;flex:1;min-width:0;width:auto}
+.fcor{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:var(--on);display:grid;place-items:center;padding:0}
+#fc{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sws{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--text);font-size:12px;font-weight:700}
+.sw i{width:28px;height:28px;border-radius:50%;background:var(--acc);display:block;flex:none}
+.sw.on{border-color:var(--acc)}
+.sw.pd{flex-direction:row;justify-content:flex-start;gap:10px;padding:10px 12px;margin-top:10px;width:100%;font-size:14px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 6px}
+.pc[data-cor]{border-top:3px solid var(--acc)}
 </style>
 </head>
 <body>
-<nav class="tabs"><button id="mbtn" class="mb" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button data-tab="ficha" class="on">Ficha</button><button data-tab="habs">Habilidades</button><button data-tab="rels">Relacionamentos</button><button data-tab="trau">Traumas e Lesões</button><button data-tab="itens">Inventário</button></nav>
+<nav class="tabs"><button id="mbtn" class="mb" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="ts"><button data-tab="ficha" class="on">Ficha</button><button data-tab="habs">Habilidades</button><button data-tab="rels">Relacionamentos</button><button data-tab="trau">Traumas e Lesões</button><button data-tab="itens">Inventário</button></div></nav>
 <main>
 <div id="warn" role="alert" hidden>Não foi possível salvar: o armazenamento do navegador está cheio. Faça um backup e exclua personagens ou fotos.</div>
 <section data-sec="ficha">
   <label class="pt"><img id="img" alt="Retrato do personagem" hidden><span id="ph">Toque para adicionar uma foto</span><input id="file" type="file" accept="image/*" hidden></label>
-  <input class="nm" data-b="name" placeholder="NOME DO PERSONAGEM" aria-label="Nome do personagem">
+  <div class="nmr"><input class="nm" data-b="name" placeholder="NOME DO PERSONAGEM" aria-label="Nome do personagem"><button id="fcor" class="fcor" data-fcopen aria-label="Configurações da ficha" title="Configurações da ficha"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
   <div class="h">Atributos</div>
   <div id="attrs" class="g3"></div>
   <div class="h">Informações do personagem</div>
@@ -239,15 +268,17 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <section data-sec="rels" hidden></section>
 <section data-sec="trau" hidden></section>
 <section data-sec="itens" hidden></section>
+<section data-sec="cfg" hidden></section>
 <section data-sec="conta" hidden></section>
 <section data-sec="camps" hidden></section>
 <section data-sec="camp" hidden></section>
 <section data-sec="combs" hidden></section>
 <section data-sec="comb" hidden></section>
 </main>
-<aside id="dr" hidden><button class="scrim" data-close aria-label="Fechar menu"></button><div class="panel"><b>Menu</b><button class="mi" data-go="chars">Personagens</button><button class="mi" data-go="camps" style="margin-top:8px">Campanhas</button><button class="mi" data-go="conta" style="margin-top:8px">Conta e nuvem</button></div></aside>
+<aside id="dr" hidden><button class="scrim" data-close aria-label="Fechar menu"></button><div class="panel"><b>Menu</b><button class="mi" data-go="chars">Personagens</button><button class="mi" data-go="camps" style="margin-top:8px">Campanhas</button><button class="mi" data-go="cfg" style="margin-top:8px">Configurações</button><button class="mi" data-go="conta" style="margin-top:8px">Conta e nuvem</button></div></aside>
 <aside id="rl" hidden role="dialog" aria-modal="true" aria-label="Rolagem de dados"><button class="scrim" data-rclose aria-label="Fechar"></button><div class="sheet" id="rs"></div></aside>
 <aside id="cs" hidden role="dialog" aria-modal="true" aria-label="Compartilhar cópia de ficha"><button class="scrim" data-cpclose aria-label="Fechar"></button><div class="sheet" id="csb"></div></aside>
+<aside id="fc" hidden role="dialog" aria-modal="true" aria-label="Configurações da ficha"><button class="scrim" data-fcclose aria-label="Fechar"></button><div class="sheet" id="fcb"></div></aside>
 <div id="mbar" hidden><span><b id="mbtxt"></b><small id="mbst"></small></span><button class="cmbtn" id="mbvolta">Voltar à campanha</button></div>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -263,7 +294,7 @@ const SK={fisico:["Velocidade","Força","Vigor","Luta","Reflexos"],mente:["Conhe
 const BARS=[["vida","VIDA","#e5484d"],["nocaute","NOCAUTE","#d9822b"],["pd","DETERMINAÇÃO","#5b6cf0"]];
 const LISTS=[["habs","Habilidades"],["trau","Traumas e Lesões"],["itens","Inventário"]];
 const PH={trau:["Trauma ou lesão","Efeito"]};
-const def=()=>({estilo:"",bon:{},patente:"",name:"",portrait:"",idade:"",perfil:"",nex:"",escudo:7,resist:"",attrs:{},skills:{},bars:{vida:{c:"",m:""},nocaute:{c:"",m:""},pd:{c:"",m:""}},habs:[],itens:[],rels:[],trau:[]});
+const def=()=>({estilo:"",bon:{},patente:"",name:"",portrait:"",idade:"",perfil:"",nex:"",escudo:7,resist:"",attrs:{},skills:{},bars:{vida:{c:"",m:""},nocaute:{c:"",m:""},pd:{c:"",m:""}},habs:[],itens:[],rels:[],trau:[],cfg:{}});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let DB=null,S;
 try{DB=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
@@ -350,12 +381,70 @@ document.addEventListener("input",e=>{
   const card=t.closest(".rl"),c=card&&RL().find(x=>x.id==card.dataset.id);
   if(c){c.n=t.value;save()}
 });
+// ===== Configurações: cor do tema do app e cor própria de cada ficha =====
+const CFGK="ficha-rpg-cfg"+SUF;
+const TEMAS=[["verde","Verde"],["azul","Azul"],["roxo","Roxo"],["vermelho","Vermelho"],["laranja","Laranja"],["rosa","Rosa"],["turquesa","Turquesa"],["dourado","Dourado"]];
+const MODOS=[["auto","Automático"],["claro","Claro"],["escuro","Escuro"]];
+const COR_OK=k=>typeof k==="string"&&TEMAS.some(t=>t[0]===k);
+const CFG={cor:"verde",modo:"auto"};   // preferências deste aparelho
+try{const o=JSON.parse(localStorage.getItem(CFGK)||"null");if(o&&typeof o==="object"){if(COR_OK(o.cor))CFG.cor=o.cor;if(MODOS.some(m=>m[0]===o.modo))CFG.modo=o.modo}}catch(e){}
+const salvaCFG=()=>{try{localStorage.setItem(CFGK,JSON.stringify(CFG))}catch(e){}};
+const fichaCor=c=>{const k=c&&c.cfg&&typeof c.cfg==="object"?c.cfg.cor:"";return COR_OK(k)?k:""};
+let secAtual="ficha";
+const SEC_FICHA=["ficha","habs","rels","trau","itens"];
+const claroSO=()=>{try{return window.matchMedia("(prefers-color-scheme: light)").matches}catch(e){return false}};
+// Dentro da ficha vale a cor da ficha (se tiver); nas outras telas, a cor do app
+function aplicaTema(){
+  const d=document.documentElement,claro=CFG.modo==="claro"||(CFG.modo==="auto"&&claroSO());
+  d.dataset.m=claro?"light":"dark";
+  d.dataset.cor=(SEC_FICHA.includes(secAtual)&&fichaCor(S))||CFG.cor;
+  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",claro?"#f1f2f8":"#0e0f1a");
+}
+try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if(CFG.modo==="auto")aplicaTema()})}catch(e){}
+function centraAba(b){
+  const ts=b&&b.parentElement;if(!ts||!ts.classList.contains("ts"))return;
+  const x=b.offsetLeft-(ts.clientWidth-b.offsetWidth)/2;
+  if(ts.scrollTo)ts.scrollTo({left:x,behavior:"smooth"});else ts.scrollLeft=x;
+}
+const swBtn=(k,n,on,alvo)=>`<button class="sw${on?" on":""}" data-cor="${k}" data-cfg="${alvo}" data-v="${k}" role="radio" aria-checked="${on}"><i></i><span>${n}</span></button>`;
+function rCfg(){
+  const sec=document.querySelector('[data-sec="cfg"]');if(!sec)return;
+  sec.innerHTML=`<div class="h">Configurações</div>
+<div class="ctbox"><b>Cor do tema do app</b><div class="sws" role="radiogroup" aria-label="Cor do tema do app">${TEMAS.map(([k,n])=>swBtn(k,n,CFG.cor===k,"app")).join("")}</div></div>
+<div class="ctbox"><b>Aparência</b><div class="seg" role="radiogroup" aria-label="Aparência">${MODOS.map(([k,n])=>`<button class="cmbtn${CFG.modo===k?" pr":""}" role="radio" aria-checked="${CFG.modo===k}" data-cfg="modo" data-v="${k}">${n}</button>`).join("")}</div><small>Automático segue o tema do seu aparelho.</small></div>
+<small style="line-height:1.4">Estas opções valem só para este aparelho. Cada ficha também pode ter a própria cor, no botão ao lado do nome.</small>`;
+}
+function rFc(){
+  const cor=fichaCor(S),gl=(TEMAS.find(t=>t[0]===CFG.cor)||TEMAS[0])[1];
+  $("#fcb").innerHTML=`<div class="rt">Configurações da ficha<small>${esc(S.name||"Sem nome")}</small></div>
+<b style="display:block;margin-top:12px">Cor da ficha</b>
+<button class="sw pd${cor===""?" on":""}" data-cor="${CFG.cor}" data-cfg="ficha" data-v="padrao" role="radio" aria-checked="${cor===""}"><i></i><span>Padrão do app (${gl})</span></button>
+<div class="sws" role="radiogroup" aria-label="Cor da ficha">${TEMAS.map(([k,n])=>swBtn(k,n,cor===k,"ficha")).join("")}</div>
+<small style="margin:10px 0 12px;line-height:1.4">Só esta ficha usa essa cor. Ela vai junto quando você compartilha uma cópia ou sincroniza com a nuvem.</small>
+<button class="add" data-fcclose>Pronto</button>`;
+}
+function fcAbre(){rFc();$("#fc").hidden=false;const f=$("#fcb").querySelector("button");if(f)f.focus()}
+const fcFecha=()=>{$("#fc").hidden=true};
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-cfg],[data-fcopen],[data-fcclose]");if(!b)return;
+  if(b.hasAttribute("data-fcclose")){fcFecha();return}
+  if(b.hasAttribute("data-fcopen")){fcAbre();return}
+  const a=b.dataset.cfg,v=b.dataset.v;
+  if(a==="app"&&COR_OK(v)){CFG.cor=v;salvaCFG();aplicaTema();rCfg()}
+  else if(a==="modo"&&MODOS.some(m=>m[0]===v)){CFG.modo=v;salvaCFG();aplicaTema();rCfg()}
+  else if(a==="ficha"){
+    S.cfg=S.cfg&&typeof S.cfg==="object"?S.cfg:{};
+    S.cfg.cor=v==="padrao"?"":(COR_OK(v)?v:"");
+    save();aplicaTema();rFc();
+  }
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#fc").hidden)fcFecha()});
 function setPortrait(){const i=$("#img");i.hidden=!S.portrait;if(S.portrait)i.src=S.portrait;$("#ph").hidden=!!S.portrait}
 function init(){
   syncBars();
   rCatalogos();
   document.querySelectorAll("[data-b]").forEach(e=>e.value=S[e.dataset.b]??"");
-  rAttrs();rSkills();rBars();build();setPortrait();
+  rAttrs();rSkills();rBars();build();setPortrait();aplicaTema();
 }
 
 document.addEventListener("input",e=>{
@@ -389,7 +478,7 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.tab){
     document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b===t));
-    if(t.scrollIntoView)t.scrollIntoView({inline:"center",block:"nearest"});
+    centraAba(t);
     document.querySelectorAll("[data-sec]").forEach(s=>s.hidden=s.dataset.sec!==t.dataset.tab);window.scrollTo(0,0);
   }else if(t.dataset.d){
     const k=t.closest(".bar").dataset.k,b=S.bars[k];
@@ -432,10 +521,12 @@ $("#file").addEventListener("change",e=>{
     S.portrait=c.toDataURL("image/jpeg",.75);setPortrait();save()};im.src=r.result};r.readAsDataURL(f);
 });
 function showSec(n){
-  if(window.modoRemoto&&window.modoRemoto()&&(n==="chars"||n==="conta"||n==="camps"||n==="camp"||n==="combs"||n==="comb"))window.encerraRemoto();
-  document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("on",b.dataset.tab===n);b.hidden=n==="chars"||n==="conta"||n==="camps"||n==="camp"||n==="combs"||n==="comb"});
+  if(window.modoRemoto&&window.modoRemoto()&&(n==="chars"||n==="conta"||n==="cfg"||n==="camps"||n==="camp"||n==="combs"||n==="comb"))window.encerraRemoto();
+  document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("on",b.dataset.tab===n);b.hidden=n==="chars"||n==="conta"||n==="cfg"||n==="camps"||n==="camp"||n==="combs"||n==="comb"});
   document.querySelectorAll("[data-sec]").forEach(x=>x.hidden=x.dataset.sec!==n);
-  {const on=document.querySelector("[data-tab].on");if(on&&!on.hidden&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"})}
+  secAtual=n;aplicaTema();
+  {const on=document.querySelector("[data-tab].on");if(on&&!on.hidden)centraAba(on)}
+  if(n==="cfg")rCfg();
   if(n==="chars")rChars();if(n==="conta"&&window.rConta)window.rConta();if(n==="camps"&&window.rCamps)window.rCamps();if(n==="combs"&&window.rCombs)window.rCombs();
   if(window.atualizaMbar)window.atualizaMbar(n);
   window.scrollTo(0,0);
@@ -443,7 +534,7 @@ function showSec(n){
 function setCur(id){const c=DB.chars.find(x=>x.id===id);if(!c)return;S=c;DB.cur=id;save();init();showSec("ficha")}
 function rChars(){
   $("#chmsg").textContent="";
-  $("#chars").innerHTML=DB.chars.map(c=>`<div class="pc ${c.id===S.id?"cur":""}" data-id="${c.id}"><div class="pb"><button data-pe aria-label="Editar nome" title="Editar nome">✎</button><button data-pd aria-label="Duplicar" title="Duplicar">⧉</button><button data-ps aria-label="Compartilhar cópia" title="Compartilhar cópia"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8 15.7 6.2M8.3 13.2l7.4 4.6"/></svg></button><button data-px aria-label="Excluir" title="Excluir">✕</button></div>${c.portrait?`<img src="${c.portrait}" alt="">`:`<div class="noimg">${die(20,52)}</div>`}<div class="pi"><b>${esc(c.name||"Sem nome")}</b><small>${c.nex?"NEX "+esc(c.nex):"&nbsp;"}</small></div></div>`).join("")+(DB.chars.length<MAX?`<button class="pc new" data-new>+ Novo personagem</button>`:"");
+  $("#chars").innerHTML=DB.chars.map(c=>`<div class="pc ${c.id===S.id?"cur":""}" data-id="${c.id}"${fichaCor(c)?` data-cor="${fichaCor(c)}"`:""}><div class="pb"><button data-pe aria-label="Editar nome" title="Editar nome">✎</button><button data-pd aria-label="Duplicar" title="Duplicar">⧉</button><button data-ps aria-label="Compartilhar cópia" title="Compartilhar cópia"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8 15.7 6.2M8.3 13.2l7.4 4.6"/></svg></button><button data-px aria-label="Excluir" title="Excluir">✕</button></div>${c.portrait?`<img src="${c.portrait}" alt="">`:`<div class="noimg">${die(20,52)}</div>`}<div class="pi"><b>${esc(c.name||"Sem nome")}</b><small>${c.nex?"NEX "+esc(c.nex):"&nbsp;"}</small></div></div>`).join("")+(DB.chars.length<MAX?`<button class="pc new" data-new>+ Novo personagem</button>`:"");
 }
 $("#chars").addEventListener("click",e=>{
   const card=e.target.closest(".pc"),b=e.target.closest("button");
@@ -1122,7 +1213,7 @@ async function acao(a,b){
 // --- mestre abre e edita a ficha de um jogador ---
 window.modoRemoto=()=>!!REM;
 window.atualizaMbar=n=>{
-  if(n==="chars"||n==="conta"||n==="camps"||n==="camp"||n==="combs"||n==="comb")VOLTA=null;
+  if(n==="chars"||n==="conta"||n==="cfg"||n==="camps"||n==="camp"||n==="combs"||n==="comb")VOLTA=null;
   const v=REM?REM.volta:VOLTA,on=!!v&&(n==="ficha"||n==="habs"||n==="rels"||n==="trau"||n==="itens");
   if(on){
     $("#mbvolta").textContent=v.t==="comb"?"Voltar ao combate":"Voltar à campanha";
@@ -1591,6 +1682,7 @@ function sanitizaFicha(d){
   });
   const base=Date.now()*1000,lista=(a,f)=>Array.isArray(a)?a.slice(0,300).filter(x=>x&&typeof x==="object").map(f):[];
   n.habs=lista(d.habs,(x,i)=>({id:base+i,t:txt(x.t,200),x:txt(x.x,10000)}));
+  n.cfg={};{const kc=d.cfg&&typeof d.cfg==="object"?d.cfg.cor:"";if(COR_OK(kc))n.cfg.cor=kc}
   n.rels=lista(d.rels,(x,i)=>({id:base+i,n:txt(x.n,60),v:Math.max(0,Math.min(3,Math.trunc(Number(x.v))||0)),neg:x.neg===true})).slice(0,100);
   n.trau=lista(d.trau,(x,i)=>({id:base+i,t:txt(x.t,200),x:txt(x.x,10000)}));
   n.itens=lista(d.itens,(x,i)=>{
