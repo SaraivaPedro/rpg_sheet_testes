@@ -123,7 +123,11 @@ button:disabled{opacity:.5;cursor:default}
 // Cole aqui a URL e a chave pública (anon / publishable) do projeto Supabase.
 // URL e chave pública (publishable) de cada projeto. O mesmo arquivo serve ao painel real e ao de testes (pasta /testes/).
 const SBS={prod:{url:"https://sheysneewzwywozyksem.supabase.co",key:"sb_publishable_NZMTruyoWUF5yhXd_DwP2w_8KYlctSZ"},teste:{url:"https://rqopfhwurwzxnxjlcjey.supabase.co",key:"sb_publishable_jSMSmmQunV9mu1M-01Zipg_JfpQP4nC"}};
-const TESTE=/testes/i.test(location.pathname)||location.hostname==="localhost"||location.hostname==="127.0.0.1";
+// Qual projeto usar: ?amb=testes ou ?amb=real na barra de endereço (fica lembrado neste aparelho); sem isso, vale a pasta (/testes/) ou localhost.
+const AMBQ=new URLSearchParams(location.search).get("amb");
+if(AMBQ==="testes"||AMBQ==="real"){try{localStorage.setItem("admin-amb",AMBQ)}catch(e){}}
+let AMBS="";try{AMBS=localStorage.getItem("admin-amb")||""}catch(e){}
+const TESTE=AMBS?AMBS==="testes":(/testes/i.test(location.pathname)||location.hostname==="localhost"||location.hostname==="127.0.0.1");
 const SB=TESTE?SBS.teste:SBS.prod;
 
 const $=s=>document.querySelector(s);
@@ -501,7 +505,8 @@ $("#nr").addEventListener("click",()=>{
   rits.unshift({id:null,nome:"",circulo:1,pd:1,elemento:"conhecimento",cor:"dourado",moldura:"anel",rodadas:[],efeitos:[],ordem:mx+1,ativo:true,_abrir:true});
   renderRit();
 });
-if(TESTE)$("#amb").textContent="· ambiente de testes";
+{const a=$("#amb");a.textContent=TESTE?"· ambiente de testes ":"· ambiente real ";
+  const b=el("button",{class:"small",style:"padding:2px 8px",onclick:()=>{try{localStorage.setItem("admin-amb",TESTE?"real":"testes")}catch(e){}location.replace(location.pathname)}},TESTE?"trocar para o real":"trocar para testes");a.append(b)}
 renderModo();
 
 start();
