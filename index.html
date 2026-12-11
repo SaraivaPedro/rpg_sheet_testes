@@ -307,11 +307,13 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   </div>
   <div class="h">Status</div>
   <div id="bars"></div>
+  <label class="f" style="text-align:center;margin-top:12px">Defesa</label>
   <div class="shield">
     <svg viewBox="0 0 100 112" aria-hidden="true"><path d="M50 5 90 20v36c0 26-18 42-40 51C28 98 10 82 10 56V20z" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linejoin="round"/></svg>
-    <input data-b="escudo" inputmode="numeric" aria-label="Valor do escudo">
+    <input data-b="escudo" inputmode="numeric" aria-label="Valor da defesa">
   </div>
-  <label class="f">Resistências<textarea data-b="resist" rows="3"></textarea></label>
+  <label class="f">Extras<input data-b="extras" type="text" placeholder="Anotações ou bônus adicionais"></label>
+  <label class="f" style="margin-top:10px">Resistências<textarea data-b="resist" rows="3"></textarea></label>
   <div class="h">Perícias</div>
   <div id="sk"></div>
   <details>
@@ -368,7 +370,7 @@ const SK={fisico:["Velocidade","Força","Vigor","Luta","Reflexos"],mente:["Conhe
 const BARS=[["vida","VIDA","#e5484d"],["nocaute","NOCAUTE","#d9822b"],["pd","DETERMINAÇÃO","#5b6cf0"]];
 const LISTS=[["habs","Habilidades"],["trau","Traumas e Lesões"],["itens","Inventário"]];
 const PH={trau:["Trauma ou lesão","Efeito"]};
-const def=()=>({estilo:"",bon:{},patente:"",name:"",portrait:"",idade:"",perfil:"",nex:"",escudo:7,resist:"",attrs:{},skills:{},bars:{vida:{c:"",m:""},nocaute:{c:"",m:""},pd:{c:"",m:""}},habs:[],itens:[],rels:[],trau:[],cfg:{},rituais:[],ritAnd:null});
+const def=()=>({estilo:"",bon:{},patente:"",name:"",portrait:"",idade:"",perfil:"",nex:"",escudo:7,extras:"",resist:"",attrs:{},skills:{},bars:{vida:{c:"",m:""},nocaute:{c:"",m:""},pd:{c:"",m:""}},habs:[],itens:[],rels:[],trau:[],cfg:{},rituais:[],ritAnd:null});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let DB=null,S;
 try{DB=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
@@ -544,7 +546,20 @@ document.addEventListener("input",e=>{
 document.addEventListener("change",e=>{
   const t=e.target;
   if(t.dataset.a){S.attrs[t.dataset.a]=+t.value||0;syncBars();rBars();rAttrs();rSkills();chkInv();save()}
-  else if(t.dataset.sk){const L=+t.value;S.skills[t.dataset.sk]=L?DICE[Math.max(0,DICE.indexOf(L)-skP(t.dataset.sk))]:0;rSkills();chkInv();save()}
+  else if(t.dataset.sk){
+    const L=+t.value;
+    S.skills[t.dataset.sk]=L?DICE[Math.max(0,DICE.indexOf(L)-skP(t.dataset.sk))]:0;
+    if(t.dataset.sk==="Velocidade"){
+      const defesaPorDado={2:5,4:7,6:7,8:9,10:11,12:13,20:21};
+      const defesa=defesaPorDado[effSk("Velocidade")];
+      if(defesa!==undefined){
+        S.escudo=defesa;
+        const campoDefesa=document.querySelector('[data-b="escudo"]');
+        if(campoDefesa)campoDefesa.value=defesa;
+      }
+    }
+    rSkills();chkInv();save()
+  }
   else if(t.dataset.bon){S.bon=S.bon||{};S.bon[t.dataset.bon]=t.value;rAttrs();rSkills();save()}
   else if(t.dataset.b){S[t.dataset.b]=t.value;if(t.dataset.b==="patente")rInvInfo();if(t.dataset.b==="nex"){syncBars();rBars();rAttrs();rSkills()}if(t.dataset.b==="perfil"||t.dataset.b==="estilo")rCards("habs");if(t.dataset.b==="estilo"){syncBars();rBars();rAttrs();rSkills()}save()}
 });
@@ -1738,7 +1753,7 @@ function sanitizaFicha(d){
   const num=v=>{if(v===""||v==null)return"";const n=typeof v==="number"?v:(typeof v==="string"&&/^-?\d{1,6}$/.test(v.trim())?Number(v):NaN);return isFinite(n)?n:""};
   const seguro=s=>typeof s==="string"&&s.length<=60&&!(s in {});   // evita chaves como "constructor" e "__proto__"
   const n=def();
-  n.name=txt(d.name,80);n.idade=txt(d.idade,20);n.resist=txt(d.resist,5000);
+  n.name=txt(d.name,80);n.idade=txt(d.idade,20);n.extras=txt(d.extras,1000);n.resist=txt(d.resist,5000);
   n.perfil=seguro(d.perfil)?d.perfil:"";n.estilo=seguro(d.estilo)?d.estilo:"";
   n.nex=Array.from({length:20},(_,i)=>(i+1)*5+"%").includes(d.nex)?d.nex:"";
   n.patente=typeof d.patente==="string"&&Object.prototype.hasOwnProperty.call(PAT,d.patente)?d.patente:"";
