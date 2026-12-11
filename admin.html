@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Painel do Mestre de Testes</title>
+<title>Painel do Mestre</title>
 <style>
 :root{--bg:#0e0f1a;--card:#171829;--line:#2a2c45;--text:#e8e9f5;--mut:#8b8fa3;--acc:#7ed321;--on:#0e0f1a;--bad:#e5484d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:light){:root{--bg:#f1f2f8;--card:#fff;--line:#d9dbea;--text:#1b1c2e;--mut:#5d6178;--acc:#5aa312;--on:#fff;color-scheme:light}}
@@ -40,11 +40,39 @@ button:disabled{opacity:.5;cursor:default}
 .effect .row{margin-top:7px}
 .effect select,.effect input{flex:1 1 130px}
 .effect .vis input{width:86px}
+/* Rituais */
+.rit summary{cursor:pointer;display:flex;gap:10px;align-items:center;list-style:none}
+.rit summary::-webkit-details-marker{display:none}
+.rit .rbody{margin-top:12px}
+.rpv{color:var(--acc);display:block}
+.rpv svg{width:100%;height:100%;display:block;overflow:visible}
+.rsum{width:56px;height:56px;flex:none}
+.rfig{width:150px;height:150px;flex:none}
+.rtit{flex:1;min-width:0}
+.rtit b{display:block;overflow-wrap:anywhere}
+.rtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.rtag{font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid var(--line);background:var(--bg)}
+.rtag.el{border-color:var(--acc);color:var(--acc)}
+.rprops{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.rrod{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+.rrod h3{margin:0 0 8px;font-size:15px}
+.rrow{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.rcol{flex:1 1 220px;min-width:0}
+.rsl{display:flex;gap:6px;align-items:center;margin:0 0 6px}
+.rsl>.small{width:58px}
+.slot{width:46px;height:46px;padding:4px;border-radius:50%;color:var(--text);display:grid;place-items:center}
+.slot svg{width:100%;height:100%}
+.slot.on{outline:2px solid var(--acc);outline-offset:1px}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:8px}
+.pal button{padding:4px;height:44px;color:var(--text)}
+.pal button svg{width:100%;height:100%}
+.pal button.on{border-color:var(--acc);outline:2px solid var(--acc)}
+.rtx{min-height:64px}
 </style>
 </head>
 <body>
 <main>
-  <h1>Painel do Mestre</h1>
+  <h1>Painel do Mestre <span class="small" id="amb"></span></h1>
 
   <section id="cfg" class="box" hidden>
     <b>Falta configurar.</b>
@@ -66,6 +94,8 @@ button:disabled{opacity:.5;cursor:default}
       <span class="small" id="who"></span>
       <span><button id="undo" disabled>Desfazer</button> <button id="out">Sair</button></span>
     </div>
+    <div class="row seg" id="modo" style="margin-bottom:12px"></div>
+  <div id="parteHab">
     <div class="row seg" id="tipos"></div>
     <div class="chips" id="grupos"></div>
     <div class="row" style="margin-bottom:12px">
@@ -77,14 +107,24 @@ button:disabled{opacity:.5;cursor:default}
     </div>
     <p class="small" id="aviso"></p>
     <div id="cards"></div>
+  </div>
+  <div id="parteRit" hidden>
+    <div class="row" style="margin-bottom:12px"><button id="nr" class="pri">+ Novo ritual</button></div>
+    <p class="small" id="avisoRit"></p>
+    <div id="rituais"></div>
+  </div>
   </section>
 </main>
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="./rituais-simbolos.js"></script>
 <script>
 // Cole aqui a URL e a chave pública (anon / publishable) do projeto Supabase.
-const SB={url:"https://rqopfhwurwzxnxjlcjey.supabase.co",key:"sb_publishable_jSMSmmQunV9mu1M-01Zipg_JfpQP4nC"};
+// URL e chave pública (publishable) de cada projeto. O mesmo arquivo serve ao painel real e ao de testes (pasta /testes/).
+const SBS={prod:{url:"https://sheysneewzwywozyksem.supabase.co",key:"sb_publishable_NZMTruyoWUF5yhXd_DwP2w_8KYlctSZ"},teste:{url:"https://rqopfhwurwzxnxjlcjey.supabase.co",key:"sb_publishable_jSMSmmQunV9mu1M-01Zipg_JfpQP4nC"}};
+const TESTE=/testes/i.test(location.pathname)||location.hostname==="localhost"||location.hostname==="127.0.0.1";
+const SB=TESTE?SBS.teste:SBS.prod;
 
 const $=s=>document.querySelector(s);
 const TIPOS={perfil:"Perfis",estilo:"Estilos de Combate"};
@@ -140,6 +180,7 @@ async function carregar(){
   if(a.error||b.error){toast("Erro ao carregar: "+(a.error||b.error).message+". Execute o novo arquivo supabase.sql no Supabase.",true);return}
   rows=a.data||[];catalogos=b.data||[];
   render();
+  await carregarRituais();
 }
 
 function gruposDe(t){
@@ -295,6 +336,173 @@ $("#na").addEventListener("click",()=>{
   rows.push({id:null,tipo:tipo,grupo:grupo,titulo:"",texto:"",ordem:mx+1,ativo:true});
   render();
 });
+
+// ===== Rituais: catálogo editável =====
+let rits=[],ritErro="",modo="hab";const abertos=new Set();
+const RL=()=>window.RitLib;
+const clone=o=>JSON.parse(JSON.stringify(o));
+function sel(lista,valor,rotulo){return el("select",{"aria-label":rotulo},lista.map(x=>el("option",{value:String(x[0]),selected:String(x[0])===String(valor)},x[1])))}
+function html(cls,h){const s=el("span",{class:cls});s.innerHTML=h;return s}
+function renderModo(){
+  const m=$("#modo");m.replaceChildren();
+  [["hab","Habilidades"],["rit","Rituais"]].forEach(([k,n])=>m.append(el("button",{class:k===modo?"on":"",onclick:()=>{modo=k;renderModo()}},n)));
+  $("#parteHab").hidden=modo!=="hab";$("#parteRit").hidden=modo!=="rit";
+}
+async function carregarRituais(){
+  const r=await db.from("rituais").select("*").order("ordem",{ascending:true}).order("nome",{ascending:true});
+  if(r.error){rits=[];ritErro=r.error.message}else{rits=r.data||[];ritErro=""}
+  renderRit();
+}
+function renderRit(){
+  const box=$("#rituais");box.replaceChildren();
+  $("#nr").disabled=!!ritErro||!RL();
+  if(!RL()){$("#avisoRit").textContent="Não consegui carregar o arquivo rituais-simbolos.js. Coloque-o na mesma pasta do admin.html e recarregue.";return}
+  $("#avisoRit").textContent=ritErro?"Não consegui carregar os rituais: "+ritErro+". Rode o arquivo supabase-rituais.sql no SQL Editor do Supabase.":"";
+  if(ritErro)return;
+  if(!rits.length)box.append(el("p",{class:"small"},"Nenhum ritual ainda. Toque em Novo ritual."));
+  rits.forEach(r=>box.append(cardRit(r)));
+}
+function rodadaSorteada(){
+  const T=RL(),p=g=>T.GRUPO[g][Math.floor(Math.random()*T.GRUPO[g].length)];
+  return{formas:[p("formas"),p("formas"),p("formas")],runas:[p("runas"),p("runas"),p("runas")],sigilos:[p("sigilos"),p("sigilos"),p("sigilos")]};
+}
+function cardRit(r){
+  const T=RL();
+  const d={nome:r.nome||"",circulo:r.circulo||1,pd:r.pd==null?1:r.pd,elemento:T.ELEMENTOS[r.elemento]?r.elemento:"conhecimento",cor:r.cor||"",moldura:r.moldura==="circulo"?"circulo":"anel",
+    rodadas:clone(Array.isArray(r.rodadas)?r.rodadas:[]),efeitos:clone(Array.isArray(r.efeitos)?r.efeitos:[]),ordem:r.ordem||0,ativo:r.ativo!==false};
+  d.cor=T.corValida(d.elemento,d.cor);
+  const garante=()=>{
+    const n=T.RODADAS_DO_CIRCULO[d.circulo]||1;
+    while(d.rodadas.length<n)d.rodadas.push(rodadaSorteada());
+    while(d.efeitos.length<d.rodadas.length)d.efeitos.push({completo:"",reduzido:""});
+    d.rodadas.forEach(o=>{["formas","runas","sigilos"].forEach(t=>{if(!Array.isArray(o[t]))o[t]=[null,null,null];while(o[t].length<3)o[t].push(null)})});
+    return n;
+  };
+  garante();
+  let at={r:0,t:"formas",s:0};
+  const det=el("details",{class:"box rit"});
+  if(r._abrir||(r.id&&abertos.has(r.id)))det.open=true;
+  det.addEventListener("toggle",()=>{if(r.id){if(det.open)abertos.add(r.id);else abertos.delete(r.id)}});
+  const sum=el("summary",{}),body=el("div",{class:"rbody"});
+  det.append(sum,body);
+
+  function resumo(){
+    const n=T.RODADAS_DO_CIRCULO[d.circulo]||1;
+    const pv=html("rpv rsum",T.figuraSvg(d.rodadas[0],d.moldura,["ok","ok","ok"]));pv.setAttribute("data-rit-cor",d.cor);
+    sum.replaceChildren(pv,el("div",{class:"rtit"},el("b",{},d.nome||"(sem nome)"),
+      el("div",{class:"rtags"},el("span",{class:"rtag el"},T.ELEMENTOS[d.elemento].nome),el("span",{class:"rtag"},d.circulo+"º círculo"),el("span",{class:"rtag"},n+(n>1?" rodadas":" rodada")),el("span",{class:"rtag"},d.pd+" PD"),r.id?null:el("span",{class:"rtag"},"não salvo"),d.ativo?null:el("span",{class:"rtag"},"oculto"))));
+    sum.firstChild.style.setProperty("--bg","var(--card)");
+  }
+  function corpo(){
+    const n=garante();body.replaceChildren();
+    const ni=el("input",{value:d.nome,placeholder:"Nome do ritual","aria-label":"Nome do ritual"});
+    ni.addEventListener("input",()=>{d.nome=ni.value;resumo()});
+    const circ=sel([[1,"1º círculo"],[2,"2º círculo"],[3,"3º círculo"],[4,"4º círculo"]],d.circulo,"Círculo");
+    circ.addEventListener("change",()=>{d.circulo=+circ.value;at={r:0,t:"formas",s:0};corpo();resumo()});
+    const pd=el("input",{type:"number",min:"0",value:String(d.pd),"aria-label":"Custo em Determinação"});
+    pd.addEventListener("input",()=>{d.pd=Math.max(0,parseInt(pd.value,10)||0);resumo()});
+    const elem=sel(Object.keys(T.ELEMENTOS).map(k=>[k,T.ELEMENTOS[k].nome]),d.elemento,"Elemento");
+    elem.addEventListener("change",()=>{d.elemento=elem.value;d.cor=T.corValida(d.elemento,d.cor);corpo();resumo()});
+    const cor=sel(T.ELEMENTOS[d.elemento].cores,d.cor,"Cor");
+    cor.addEventListener("change",()=>{d.cor=cor.value;corpo();resumo()});
+    const mol=sel(T.MOLDURAS,d.moldura,"Moldura");
+    mol.addEventListener("change",()=>{d.moldura=mol.value;corpo();resumo()});
+    const campo=(rot,c)=>el("div",{},el("label",{class:"lb",style:"margin-top:0"},rot),c);
+    body.append(el("label",{class:"lb",style:"margin-top:0"},"Nome"),ni,
+      el("div",{class:"rprops"},campo("Círculo",circ),campo("Custo (Determinação)",pd),campo("Elemento",elem),campo("Cor",cor),campo("Moldura",mol)));
+    for(let i=0;i<n;i++){
+      const rod=d.rodadas[i],ef=d.efeitos[i];
+      const fig=html("rpv rfig",T.figuraSvg(rod,d.moldura,["ok","ok","ok"]));fig.setAttribute("data-rit-cor",d.cor);fig.style.setProperty("--bg","var(--card)");
+      const col=el("div",{class:"rcol"});
+      ["formas","runas","sigilos"].forEach(tp=>{
+        const lin=el("div",{class:"rsl"},el("span",{class:"small"},T.NOME_TIPO[tp]));
+        for(let s=0;s<3;s++){
+          const id=rod[tp][s];
+          const b=el("button",{class:"slot"+(at.r===i&&at.t===tp&&at.s===s?" on":""),"aria-label":T.NOME_TIPO[tp]+" "+(s+1)+(id?": "+T.NOME_SIMB(id):": vazio"),title:id?T.NOME_SIMB(id):"Escolher",onclick:()=>{at={r:i,t:tp,s:s};corpo()}});
+          b.innerHTML=id?T.simSvg(id):"?";lin.append(b);
+        }
+        col.append(lin);
+      });
+      const sort=el("button",{onclick:()=>{const nv=rodadaSorteada();d.rodadas[i]=nv;corpo();resumo()}},"Sortear símbolos");
+      const top=el("div",{class:"rrow"},fig,col);
+      const rb=el("div",{class:"rrod"},el("h3",{},n>1?"Rodada "+(i+1)+" de "+n:"Rodada única"),top);
+      if(at.r===i){
+        const pal=el("div",{class:"pal"});
+        T.GRUPO[at.t].forEach(id=>{
+          const b=el("button",{class:rod[at.t][at.s]===id?"on":"",title:T.NOME_SIMB(id),"aria-label":T.NOME_SIMB(id),onclick:()=>{rod[at.t][at.s]=id;at.s=(at.s+1)%3;corpo();resumo()}});
+          b.innerHTML=T.simSvg(id);pal.append(b);
+        });
+        rb.append(el("p",{class:"small",style:"margin:8px 0 0"},"Toque em um encaixe acima e escolha o símbolo ("+T.NOME_TIPO[at.t].toLowerCase()+", posição "+(at.s+1)+")."),pal);
+      }
+      rb.append(el("div",{style:"margin-top:8px"},sort));
+      const c1=el("textarea",{class:"rtx",value:ef.completo||"",placeholder:"O que acontece com os 3 turnos certos"});
+      const c2=el("textarea",{class:"rtx",value:ef.reduzido||"",placeholder:"O que acontece com 2 turnos certos"});
+      c1.addEventListener("input",()=>{ef.completo=c1.value});c2.addEventListener("input",()=>{ef.reduzido=c2.value});
+      rb.append(el("label",{class:"lb"},"Efeito completo (3 acertos)"),c1,el("label",{class:"lb"},"Efeito reduzido (2 acertos)"),c2);
+      body.append(rb);
+    }
+    const od=el("input",{class:"ord",type:"number",value:String(d.ordem),"aria-label":"Ordem"});
+    od.addEventListener("input",()=>{d.ordem=parseInt(od.value,10)||0});
+    const vis=el("input",{type:"checkbox",checked:d.ativo});vis.addEventListener("change",()=>{d.ativo=vis.checked;resumo()});
+    const dup=el("button",{onclick:()=>{const c=clone(d);c.id=null;c.nome=(d.nome||"Ritual")+" (cópia)";c._abrir=true;rits.unshift(c);renderRit()}},"Duplicar");
+    const del=el("button",{class:"bad"},"Apagar"),sv=el("button",{class:"pri"},"Salvar");
+    del.addEventListener("click",()=>apagarRit(r,d));
+    sv.addEventListener("click",()=>salvarRit(r,d,sv));
+    body.append(el("div",{class:"row",style:"margin-top:14px"},el("label",{class:"vis"},"Ordem",od),el("label",{class:"vis"},vis,"Visível para os jogadores"),el("span",{class:"grow"}),dup,del,sv),
+      el("p",{class:"small"},"Rodadas além do círculo escolhido não são salvas. Os jogadores só veem o que estiver salvo."));
+  }
+  resumo();corpo();
+  return det;
+}
+function payloadRit(d){
+  const T=RL(),n=T.RODADAS_DO_CIRCULO[d.circulo]||1;
+  const nome=d.nome.trim();
+  if(!nome)return{erro:"Dê um nome ao ritual."};
+  const rodadas=d.rodadas.slice(0,n).map(o=>({formas:o.formas.slice(0,3),runas:o.runas.slice(0,3),sigilos:o.sigilos.slice(0,3)}));
+  for(let i=0;i<n;i++)for(const t of ["formas","runas","sigilos"])for(let s=0;s<3;s++){
+    if(T.GRUPO[t].indexOf(rodadas[i][t][s])<0)return{erro:"Falta escolher "+T.NOME_TIPO[t].toLowerCase()+" (posição "+(s+1)+") na rodada "+(i+1)+"."};
+  }
+  const efeitos=d.efeitos.slice(0,n).map(e=>({completo:e.completo||"",reduzido:e.reduzido||""}));
+  return{p:{nome:nome,circulo:d.circulo,pd:d.pd,elemento:d.elemento,cor:T.corValida(d.elemento,d.cor),moldura:d.moldura,rodadas:rodadas,efeitos:efeitos,ordem:d.ordem,ativo:d.ativo}};
+}
+async function salvarRit(r,d,btn){
+  const v=payloadRit(d);if(v.erro){toast(v.erro,true);return}
+  btn.disabled=true;
+  let res;
+  if(r.id)res=await db.from("rituais").update(v.p).eq("id",r.id).select();
+  else res=await db.from("rituais").insert(v.p).select();
+  btn.disabled=false;
+  if(res.error){toast("Erro ao salvar: "+res.error.message,true);return}
+  if(!res.data||!res.data.length){toast("Nada foi salvo. Seu usuário está na tabela admins?",true);return}
+  const id=res.data[0].id;
+  if(r.id){
+    const antes={nome:r.nome,circulo:r.circulo,pd:r.pd,elemento:r.elemento,cor:r.cor,moldura:r.moldura,rodadas:r.rodadas,efeitos:r.efeitos,ordem:r.ordem,ativo:r.ativo};
+    registrarDesfazer("salvar ritual",async()=>{const z=await db.from("rituais").update(antes).eq("id",r.id);if(z.error)throw z.error});
+  }else{
+    registrarDesfazer("criar ritual",async()=>{const z=await db.from("rituais").delete().eq("id",id);if(z.error)throw z.error});
+  }
+  if(id)abertos.add(id);
+  toast("Salvo.");
+  await carregar();
+}
+async function apagarRit(r,d){
+  if(!r.id){if(confirm("Descartar este ritual não salvo?")){rits=rits.filter(x=>x!==r);renderRit()}return}
+  if(!confirm("Apagar \""+(r.nome||"este ritual")+"\"? Quem já tem esse ritual na ficha deixa de vê-lo (ele aparece como indisponível).")) return;
+  const antigo=Object.assign({},r),res=await db.from("rituais").delete().eq("id",r.id).select();
+  if(res.error){toast("Erro ao apagar: "+res.error.message,true);return}
+  if(!res.data||!res.data.length){toast("Nada foi apagado. Seu usuário está na tabela admins?",true);return}
+  registrarDesfazer("apagar ritual",async()=>{const p=Object.assign({},antigo);delete p._abrir;const z=await db.from("rituais").insert(p);if(z.error)throw z.error});
+  toast("Apagado.");
+  await carregar();
+}
+$("#nr").addEventListener("click",()=>{
+  if(!RL())return;
+  const mx=rits.reduce((a,r)=>Math.max(a,r.ordem||0),0);
+  rits.unshift({id:null,nome:"",circulo:1,pd:1,elemento:"conhecimento",cor:"dourado",moldura:"anel",rodadas:[],efeitos:[],ordem:mx+1,ativo:true,_abrir:true});
+  renderRit();
+});
+if(TESTE)$("#amb").textContent="· ambiente de testes";
+renderModo();
 
 start();
 </script>
