@@ -225,6 +225,10 @@ function card(r){
   const vis=el("input",{type:"checkbox",checked:r.ativo!==false});
   const sv=el("button",{class:"pri"},"Salvar");
   const del=el("button",{class:"bad"},"Apagar");
+  const dt=el("select",{"aria-label":"Tipo de desbloqueio"},[["","Sem desbloqueio"],["nivel","No nível"],["nex","No NEX"]].map(x=>el("option",{value:x[0],selected:x[0]===(r.desbloqueio_tipo||"")},x[1])));
+  const dv=el("input",{type:"number","aria-label":"Valor do desbloqueio",value:r.desbloqueio_valor==null?"":String(r.desbloqueio_valor)});
+  const ajustaDesb=()=>{dv.hidden=!dt.value;dv.min=dt.value==="nivel"?"1":"0";dv.max=dt.value==="nivel"?"10":"100";dv.step=dt.value==="nex"?"5":"1";dv.placeholder=dt.value==="nex"?"0 a 100":"1 a 10"};
+  dt.addEventListener("change",ajustaDesb);ajustaDesb();
   const efeitos=Array.isArray(r.efeitos)?r.efeitos.map(e=>Object.assign({},e)):[];
   const efbox=el("div",{class:"effect"});
   const efeitoNome={passo_pericia:"Aumento de Passo em perícia",bonus_pericia:"Bônus em perícia",maximo_por_nex:"PV ou PD por NEX"};
@@ -257,15 +261,20 @@ function card(r){
   sv.addEventListener("click",async()=>{
     const titulo=ti.value.trim();
     if(!titulo){toast("Dê um título à habilidade.",true);return}
-    const p={titulo:titulo,texto:tx.value,ordem:parseInt(od.value,10)||0,ativo:vis.checked,efeitos:efeitos};
+    let dtipo=dt.value||null,dval=null;
+    if(dtipo){
+      dval=parseInt(dv.value,10);
+      if(!Number.isFinite(dval)||(dtipo==="nivel"&&(dval<1||dval>10))||(dtipo==="nex"&&(dval<0||dval>100||dval%5))){toast(dtipo==="nivel"?"O nível de desbloqueio vai de 1 a 10.":"O NEX de desbloqueio vai de 0 a 100, de 5 em 5.",true);return}
+    }
+    const p={titulo:titulo,texto:tx.value,ordem:parseInt(od.value,10)||0,ativo:vis.checked,efeitos:efeitos,desbloqueio_tipo:dtipo,desbloqueio_valor:dval};
     sv.disabled=true;
     let res;
     if(r.id)res=await db.from("conteudo").update(p).eq("id",r.id).select();
     else res=await db.from("conteudo").insert(Object.assign({tipo:r.tipo,grupo:r.grupo},p)).select();
     sv.disabled=false;
-    if(res.error){toast("Erro ao salvar: "+res.error.message,true);return}
+    if(res.error){toast("Erro ao salvar: "+res.error.message+(/desbloqueio/i.test(res.error.message)?". Rode o arquivo supabase-desbloqueio.sql no Supabase.":""),true);return}
     if(!res.data||!res.data.length){toast("Nada foi salvo. Seu usuário está na tabela admins?",true);return}
-    const antes=r.id?{titulo:r.titulo,texto:r.texto,ordem:r.ordem,ativo:r.ativo,efeitos:r.efeitos}:null;
+    const antes=r.id?{titulo:r.titulo,texto:r.texto,ordem:r.ordem,ativo:r.ativo,efeitos:r.efeitos,desbloqueio_tipo:r.desbloqueio_tipo||null,desbloqueio_valor:r.desbloqueio_valor==null?null:r.desbloqueio_valor}:null;
     if(antes)registrarDesfazer("salvar habilidade",async()=>{const z=await db.from("conteudo").update(antes).eq("id",r.id);if(z.error)throw z.error});
     else {const id=res.data[0]&&res.data[0].id;if(id)registrarDesfazer("criar habilidade",async()=>{const z=await db.from("conteudo").delete().eq("id",id);if(z.error)throw z.error})}
     toast("Salvo.");
@@ -285,7 +294,9 @@ function card(r){
 
   return el("div",{class:"box"},
     el("label",{class:"lb"},"Título"),ti,
-    el("label",{class:"lb"},"Texto"),tx,efbox,
+    el("label",{class:"lb"},"Texto"),tx,
+    el("div",{class:"row",style:"margin-top:10px;align-items:center"},el("label",{class:"vis"},"Desbloqueio",dt),dv),
+    efbox,
     el("div",{class:"row",style:"margin-top:10px"},
       el("label",{class:"vis"},"Ordem",od),
       el("label",{class:"vis"},vis,"Visível para os jogadores"),
