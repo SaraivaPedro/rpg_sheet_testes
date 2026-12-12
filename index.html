@@ -287,10 +287,21 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .rit-res.completo{border-color:var(--acc)}.rit-res.falha{border-color:var(--bad)}
 .rit-res b.completo{color:var(--acc)}.rit-res b.falha{color:var(--bad)}
 @media(prefers-reduced-motion:reduce){.rsim.tap .rvis{animation:none}}
+/* Nível, desbloqueios e Progressão */
+.cd.au.lk{opacity:.55}
+.cd.au .dsb{color:var(--mut);font-size:12.5px;margin:2px 0 4px}
+.pgt{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+.pgt th{text-align:left;color:var(--mut);font-size:12px;letter-spacing:.4px;text-transform:uppercase;padding:4px 6px;border-bottom:1px solid var(--line)}
+.pgt td{padding:7px 6px;border-bottom:1px solid var(--line)}
+.pgt td:first-child{width:64px;font-weight:800;white-space:nowrap}
+.pgt tr.ok td{color:var(--text)}
+.pgt tr.ok td:last-child{color:var(--acc);font-weight:700}
+.pgt tr:not(.ok):not(.prox) td{color:var(--mut)}
+.pgt tr.prox td{background:color-mix(in srgb,var(--acc) 14%,transparent);font-weight:700}
 </style>
 </head>
 <body>
-<nav class="tabs"><button id="mbtn" class="mb" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="ts"><button data-tab="ficha" class="on">Ficha</button><button data-tab="habs">Habilidades</button><button data-tab="rituais">Rituais</button><button data-tab="rels">Relacionamentos</button><button data-tab="trau">Traumas e Lesões</button><button data-tab="itens">Inventário</button></div></nav>
+<nav class="tabs"><button id="mbtn" class="mb" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="ts"><button data-tab="ficha" class="on">Ficha</button><button data-tab="habs">Habilidades</button><button data-tab="rituais">Rituais</button><button data-tab="rels">Relacionamentos</button><button data-tab="trau">Traumas e Lesões</button><button data-tab="itens">Inventário</button><button data-tab="prog">Progressão</button></div></nav>
 <main>
 <div id="warn" role="alert" hidden>Não foi possível salvar: o armazenamento do navegador está cheio. Faça um backup e exclua personagens ou fotos.</div>
 <section data-sec="ficha">
@@ -302,7 +313,8 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div class="g2">
     <label class="f">Idade<input data-b="idade" inputmode="numeric"></label>
     <label class="f">Perfil<select data-b="perfil" id="perfil"></select></label>
-    <label class="f">Estilo de Combate<select data-b="estilo" id="estilo"></select></label>
+    <label class="f" style="grid-column:1/-1">Estilo de Combate<select data-b="estilo" id="estilo"></select></label>
+    <label class="f">Nível<select data-b="nivel" id="nivel"></select></label>
     <label class="f">NEX<select data-b="nex" id="nex"></select></label>
   </div>
   <div class="h">Status</div>
@@ -335,6 +347,7 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <section data-sec="rels" hidden></section>
 <section data-sec="trau" hidden></section>
 <section data-sec="itens" hidden></section>
+<section data-sec="prog" hidden></section>
 <section data-sec="cfg" hidden></section>
 <section data-sec="conta" hidden></section>
 <section data-sec="camps" hidden></section>
@@ -370,7 +383,7 @@ const SK={fisico:["Velocidade","Força","Vigor","Luta","Reflexos"],mente:["Conhe
 const BARS=[["vida","VIDA","#e5484d"],["nocaute","NOCAUTE","#d9822b"],["pd","DETERMINAÇÃO","#5b6cf0"]];
 const LISTS=[["habs","Habilidades"],["trau","Traumas e Lesões"],["itens","Inventário"]];
 const PH={trau:["Trauma ou lesão","Efeito"]};
-const def=()=>({estilo:"",bon:{},patente:"",name:"",portrait:"",idade:"",perfil:"",nex:"",escudo:7,extras:"",resist:"",attrs:{},skills:{},bars:{vida:{c:"",m:""},nocaute:{c:"",m:""},pd:{c:"",m:""}},habs:[],itens:[],rels:[],trau:[],cfg:{},rituais:[],ritAnd:null});
+const def=()=>({estilo:"",bon:{},patente:"",name:"",portrait:"",idade:"",perfil:"",nex:"",nivel:"",escudo:7,extras:"",resist:"",attrs:{},skills:{},bars:{vida:{c:"",m:""},nocaute:{c:"",m:""},pd:{c:"",m:""}},habs:[],itens:[],rels:[],trau:[],cfg:{},rituais:[],ritAnd:null});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let DB=null,S;
 try{DB=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
@@ -396,13 +409,13 @@ function ex(n){return n?exv(EXTRA[n]):`<span class="ex">—</span>`}
 const opts=(v,names)=>`<option value="">—</option>`+DICE.map(d=>`<option value="${d}" ${v==d?"selected":""}>${names?`d${d} ${NAMES[d]}`:"d"+d}</option>`).join("");
 
 function rAttrs(){lastLow=low();lastFis=fKey();
-  $("#attrs").innerHTML=AT.map(([k,n])=>`<div class="ac"><b>${n}</b>${die(k==="fisico"?fis():S.attrs[k],54)}<select data-a="${k}" aria-label="Dado de ${n}">${opts(S.attrs[k],false)}</select>${exv(bonusOf(k))}${k==="fisico"&&S.attrs.fisico&&passos()?'<small style="color:#ff6b6b">Sobrecarga: −'+passos()+' Passo'+(passos()>1?'s':'')+'</small>':""}${low()?'<small style="color:#ff6b6b">Debilitado: −1 no bônus</small>':""}<select class="bs" data-bon="${k}" aria-label="Bônus de ${n}">${bOpts(k)}</select></div>`).join("");
+  $("#attrs").innerHTML=AT.map(([k,n])=>`<div class="ac"><b>${n}</b>${die(k==="fisico"?fis():S.attrs[k],54)}<select data-a="${k}" aria-label="Dado de ${n}">${opts(S.attrs[k],false)}</select>${exv(bonusOf(k))}${k==="fisico"&&S.attrs.fisico&&passos()?'<small style="color:#ff6b6b">Sobrecarga: −'+passos()+' Passo'+(passos()>1?'s':'')+'</small>':""}${low()?'<small style="color:#ff6b6b">Debilitado: −1 no bônus</small>':""}${avisoLim(S.attrs[k])}<select class="bs" data-bon="${k}" aria-label="Bônus de ${n}">${bOpts(k)}</select></div>`).join("");
 }
 function rSkills(){
   $("#sk").innerHTML=AT.map(([k,n])=>`<div class="sg"><b>${n}</b>`+SK[k].map(s=>{
     const v=effSk(s),a=S.attrs[k];
     return `<div class="sk"><span>${s}</span>
-    <div class="sc"><div class="r"><button class="rb" data-roll="${s}" data-rk="${k}" aria-label="Rolar ${s}" title="Rolar ${s}">${die(v,26)}</button><select data-sk="${s}" aria-label="Treinamento em ${s}">${optsSk(v,skP(s))}</select></div>${v?exv(skE(s,v)):ex(v)}</div>
+    <div class="sc"><div class="r"><button class="rb" data-roll="${s}" data-rk="${k}" aria-label="Rolar ${s}" title="Rolar ${s}">${die(v,26)}</button><select data-sk="${s}" aria-label="Treinamento em ${s}">${optsSk(v,skP(s))}</select></div>${S.skills[s]!==undefined?avisoLim(S.skills[s]):""}${v?exv(skE(s,v)):ex(v)}</div>
     <div class="sc"><div class="r">${die(k==="fisico"?fis():a,26)}<small>${n}</small></div>${exv(bonusOf(k))}</div></div>`}).join("")+`</div>`).join("");
 }
 function rBars(){
@@ -467,7 +480,7 @@ try{const o=JSON.parse(localStorage.getItem(CFGK)||"null");if(o&&typeof o==="obj
 const salvaCFG=()=>{try{localStorage.setItem(CFGK,JSON.stringify(CFG))}catch(e){}};
 const fichaCor=c=>{const k=c&&c.cfg&&typeof c.cfg==="object"?c.cfg.cor:"";return COR_OK(k)?k:""};
 let secAtual="ficha";
-const SEC_FICHA=["ficha","habs","rituais","rels","trau","itens"];
+const SEC_FICHA=["ficha","habs","rituais","rels","trau","itens","prog"];
 const claroSO=()=>{try{return window.matchMedia("(prefers-color-scheme: light)").matches}catch(e){return false}};
 // Dentro da ficha vale a cor da ficha (se tiver); nas outras telas, a cor do app
 function aplicaTema(){
@@ -561,7 +574,7 @@ document.addEventListener("change",e=>{
     rSkills();chkInv();save()
   }
   else if(t.dataset.bon){S.bon=S.bon||{};S.bon[t.dataset.bon]=t.value;rAttrs();rSkills();save()}
-  else if(t.dataset.b){S[t.dataset.b]=t.value;if(t.dataset.b==="patente")rInvInfo();if(t.dataset.b==="nex"){syncBars();rBars();rAttrs();rSkills()}if(t.dataset.b==="perfil"||t.dataset.b==="estilo")rCards("habs");if(t.dataset.b==="estilo"){syncBars();rBars();rAttrs();rSkills()}save()}
+  else if(t.dataset.b){S[t.dataset.b]=t.value;if(t.dataset.b==="patente")rInvInfo();if(t.dataset.b==="nex"||t.dataset.b==="nivel"){syncBars();rBars();rAttrs();rSkills();rCards("habs")}if(t.dataset.b==="perfil"||t.dataset.b==="estilo")rCards("habs");if(t.dataset.b==="estilo"){syncBars();rBars();rAttrs();rSkills()}save()}
 });
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
@@ -570,6 +583,7 @@ document.addEventListener("click",e=>{
     centraAba(t);
     document.querySelectorAll("[data-sec]").forEach(s=>s.hidden=s.dataset.sec!==t.dataset.tab);window.scrollTo(0,0);
     if(t.dataset.tab==="rituais"&&window.rRituais)window.rRituais();
+    if(t.dataset.tab==="prog")rProg();
   }else if(t.dataset.d){
     const k=t.closest(".bar").dataset.k,b=S.bars[k];
     const n=Math.max(0,(Number(b.c)||0)+Number(t.dataset.d));
@@ -618,6 +632,7 @@ function showSec(n){
   {const on=document.querySelector("[data-tab].on");if(on&&!on.hidden)centraAba(on)}
   if(n==="cfg")rCfg();
   if(n==="rituais"&&window.rRituais)window.rRituais();
+  if(n==="prog")rProg();
   if(n==="chars")rChars();if(n==="conta"&&window.rConta)window.rConta();if(n==="camps"&&window.rCamps)window.rCamps();if(n==="combs"&&window.rCombs)window.rCombs();
   if(window.atualizaMbar)window.atualizaMbar(n);
   window.scrollTo(0,0);
@@ -697,21 +712,43 @@ function rInvInfo(){
   el.innerHTML=`<div class="iv"><b class="${u>lim?"bd":""}">Espaços: ${u} / ${lim}</b>${mx!==null?` <small style="display:inline">(máximo ${mx})</small>`:""}${u>lim?`<small class="bd">Sobrecarga: −${passos()} Passo${passos()>1?"s":""} no Físico</small>`:""}</div><table class="it"><tr><th></th><th>I</th><th>II</th><th>III</th><th>IV</th></tr><tr><td>Limite</td>${L.map(v=>`<td>${v||"—"}</td>`).join("")}</tr><tr><td>Inventário</td>${cnt.map((v,i)=>`<td class="${S.patente&&v>L[i]?"bd":""}">${v}</td>`).join("")}</tr></table>`;
 }
 const chkLow=()=>{if(low()!==lastLow){rAttrs();rSkills()}};
-$("#nex").innerHTML='<option value="">—</option>'+Array.from({length:20},(_,i)=>`<option>${(i+1)*5}%</option>`).join("");
+$("#nex").innerHTML='<option value="">—</option>'+Array.from({length:21},(_,i)=>`<option>${i*5}%</option>`).join("");
+$("#nivel").innerHTML='<option value="">—</option>'+Array.from({length:10},(_,i)=>`<option>${i+1}</option>`).join("");
 let PERFIS=[],ESTILOS=[],PERF={},ESTILO={};
 function rCatalogos(){
   const op=(lista,v,primeiro)=>`<option value="">${primeiro}</option>`+lista.concat(v&&!lista.includes(v)?[v]:[]).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
   $("#perfil").innerHTML=op(PERFIS,S.perfil,"Escolher");
   $("#estilo").innerHTML=op(ESTILOS,S.estilo,"—");
 }
+// Desbloqueio de habilidades: por Nível (1 a 10) ou por NEX, conforme cadastrado no painel admin.
+const nivelN=()=>Math.max(0,parseInt(S.nivel)||0),nexN=()=>parseInt(S.nex)||0;
+const liberada=a=>{const d=a&&a.d;if(!d||!d.tipo)return true;const v=Number(d.valor)||0;return d.tipo==="nivel"?nivelN()>=v:d.tipo==="nex"?nexN()>=v:true};
+const txtDesb=a=>a.d.tipo==="nivel"?"nível "+(Number(a.d.valor)||0):"NEX "+(Number(a.d.valor)||0)+"%";
+// Limite de Passo: d8 de início; d10 no nível 7; d12 no NEX 60; d20 no NEX 100. Só avisa, não trava. Sem Nível preenchido (fichas antigas), não avisa.
+const capPasso=()=>{let c=8;if(nivelN()>=7)c=Math.max(c,10);if(nexN()>=60)c=Math.max(c,12);if(nexN()>=100)c=20;return c};
+const avisoLim=v=>S.nivel&&Number(v)>capPasso()?`<small style="color:#f5a524">Acima do limite (máx. d${capPasso()})</small>`:"";
 function efeitosAtivos(){
-  return (PERF[S.perfil]||[]).concat([].concat(ESTILO[S.estilo]||[])).flatMap(a=>Array.isArray(a.efeitos)?a.efeitos:[]);
+  return (PERF[S.perfil]||[]).concat([].concat(ESTILO[S.estilo]||[])).filter(liberada).flatMap(a=>Array.isArray(a.efeitos)?a.efeitos:[]);
 }
 function autoCards(kind,q){
   if(kind!=="habs")return "";
   if(!S.perfil&&!S.estilo)return `<p class="empty" style="margin:8px 0">Escolha um Perfil e um Estilo de Combate na ficha para ver as habilidades deles aqui.</p>`;
   const L=(PERF[S.perfil]||[]).map(a=>({a:a,g:S.perfil})).concat([].concat(ESTILO[S.estilo]||[]).map(a=>({a:a,g:"Estilo: "+S.estilo})));
-  return L.filter(o=>(o.a.t+" "+o.a.x).toLowerCase().includes(q)).map(o=>`<div class="cd au"><div class="cdh"><b class="at">${esc(o.a.t)}</b><small class="bg">${esc(o.g)}</small></div><p class="ax">${esc(o.a.x)}</p></div>`).join("");
+  return L.filter(o=>(o.a.t+" "+o.a.x).toLowerCase().includes(q)).map(o=>{const lk=!liberada(o.a);return `<div class="cd au${lk?" lk":""}"><div class="cdh"><b class="at">${lk?"🔒 ":""}${esc(o.a.t)}</b><small class="bg">${esc(o.g)}</small></div>${lk?`<small class="dsb">Desbloqueia no ${txtDesb(o.a)}</small>`:""}<p class="ax">${esc(o.a.x)}</p></div>`}).join("");
+}
+// ===== Progressão: tabelas de consulta de Nível e NEX =====
+const PROG_NIVEL=[[1,"Habilidade de Perfil 1"],[2,"Aumento de Atributo"],[3,"Estilo de Combate 1"],[4,"Habilidade de Perfil 2"],[5,"Aumento de Atributo"],[6,"Estilo de Combate 2"],[7,"Desbloqueio Passo 10"],[8,"Habilidade de Perfil 3"],[9,"Aumento de Atributo"],[10,"Estilo de Combate 3"]];
+const PROG_NEX=[[10,"Rituais de Primeiro Círculo"],[20,"Poder Paranormal"],[30,"Bônus de Atributo x2"],[40,"Rituais de Segundo Círculo"],[50,"Afinidade, Habilidade de Afinidade"],[60,"Passo 12"],[70,"Bônus de Atributo x3"],[80,"Habilidade de Afinidade"],[90,"Poder Paranormal"],[100,"Passo 20"]];
+function tabProg(tit,col,linhas,atual,fmt){
+  const prox=linhas.find(l=>l[0]>atual);
+  return `<div class="ctbox"><b>${tit}</b><table class="pgt"><thead><tr><th>${col}</th><th>Desbloqueio</th></tr></thead><tbody>${linhas.map(l=>`<tr class="${l[0]<=atual?"ok":l===prox?"prox":""}"><td>${fmt(l[0])}</td><td>${l[0]<=atual?"✓ ":""}${esc(l[1])}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function rProg(){
+  const s=document.querySelector('[data-sec="prog"]');if(!s)return;
+  const nv=nivelN(),nx=nexN(),cap=capPasso();
+  s.innerHTML=`<div class="h">Progressão</div><div class="ctbox rit-info"><span>Nível <b>${S.nivel||"—"}</b></span><span>NEX <b>${S.nex||"—"}</b></span><span>Limite de Passo <b>d${cap} · ${NAMES[cap]}</b></span></div>`+
+    tabProg("Nível","Nível",PROG_NIVEL,nv,n=>n)+tabProg("NEX","NEX",PROG_NEX,nx,n=>n+"%")+
+    `<p class="empty" style="margin:6px 0">Os itens com ✓ já estão liberados para o seu Nível e o seu NEX. A linha destacada é a próxima.</p>`;
 }
 // ===== Conteúdo editável pelo painel admin (Supabase) =====
 // URL e chave pública (publishable) de cada projeto. O mesmo arquivo serve ao site real e ao de testes.
@@ -720,7 +757,7 @@ function aplicarConteudo(rows,catalogos){
   if(!Array.isArray(rows)||!rows.length)return false;
   const P={},E={};
   rows.forEach(r=>{
-    const a={t:r.titulo,x:r.texto,efeitos:Array.isArray(r.efeitos)?r.efeitos:[]};
+    const a={t:r.titulo,x:r.texto,efeitos:Array.isArray(r.efeitos)?r.efeitos:[],d:r.desbloqueio_tipo?{tipo:r.desbloqueio_tipo,valor:r.desbloqueio_valor}:null};
     if(r.tipo==="perfil")(P[r.grupo]=P[r.grupo]||[]).push(a);
     else if(r.tipo==="estilo")(E[r.grupo]=E[r.grupo]||[]).push(a);
   });
@@ -825,7 +862,7 @@ const salvaSE=()=>{try{SE?localStorage.setItem(SEK,JSON.stringify(SE)):localStor
 const st={txt:"",erro:false,rodando:false,again:false,pend:0,recup:false,msg:"",msgErro:false,reruns:0};
 const hs=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)+s.length.toString(36)};
 const hc=c=>hs(JSON.stringify(c));
-const vazia=c=>!c.name&&!c.portrait&&!(c.habs||[]).length&&!(c.itens||[]).length&&!(c.rels||[]).length&&!(c.trau||[]).length&&!Object.keys(c.attrs||{}).length&&!c.perfil&&!c.estilo&&!c.nex;
+const vazia=c=>!c.name&&!c.portrait&&!(c.habs||[]).length&&!(c.itens||[]).length&&!(c.rels||[]).length&&!(c.trau||[]).length&&!Object.keys(c.attrs||{}).length&&!c.perfil&&!c.estilo&&!c.nex&&!c.nivel;
 const gravaDB=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
 
 // ---------- Ambiente de testes: aviso visível ----------
@@ -1165,7 +1202,7 @@ async function carregaPainel(){
 const chipV=t=>t===null||t===undefined||t===""?"—":esc(t);
 const chips=x=>'<div class="cmst"><span style="background:#e5484d">Vida '+chipV(x.vida_c)+'/'+chipV(x.vida_m)+'</span><span style="background:#d9822b">Nocaute '+chipV(x.noc_c)+'/'+chipV(x.noc_m)+'</span><span style="background:#5b6cf0">Det. '+chipV(x.pd_c)+'/'+chipV(x.pd_m)+'</span></div>';
 function linhaPers(x,acoes){
-  const sub=[x.perfil,x.nex?"NEX "+x.nex:""].filter(Boolean).map(esc).join(" · ");
+  const sub=[x.perfil,x.nex?"NEX "+x.nex:"",x.nivel?"Nível "+x.nivel:""].filter(Boolean).map(esc).join(" · ");
   return '<div class="cmch"><div><b>'+esc(x.nome||"Sem nome")+'</b>'+(sub?'<small>'+sub+'</small>':'')+chips(x)+'</div>'+acoes+'</div>';
 }
 const btnAbrir=x=>'<button class="cmbtn pr" data-cm="ficha" data-o="'+esc(x.dono)+'" data-l="'+esc(x.local_id)+'">Abrir</button>';
@@ -1176,7 +1213,7 @@ function pickerHtml(p){
   const l=DB.chars.filter(c=>!vazia(c)&&!meus.has(c.id));
   let h='<div class="ctbox"><b>Escolha o personagem</b>';
   if(!l.length)h+='<small style="margin-top:6px;line-height:1.35">Não há personagens disponíveis. Crie ou preencha um em Menu > Personagens.</small>';
-  else h+=l.map(c=>'<div class="cmch"><div><b>'+esc(c.name||"Sem nome")+'</b><small>'+esc([c.perfil,c.nex?"NEX "+c.nex:""].filter(Boolean).join(" · "))+'</small></div><button class="cmbtn pr" data-cm="addp" data-l="'+esc(c.id)+'">Adicionar</button></div>').join("");
+  else h+=l.map(c=>'<div class="cmch"><div><b>'+esc(c.name||"Sem nome")+'</b><small>'+esc([c.perfil,c.nex?"NEX "+c.nex:"",c.nivel?"Nível "+c.nivel:""].filter(Boolean).join(" · "))+'</small></div><button class="cmbtn pr" data-cm="addp" data-l="'+esc(c.id)+'">Adicionar</button></div>').join("");
   return h+'</div>';
 }
 function rCamp(){
@@ -1755,7 +1792,7 @@ function sanitizaFicha(d){
   const n=def();
   n.name=txt(d.name,80);n.idade=txt(d.idade,20);n.extras=txt(d.extras,1000);n.resist=txt(d.resist,5000);
   n.perfil=seguro(d.perfil)?d.perfil:"";n.estilo=seguro(d.estilo)?d.estilo:"";
-  n.nex=Array.from({length:20},(_,i)=>(i+1)*5+"%").includes(d.nex)?d.nex:"";
+  n.nex=Array.from({length:21},(_,i)=>i*5+"%").includes(d.nex)?d.nex:"";n.nivel=/^([1-9]|10)$/.test(String(d.nivel))?String(d.nivel):"";
   n.patente=typeof d.patente==="string"&&Object.prototype.hasOwnProperty.call(PAT,d.patente)?d.patente:"";
   const sh=num(d.escudo);n.escudo=sh===""&&d.escudo!==""?7:sh;
   n.portrait=typeof d.portrait==="string"&&d.portrait.length<=400000&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(d.portrait)?d.portrait:"";
@@ -1791,7 +1828,7 @@ function rCsRec(){
   if(R.estado==="carregando")h+='<p class="empty">Buscando a ficha…</p>';
   else if(R.estado==="erro")h+='<div class="bn f">'+esc(R.msg)+'</div>';
   else{
-    const f=R.ficha,sub=[f.perfil,f.nex?"NEX "+f.nex:""].filter(Boolean).map(esc).join(" · ");
+    const f=R.ficha,sub=[f.perfil,f.nex?"NEX "+f.nex:"",f.nivel?"Nível "+f.nivel:""].filter(Boolean).map(esc).join(" · ");
     h+='<div class="cpv">'+(f.portrait?'<img src="'+f.portrait+'" alt="">':'<div class="ph">'+die(20,36)+'</div>')+'<div style="min-width:0"><b>'+esc(f.name||"Sem nome")+'</b><small>'+(sub||"&nbsp;")+'</small><small>'+f.habs.length+' habilidade(s) · '+f.itens.length+' item(ns)</small></div></div>';
     h+='<small style="line-height:1.4;margin-bottom:10px">Você recebe uma cópia só sua. O que você mudar nela não altera a ficha de quem enviou, e o contrário também.'+(R.criado_em?' Cópia tirada em '+esc(quando(R.criado_em))+'.':'')+'</small>';
     h+=DB.chars.length>=MAX&&!soVazia()?'<div class="bn f">Limite de '+MAX+' personagens atingido. Exclua um personagem para receber esta cópia.</div>':'<button class="add" data-cpa="receber">Adicionar aos meus personagens</button>';
