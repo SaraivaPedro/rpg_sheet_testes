@@ -1,3 +1,149 @@
+
+Gemini
+Nova conversa
+Biblioteca
+Imagens
+Programado
+Estudantes
+
+Mais
+Novo notebook
+RPG
+Redesign de Site
+Redesign de Site RPG
+Aguardando a Imagem
+Edição de Arte
+Criação de Token
+Criação de Tokens
+Vagas TI Fazenda Rio Grande
+Cinematic para RPG
+Modding do F1 2012
+RPG Tático de Ordem Paranormal
+RPG de Investigação: Escolha de Cenário
+Transtorno de Personalidade Obsessivo-Compulsiva
+Cálculo de Desvio Padrão: Passo a Passo
+Conversa com o Gemini
+Bom dia Gemini, tudo bem? Eu estou querendo dar uma repaginada no visual do meu site de fichas de RPG, posso te mandar aqui o arquivo e a imagem de referência?
+
+Bom dia! Tudo ótimo por aqui, e com você?
+
+Sim, pode mandar à vontade! Assim que você anexar o arquivo do site (HTML, CSS, JS, JSON ou o que estiver usando) e a imagem de referência, eu analiso a estrutura atual e te ajudo a repaginar o visual.
+
+Se quiser, já me avisa também:
+
+O que mais te incomoda no layout atual (legibilidade, hierarquia, responsividade, densidade de blocos).
+
+Se há alguma regra ou dado da ficha que precisa continuar bem visível durante o combate ou investigação (como PV, Nocaute, atributos/dados, inventário).
+
+Se prefere manter o código intacto e só trocar o tema/CSS, ou refatorar componentes também.
+
+Quer já me contar o foco do redesign antes de enviar?
+
+Sim
+O foco é só deixar mais bonitinho mesmo, nada demais. Essa é a imagem de referência, só tem algumas coisas que precisamos ajustar e adaptar. No canto superior direito, onde está escrito 'Ordem Paranormal II', fica a imagem do personagem. As perícias, na lista de perícias, continuam as mesmas, ordenadas por ordem alfabética por atributo por atributo (físico as 5 primeiras, mente as 5 do meio e emoção as 5 últimas, como no modelo atual). A classe ainda é Perfil, e a ocupação também ainda se mantém Estilo de Combate. Abaixo, onde está habilidades na imagem de referência, vai ser o campo de inventário, com os cards agrupados dentro de um grid, como o da imagem, a descrição fica oculta com um botão pequeno para abrir a descrição completa do item. Pra ver outros itens caso não apareçam, tem que rolar o grid, mas ele não passa do limite da tela, que vai ser uma folha só, sem rolagem, não sei se deu pra entender muito bem. Os símbolos dos atributos com os valores continuam sendo os respectivos dados, continuamos com o mesmo esquema de personalização de cores, e a parte de Patente do inventário fica junto em progressão. O campo de atributos também quero que tenha o mesmo layout da referência, com o mesmo desenho do círculo e os dados nas pontas, sem esses quadrados de edição. A edição acontece ao clicar em cima do dado, assim como o bônus, que fica individualmente no centro do círculo central 'atrbutos'. Inclusive, esqueci de dizer que os bônus de perícia (quantidade de dados de rolagem) não são fixos por tipo de dado (atualmente -2 em d2, 1 em d4 e d6, 2 em d8 e d10 e 3 em d12 e d20), mas seguem o mesmo bônus do atributo, que vem com a progressão por NEX. Como o inventário talvez esteja ocupando muito espaço visual nessa parte principal da ficha, dá pra voltar à aba dedicada se você achar necessário e não conseguir encaixar bem nessa parte, mas der, melhor ainda. Não tem problema se ficar um pouco menor. Outra coisa, o backup da ficha e o compartilhamento vão ficar junto do botão de configurações da ficha, onde se pode editar a cor. O quadro de ataques é um campo editável simples para o jogador. Nocaute, Defesa, Resistências, Idade e Extras continuam na Ficha, reorganizados. Nas perícias compactas, a edição do treinamento fica em um botão "editar" no canto que libera a edição ao clicar nos dados. Alguma dúvida antes de começar?
+
+Deu para entender bem sim — e a referência deixou bem claro o clima de folha única que você quer. Para não sair inventando regra nem quebrando a lógica do seu index.html, tenho só algumas dúvidas pontuais antes de mexer no código:   
+index.html
++ 1
+
+Bônus de perícia vs. dado no centro do círculo: você quer que o bônus exibido no centro do círculo Atributos seja o mesmo bônus de rolagem/NEX que passa a valer para as perícias (em vez de EXTRA[dado] fixo), e como deve ficar a edição manual desse bônus (ex.: um seletor discreto ao clicar no centro, mantendo o modo automático por NEX e o redutor de Debilitado)?   
+index.html
++ 1
+
+Nocaute e barras no topo/folha: no seu código atual existem Vida, Nocaute e Determinação (PD), enquanto a referência mostra só PV e PD. Quero confirmar se Nocaute entra como terceira barra compacta ali junto com PV/PD (com ajuste rápido), e onde você prefere Idade, Nível e NEX (ex.: faixa compacta no topo/meio da folha).   
+index.html
++ 1
+
+Defesa, Resistências e Extras: na "folha única sem rolagem da página", você quer esses três campos em um bloco compacto/gaveta dentro da própria ficha (ou um botão rápido pra expandir sem estourar a altura da tela), já que o inventário em grid com rolagem interna vai ocupar a base?   
+index.html
++ 1
+
+Campo de Ataques: você quer um <textarea> simples (ou grade de linhas editáveis) salvo em um campo novo no objeto do personagem (ex.: ataques), e ele precisa ir junto no backup/cópia/sincronização?   
+index.html
+
+Tema claro/escuro e cor da ficha: a referência é bem preta/branca com textura de sigilo ao fundo. Quero confirmar se você quer manter o suporte a modo claro/escuro e às 8 cores (--acc) tingindo bordas, destaques e o sigilo de fundo, só que com visual de folha/painel de investigação.   
+index.html
++ 1
+
+Aba Inventário: se eu encaixar o grid compacto de inventário (com Patente/progressão e rolagem interna) na folha principal, você ainda quer manter a aba Inventário no topo como atalho/visão cheia, ou esconder/remover ela?
+
+Se quiser responder curtinho (ou só mandar um "pode assumir o padrão nesses pontos"), já parto para a implementação.
+
+Perfeito.
+
+1: Sim, isso mesmo. A edição manual aparece ao clicar em cima do bônus, aparecendo as opções atuais de edição.
+
+2: Nocaute entra sim como terceira barra compacta junto de PV e PD, e Idade pode ficar abaixo do campo do personagem, NEX e Nível como estão na referência.
+
+3: Acabei de ter uma outra ideia, o campo de Defesa fica onde estaria "ataques", e em "habilidades", ao invés de ser inventário, pode ser habilidades e ataques, cobrindo as duas funções.
+
+5: Mantenha o suporte a modo claro/escuro sim, e às 8 cores.
+
+6: Também foi respondido, inventário continua onde está
+
+
+
+Alguma outra dúvida?
+
+Nenhuma dúvida! Está tudo bem amarrado agora:
+
+Cabeçalho e retrato: retrato do personagem no canto superior direito (onde está Ordem Paranormal II), campos de nome/jogador e Idade logo abaixo, mantendo o suporte a modo claro/escuro e às 8 cores.   
+index.html
++ 1
+
+Atributos (círculo da referência): sem caixas fixas; clique nos dados das pontas para editar, clique no bônus no centro para abrir as opções atuais (auto por NEX, manual, redutor de Debilitado e sobrecarga em Físico).   
+index.html
++ 1
+
+Perícias: mesmas 15 perícias, agrupadas em ordem alfabética por atributo (Físico, Mente, Emoção), usando o bônus vindo do atributo/NEX em vez do fixo por dado, com botão Editar no canto para liberar edição ao clicar nos dados.   
+index.html
++ 1
+
+Informações, barras e Defesa: Perfil, Estilo de Combate, NEX e Nível; PV, Nocaute e PD compactos; Defesa no lugar de Ataques.   
+index.html
++ 1
+
+Base da folha (sem rolagem na página): bloco Habilidades e Ataques (com o texto de ataques acessível ali sem estourar a altura) e Inventário em grid com rolagem interna, descrição recolhida em botão pequeno, Patente junto em progressão e a aba Inventário preservada.   
+index.html
++ 1
+
+Configurações da ficha: backup e compartilhamento reunidos junto ao botão de configurações/cor da ficha, com Resistências e Extras reorganizados sem quebrar sincronização, campanhas, combate e rituais.   
+index.html
+
+Vou gerar o index.html completo com essas adaptações.
+
+perfeito, pode gerar então
+
+Your HTML file is ready
+
+Ícone do app HTML
+index
+ HTML 
+Aqui está o seu index.html totalmente redesenhado, mantendo intacta toda a lógica de sincronização com o Supabase, campanhas, combates, rituais, inventário e demais abas.
+
+O que mudou no visual e na usabilidade
+Folha principal em página única: No desktop e tablet, a aba Ficha agora se encaixa em uma única tela com estética inspirada na ficha de Ordem Paranormal (faixas inclinadas, moldura, escudo de defesa e marca d'água geométrica discreta), respeitando os temas claro/escuro e as paletas de cor do app.
+
+Círculo de Atributos: Os três atributos (FIS, MEN, EMO) ficam posicionados ao redor do círculo central de Atributos. Clicar em um nó abre um seletor rápido para escolher o dado (d2 a d20) e o bônus manual; clicar no centro abre o ajuste geral de bônus (mostrando o automático por NEX e o aviso de Debilitado/Sobrecarga).
+
+Barras e Defesa compactas: PV, NOC e PD ficaram lado a lado com controles rápidos (<<, <, >, >>). Abaixo ficam o escudo de Defesa com campos de Extras e Resistências, além de NEX e Nível.
+
+Perícias clicáveis com modo de edição: Cada perícia exibe Nome + Dado + Atributo + Bônus. No modo normal, tocar no dado realiza a rolagem; ao ativar o botão Editar, tocar no dado abre o seletor para alterar o treinamento.
+
+Bônus unificado: O bônus numérico exibido nas perícias e utilizado nas rolagens agora segue o mesmo bônus de progressão por NEX dos atributos (incluindo o override manual e o redutor de Debilitado, somados aos efeitos de habilidades).
+
+Habilidades e Ataques na base: A caixa inferior tem duas sub-abas (Habilidades e Ataques). Em Habilidades, cada habilidade (automática ou manual) aparece em um cartão compacto com o botão Ver descrição para expandir apenas o que você precisar ler na hora.
+
+
+
+
+
+
+
+O Gemini é uma IA e pode cometer erros.
+
+Fazer upgrade
+Processado e analisado em código
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -13,9 +159,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#0e0f1a;--card:#171829;--line:#2a2c45;--text:#e8e9f5;--mut:#8b8fa3;--acc:#7ed321;--on:#0e0f1a;--pos:#4aa3ff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-:root[data-m="light"]{--bg:#f1f2f8;--card:#fff;--line:#d9dbea;--text:#1b1c2e;--mut:#5d6178;--acc:#5aa312;--on:#fff;--pos:#2b7de9;color-scheme:light}
-/* Paleta de temas: cada cor tem versão para tema escuro e para claro. O atributo data-cor pode estar na raiz (cor do app/ficha) ou num elemento (ex.: cartão de personagem). */
+:root{--bg:#0e0f1a;--card:#171829;--card2:#121322;--line:#2a2c45;--ink:#e8e9f5;--text:#e8e9f5;--mut:#8b8fa3;--acc:#7ed321;--on:#0e0f1a;--pos:#4aa3ff;--bad:#e5484d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-m="light"]{--bg:#f1f2f8;--card:#ffffff;--card2:#f7f8fc;--line:#c9cce0;--ink:#11121f;--text:#1b1c2e;--mut:#5d6178;--acc:#5aa312;--on:#fff;--pos:#2b7de9;color-scheme:light}
+/* Paleta de temas */
 [data-cor="verde"]{--acc:#7ed321;--on:#0e0f1a}
 [data-cor="azul"]{--acc:#4aa3ff;--on:#0e0f1a}
 [data-cor="roxo"]{--acc:#a78bfa;--on:#0e0f1a}
@@ -34,30 +180,146 @@
 [data-m="light"][data-cor="dourado"],[data-m="light"] [data-cor="dourado"]{--acc:#8f5a05;--on:#fff}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
 [hidden]{display:none!important}
-main{max-width:640px;margin:0 auto;padding:0 14px 40px}
-.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;gap:6px;max-width:640px;margin:0 auto;padding:10px 14px;background:var(--bg)}
-.tabs button{flex:1 0 auto;white-space:nowrap;padding:10px 12px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:10px;font-weight:700;font-size:14px}
+main{max-width:780px;margin:0 auto;padding:0 10px 24px}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;gap:6px;max-width:780px;margin:0 auto;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs button{flex:1 0 auto;white-space:nowrap;padding:8px 11px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:8px;font-weight:700;font-size:13px;cursor:pointer}
 .tabs button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
-.ts{position:relative;display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:3px 2px;margin:-3px -2px}
+.ts{position:relative;display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px;margin:-2px}
 .ts::-webkit-scrollbar{display:none}
-.h{display:inline-block;margin:22px 0 10px;padding:5px 18px 5px 12px;background:var(--acc);color:var(--on);font-weight:900;font-size:17px;letter-spacing:.2px;clip-path:polygon(0 10%,4% 0,96% 8%,100% 0,97% 90%,100% 100%,3% 94%)}
-input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit}
+.h{display:inline-block;margin:18px 0 8px;padding:4px 16px 4px 10px;background:var(--acc);color:var(--on);font-weight:900;font-size:15px;letter-spacing:.3px;text-transform:uppercase;clip-path:polygon(0 8%,3% 0,97% 6%,100% 0,97% 92%,100% 100%,2% 94%)}
+input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:inherit}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-textarea{resize:vertical;min-height:84px}
+textarea{resize:vertical;min-height:68px}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.f{display:block;font-size:12px;color:var(--mut);font-weight:700}
-.f>*{margin-top:4px;color:var(--text);font-weight:400;font-size:15px}
-.pt{display:block;position:relative;height:230px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;cursor:pointer}
-.pt img{width:100%;height:100%;object-fit:cover;display:block}
-.pt span{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:13px;text-align:center;padding:10px}
-.nm{margin-top:8px;text-align:center;font-weight:900;font-size:20px;letter-spacing:3px}
-.ac{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
-.ac b{font-size:12px;color:var(--mut)}
-.ac select{padding:7px 4px;text-align:center}
-.ex{display:inline-block;min-width:34px;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-weight:800;font-size:13px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f{display:block;font-size:11px;color:var(--mut);font-weight:800;text-transform:uppercase;letter-spacing:.3px}
+.f>*{margin-top:3px;color:var(--text);font-weight:600;font-size:13px;text-transform:none}
+
+/* ====== FOLHA PRINCIPAL (estilo referência, sem rolagem no desktop/tablet) ====== */
+section[data-sec="ficha"]{padding-top:8px}
+.sheet-page{position:relative;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden;box-shadow:0 10px 30px #0004}
+.sheet-page::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.055;background:radial-gradient(circle at 50% 42%,transparent 0,transparent 140px,var(--acc) 141px,var(--acc) 143px,transparent 144px),radial-gradient(circle at 50% 42%,transparent 0,transparent 210px,var(--text) 211px,var(--text) 212px,transparent 213px);z-index:0}
+.sheet-page>*{position:relative;z-index:1}
+@media(min-width:680px){
+  .sheet-page{height:calc(100dvh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:640px;max-height:900px}
+  .sheet-top{flex:1;min-height:0}
+  .sheet-bottom{flex:0 0 230px;min-height:0}
+}
+.sheet-top{display:grid;grid-template-columns:1.08fr .92fr;gap:10px;align-items:stretch}
+@media(max-width:679px){
+  .sheet-top{grid-template-columns:1fr}
+}
+.col-left,.col-right{display:flex;flex-direction:column;gap:7px;min-width:0;min-height:0}
+
+/* Barra label preta estilo Ordem Paranormal */
+.s-lbl{display:flex;align-items:center;gap:6px;background:var(--bg);border:1.5px solid var(--line);border-radius:6px;padding:2px 4px 2px 0;overflow:hidden}
+.s-lbl>span{flex:none;background:var(--text);color:var(--bg);font-weight:900;font-size:10.5px;letter-spacing:.4px;padding:6px 9px;text-transform:uppercase;clip-path:polygon(0 0,100% 0,92% 100%,0 100%);min-width:74px;text-align:center}
+.s-lbl input,.s-lbl select{background:transparent;border:0;padding:4px 6px;font-weight:800;font-size:13px;min-width:0;color:var(--text)}
+.s-lbl input::placeholder{color:var(--mut);font-weight:600}
+.s-lbl-row{display:grid;grid-template-columns:1fr 78px;gap:6px}
+.s-lbl-row .s-lbl>span{min-width:56px;padding:6px 6px}
+
+/* Cabeçalho esquerdo */
+.id-stack{display:flex;flex-direction:column;gap:5px}
+
+/* Círculo de Atributos */
+.attr-orb-wrap{display:flex;align-items:center;justify-content:center;padding:4px 0}
+.attr-orb{position:relative;width:100%;max-width:280px;aspect-ratio:1/0.88;margin:0 auto;user-select:none}
+.attr-orb svg.orb-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.orb-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:104px;height:104px;border-radius:50%;background:var(--bg);border:3px solid var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--text);padding:6px;box-shadow:0 0 0 4px var(--card),0 6px 18px #0005;transition:transform .12s,border-color .15s}
+.orb-center:hover{transform:translate(-50%,-50%) scale(1.04)}
+.orb-center b{font-size:10px;letter-spacing:.9px;color:var(--mut);text-transform:uppercase;font-weight:900}
+.orb-center .orb-bv{font-size:22px;font-weight:900;line-height:1;color:var(--acc)}
+.orb-center .orb-bv.neg{color:#ff6b6b}
+.orb-center small{font-size:9px;color:var(--mut);text-align:center;line-height:1.1}
+.orb-node{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;width:82px;height:82px;transform:translate(-50%,-50%);background:var(--card);border:2.5px solid var(--line);clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);cursor:pointer;padding:4px;color:var(--text);transition:transform .12s}
+.orb-node:hover{transform:translate(-50%,-50%) scale(1.06)}
+.orb-node.fis{left:17%;top:70%}
+.orb-node.men{left:50%;top:17%}
+.orb-node.emo{left:83%;top:70%}
+.orb-node .on-lbl{font-size:9px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;color:var(--mut);line-height:1}
+.orb-node .on-die{line-height:0;margin-top:1px}
+.orb-node .on-sub{font-size:9px;font-weight:800;color:var(--acc);line-height:1}
+.orb-node .on-warn{font-size:8.5px;color:#ff6b6b;font-weight:800;line-height:1;text-align:center}
+
+/* Barras compactas: PV, Nocaute, PD */
+.bars-compact{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.bar-c{background:var(--card2);border:1.5px solid var(--line);border-radius:7px;padding:4px 5px;display:flex;flex-direction:column;gap:3px}
+.bar-c .bh{display:flex;align-items:center;gap:3px}
+.bar-c .tag{font-size:9.5px;padding:2px 6px;min-width:0;letter-spacing:.3px}
+.bar-c .bh input{width:34px;min-width:0;padding:2px;font-size:12px;font-weight:800;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.bar-c .bh i{font-style:normal;color:var(--mut);font-size:11px}
+.bar-c .track{height:6px;margin:0}
+.bar-c .btns{grid-template-columns:repeat(4,1fr);gap:2px}
+.bar-c .btns button{padding:2px 0;font-size:10px;border-radius:4px}
+
+/* Defesa + NEX/Nível */
+.def-nex-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
+.def-box{background:var(--card2);border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;display:flex;align-items:center;gap:8px}
+.def-box .shield-mini{position:relative;width:54px;flex:none}
+.def-box .shield-mini svg{display:block;width:54px;height:auto}
+.def-box .shield-mini input{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:36px;text-align:center;background:transparent;border:0;font-weight:900;font-size:18px;padding:0}
+.def-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.def-meta label{font-size:10px;color:var(--mut);font-weight:800;text-transform:uppercase;display:flex;flex-direction:column;gap:2px}
+.def-meta input,.def-meta textarea{padding:4px 6px;font-size:11.5px;min-height:0}
+.def-meta textarea{resize:none;height:36px}
+.nx-stack{display:flex;flex-direction:column;gap:6px;justify-content:center}
+.nx-card{background:var(--card2);border:1.5px solid var(--line);border-radius:8px;padding:5px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.nx-card>span{background:var(--text);color:var(--bg);font-weight:900;font-size:11px;padding:3px 9px;text-transform:uppercase;clip-path:polygon(0 0,100% 0,90% 100%,0 100%)}
+.nx-card select{width:auto;min-width:74px;padding:4px 6px;font-weight:800;font-size:12.5px}
+
+/* Coluna direita: Retrato + Perícias compactas */
+.top-right-head{display:grid;grid-template-columns:1fr 44px;gap:6px;align-items:stretch}
+.pt-mini{display:block;position:relative;height:120px;border:2px solid var(--line);border-radius:10px;background:var(--card2);overflow:hidden;cursor:pointer}
+.pt-mini img{width:100%;height:100%;object-fit:cover;display:block}
+.pt-mini span{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:11px;text-align:center;padding:8px;font-weight:700}
+.fcor-col{display:flex;flex-direction:column;gap:6px;justify-content:flex-start}
+.fcor{flex:none;width:44px;height:44px;border-radius:10px;border:1.5px solid var(--acc);background:var(--acc);color:var(--on);display:grid;place-items:center;padding:0;cursor:pointer}
+
+.sk-panel{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--card2);border:1.5px solid var(--line);border-radius:8px;padding:6px;overflow:hidden}
+.sk-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;gap:6px}
+.sk-head b{background:var(--text);color:var(--bg);font-weight:900;font-size:11px;letter-spacing:.6px;padding:3px 12px;text-transform:uppercase;clip-path:polygon(0 0,94% 0,100% 100%,4% 100%)}
+.sk-edit-btn{padding:3px 9px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:11px;font-weight:800;cursor:pointer}
+.sk-edit-btn.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.sk-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding-right:2px}
+.sk-list::-webkit-scrollbar{width:4px}
+.sk-list::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+.sk-grp-lbl{font-size:9px;font-weight:900;color:var(--acc);text-transform:uppercase;letter-spacing:.6px;margin:2px 0 0;padding-left:2px}
+.sk-row{display:grid;grid-template-columns:1fr auto 12px auto auto;gap:4px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+.sk-row.editing{border-color:var(--acc)}
+.sk-row>span.sk-n{font-size:11.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sk-row .sk-die-btn{background:transparent;border:1px solid transparent;border-radius:6px;padding:1px;line-height:0;cursor:pointer}
+.sk-row .sk-die-btn:hover{border-color:var(--acc);background:var(--card)}
+.sk-row .sk-plus{font-size:11px;color:var(--mut);font-weight:800;text-align:center}
+.sk-row .sk-attr{font-size:9px;font-weight:800;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:1px 4px;min-width:28px;text-align:center}
+.sk-row .sk-bon{font-size:10px;font-weight:900;color:var(--acc);min-width:18px;text-align:right}
+.sk-row .sk-bon.neg{color:#ff6b6b}
+
+/* Painel inferior: Habilidades e Ataques + Extras/Resistências */
+.sheet-bottom{display:flex;flex-direction:column;background:var(--card2);border:1.5px solid var(--line);border-radius:8px;overflow:hidden;min-height:190px}
+.sb-head{display:flex;align-items:center;justify-content:space-between;background:var(--text);color:var(--bg);padding:4px 10px;gap:8px}
+.sb-head b{font-size:11.5px;font-weight:900;letter-spacing:.7px;text-transform:uppercase}
+.sb-tabs{display:flex;gap:4px}
+.sb-tabs button{padding:2px 8px;border-radius:5px;border:1px solid transparent;background:#0002;color:var(--bg);font-size:10.5px;font-weight:800;cursor:pointer;opacity:.75}
+.sb-tabs button.on{opacity:1;background:var(--acc);color:var(--on)}
+.sb-body{flex:1;min-height:0;padding:7px;overflow-y:auto}
+.sb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.hb-card{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:7px;padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+.hb-card.lk{opacity:.6}
+.hb-top{display:flex;align-items:flex-start;justify-content:space-between;gap:5px}
+.hb-top b{font-size:12px;line-height:1.2}
+.hb-card small{font-size:10px;color:var(--mut)}
+.hb-toggle{align-self:flex-start;padding:2px 7px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:10px;font-weight:800;cursor:pointer}
+.hb-desc{font-size:11.5px;color:var(--text);margin:2px 0 0;line-height:1.35;white-space:pre-wrap}
+.atk-box{display:grid;grid-template-columns:1.2fr .8fr;gap:8px;height:100%}
+@media(max-width:600px){.atk-box{grid-template-columns:1fr}}
+.atk-box textarea{height:100%;min-height:110px;font-size:12.5px}
+
+/* Estilos gerais preservados */
+.ex{display:inline-block;min-width:34px;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-weight:800;font-size:12px}
 .ex.neg{color:#ff6b6b;border-color:#ff6b6b}
 small{display:block;color:var(--mut);font-size:11px;line-height:1.2}
 .bar{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
@@ -65,43 +327,33 @@ small{display:block;color:var(--mut);font-size:11px;line-height:1.2}
 .tag{font-weight:900;font-size:14px;padding:3px 12px;color:#fff;clip-path:polygon(0 0,100% 6%,96% 100%,0 94%);min-width:84px}
 .bh input{width:64px;text-align:center;font-weight:800}
 .bh i{font-style:normal;color:var(--mut)}
-.track{height:12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin:10px 0;overflow:hidden}
+.track{height:10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin:8px 0;overflow:hidden}
 .track u{display:block;height:100%;transition:width .2s}
 .btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.btns button{padding:9px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:800;font-size:15px}
+.btns button{padding:7px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:800;font-size:14px;cursor:pointer}
 .btns button:active{background:var(--acc);color:var(--on)}
-.shield{position:relative;width:96px;margin:14px auto 10px}
-.shield svg{display:block;width:96px;height:auto}
-.shield input{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:52px;text-align:center;background:transparent;border:0;font-weight:900;font-size:26px;padding:0}
-.sg{margin-bottom:12px}
-.sg>b{display:block;margin:12px 0 6px;font-size:13px;color:var(--acc)}
-.sk{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px}
-.sk>span{font-weight:700}
-.sc{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:92px}
-.sc select{width:auto;padding:4px 6px;font-size:13px}
-.sc .r{display:flex;align-items:center;gap:4px}
 .die{display:block}
 .cd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
 .cdh{display:flex;gap:6px;margin-bottom:6px}
 .ct{font-weight:800}
-.x{border:1px solid var(--line);background:var(--bg);color:var(--mut);border-radius:8px;width:42px}
+.x{border:1px solid var(--line);background:var(--bg);color:var(--mut);border-radius:8px;width:42px;cursor:pointer}
 .cfm{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--mut)}
 .cfm span{flex:1}
-.cfm button{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:700}
+.cfm button{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:700;cursor:pointer}
 .cfm [data-yes]{background:#e5484d;border-color:#e5484d;color:#fff}
-.add{width:100%;padding:11px;border-radius:10px;border:0;background:var(--acc);color:var(--on);font-weight:900;margin:8px 0}
-.empty{color:var(--mut);text-align:center;margin:24px 0}
-details{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
-summary{font-weight:700;color:var(--mut)}
-details button{margin:8px 6px 0 0;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:700}
-.mb{flex:none!important;width:46px;display:grid;place-items:center;padding:0!important}
+.add{width:100%;padding:11px;border-radius:10px;border:0;background:var(--acc);color:var(--on);font-weight:900;margin:8px 0;cursor:pointer}
+.empty{color:var(--mut);text-align:center;margin:18px 0}
+details{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+summary{font-weight:700;color:var(--text);cursor:pointer;font-size:13px}
+details button{margin:8px 6px 0 0;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:700;cursor:pointer}
+.mb{flex:none!important;width:40px;display:grid;place-items:center;padding:0!important}
 .mb svg{width:20px;height:20px}
 #dr{position:fixed;inset:0;z-index:20}
 .scrim{position:absolute;inset:0;border:0;background:#0009;width:100%}
 .panel{position:absolute;left:0;top:0;bottom:0;width:min(78vw,300px);background:var(--card);border-right:1px solid var(--line);padding:calc(16px + env(safe-area-inset-top,0px)) 14px 16px;animation:sl .18s ease-out}
 @keyframes sl{from{transform:translateX(-100%)}}
 .panel b{display:inline-block;margin-bottom:14px;color:var(--acc);font-size:18px;font-weight:900}
-.mi{display:block;width:100%;text-align:left;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:700;font-size:15px}
+.mi{display:block;width:100%;text-align:left;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:700;font-size:15px;cursor:pointer}
 .pg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .pc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;min-height:190px;color:var(--text);font:inherit;text-align:left}
 .pc.cur{border-color:var(--acc)}
@@ -110,7 +362,7 @@ details button{margin:8px 6px 0 0;padding:8px 12px;border-radius:8px;border:1px 
 .pi b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rn{padding:4px 6px;font-weight:700}
 .pb{position:absolute;top:6px;left:6px;display:flex;gap:4px}
-.pb button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#0e0f1acc;color:#fff;font-size:14px;padding:0}
+.pb button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#0e0f1acc;color:#fff;font-size:14px;padding:0;cursor:pointer}
 .pc.new{align-items:center;justify-content:center;border-style:dashed;color:var(--acc);font-weight:800;font-size:15px;background:transparent;text-align:center}
 .pc .cfm{position:absolute;inset:auto 0 0 0;margin:0;padding:8px;background:var(--card);flex-wrap:wrap}
 .cfm [data-cyes]{background:#e5484d;border-color:#e5484d;color:#fff}
@@ -122,12 +374,10 @@ details button{margin:8px 6px 0 0;padding:8px 12px;border-radius:8px;border:1px 
 .iv{margin-top:10px}
 .cr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
 .bs{width:auto;max-width:100%;padding:4px 6px;font-size:12px;color:var(--mut)}
-.rb{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;cursor:pointer;line-height:0}
-.rb:active{background:var(--acc)}
-#rl{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center}
+#rl,#cs,#fc,#ae{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center}
 .sheet{position:relative;width:100%;max-width:640px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px));animation:up .2s ease-out}
 @keyframes up{from{transform:translateY(100%)}}
-.rt{font-weight:900;font-size:19px}
+.rt{font-weight:900;font-size:19px;display:flex;align-items:center;flex-wrap:wrap}
 .rt small{display:inline;margin-left:6px;font-weight:700}
 .rg{margin:12px 0}
 .rg>b{display:block;font-size:12px;color:var(--mut);margin-bottom:6px}
@@ -151,15 +401,13 @@ details button{margin:8px 6px 0 0;padding:8px 12px;border-radius:8px;border:1px 
 .at{flex:1;font-weight:800}
 .bg{color:var(--mut);font-size:11px;border:1px solid var(--line);border-radius:99px;padding:2px 8px;align-self:center}
 .ax{margin:6px 0 0;font-size:14px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rt{display:flex;align-items:center;flex-wrap:wrap}
 .ctbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
-.ctx{padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:700;margin:6px 6px 0 0}
-.snd{margin-left:auto;font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--mut);font-weight:700}
+.ctx{padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:700;margin:6px 6px 0 0;cursor:pointer}
+.snd{margin-left:auto;font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--mut);font-weight:700;cursor:pointer}
 .cmc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;color:var(--text);font:inherit;cursor:pointer}
 .cmc b{display:block;font-size:16px}
 .cmb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.cmb button{padding:11px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:800;font-size:14px}
+.cmb button{padding:11px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:800;font-size:14px;cursor:pointer}
 .cmb button[disabled]{opacity:.5}
 .cmp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
 .cmh{display:flex;align-items:center;gap:8px}
@@ -169,7 +417,7 @@ details button{margin:8px 6px 0 0;padding:8px 12px;border-radius:8px;border:1px 
 .cmch b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cmst{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
 .cmst span{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;color:#fff}
-.cmbtn{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:700;font-size:13px}
+.cmbtn{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:700;font-size:13px;cursor:pointer}
 .cmbtn.pr{background:var(--acc);color:var(--on);border-color:var(--acc)}
 #mbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:2px solid var(--acc)}
 #mbar>span{flex:1;min-width:0;font-size:13px;line-height:1.25}
@@ -197,7 +445,6 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .cmbtn[disabled]{opacity:.3}
 .cbq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .pb button svg{display:block;margin:auto}
-#cs{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center}
 .cpv{display:flex;gap:12px;align-items:center;margin:12px 0}
 .cpv img,.cpv .ph{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:var(--bg);border:1px solid var(--line)}
 .cpv .ph{display:grid;place-items:center}
@@ -207,17 +454,12 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .rln{min-width:0;font-weight:800}
 .rlb{display:flex;align-items:center;gap:12px}
 .dots{display:flex;gap:10px}
-.dot{width:36px;height:36px;border-radius:50%;border:2px solid var(--mut);background:transparent;padding:0}
+.dot{width:36px;height:36px;border-radius:50%;border:2px solid var(--mut);background:transparent;padding:0;cursor:pointer}
 .dot.on{background:var(--pos);border-color:var(--pos)}
 .rl.neg .dot.on{background:#e5484d;border-color:#e5484d}
 .rls{margin-left:auto;white-space:nowrap}
-.nmr{display:flex;gap:8px;align-items:center;margin-top:8px}
-.nmr::before{content:"";width:44px;flex:none}
-.nmr .nm{margin-top:0;flex:1;min-width:0;width:auto}
-.fcor{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:var(--on);display:grid;place-items:center;padding:0}
-#fc{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center}
 .sws{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-.sw{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--text);font-size:12px;font-weight:700}
+.sw{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--text);font-size:12px;font-weight:700;cursor:pointer}
 .sw i{width:28px;height:28px;border-radius:50%;background:var(--acc);display:block;flex:none}
 .sw.on{border-color:var(--acc)}
 .sw.pd{flex-direction:row;justify-content:flex-start;gap:10px;padding:10px 12px;margin-top:10px;width:100%;font-size:14px}
@@ -298,6 +540,9 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .pgt tr.ok td:last-child{color:var(--acc);font-weight:700}
 .pgt tr:not(.ok):not(.prox) td{color:var(--mut)}
 .pgt tr.prox td{background:color-mix(in srgb,var(--acc) 14%,transparent);font-weight:700}
+.ae-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.ae-grid button{padding:10px 4px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ae-grid button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--bg))}
 </style>
 </head>
 <body>
@@ -305,41 +550,79 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <main>
 <div id="warn" role="alert" hidden>Não foi possível salvar: o armazenamento do navegador está cheio. Faça um backup e exclua personagens ou fotos.</div>
 <section data-sec="ficha">
-  <label class="pt"><img id="img" alt="Retrato do personagem" hidden><span id="ph">Toque para adicionar uma foto</span><input id="file" type="file" accept="image/*" hidden></label>
-  <div class="nmr"><input class="nm" data-b="name" placeholder="NOME DO PERSONAGEM" aria-label="Nome do personagem"><button id="fcor" class="fcor" data-fcopen aria-label="Configurações da ficha" title="Configurações da ficha"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
-  <div class="h">Atributos</div>
-  <div id="attrs" class="g3"></div>
-  <div class="h">Informações do personagem</div>
-  <div class="g2">
-    <label class="f">Idade<input data-b="idade" inputmode="numeric"></label>
-    <label class="f">Perfil<select data-b="perfil" id="perfil"></select></label>
-    <label class="f" style="grid-column:1/-1">Estilo de Combate<select data-b="estilo" id="estilo"></select></label>
-    <label class="f">Nível<select data-b="nivel" id="nivel"></select></label>
-    <label class="f">NEX<select data-b="nex" id="nex"></select></label>
+  <div class="sheet-page">
+    <div class="sheet-top">
+      <div class="col-left">
+        <div class="id-stack">
+          <div class="s-lbl-row">
+            <label class="s-lbl"><span>Person.</span><input data-b="name" placeholder="Nome do personagem" aria-label="Nome do personagem"></label>
+            <label class="s-lbl"><span>Idade</span><input data-b="idade" inputmode="numeric" placeholder="—" aria-label="Idade"></label>
+          </div>
+          <div class="g2" style="gap:6px">
+            <label class="s-lbl"><span>Perfil</span><select data-b="perfil" id="perfil" aria-label="Perfil"></select></label>
+            <label class="s-lbl"><span>Estilo</span><select data-b="estilo" id="estilo" aria-label="Estilo de Combate"></select></label>
+          </div>
+        </div>
+
+        <div class="attr-orb-wrap">
+          <div id="attrs" class="attr-orb" aria-label="Atributos"></div>
+        </div>
+
+        <div id="bars" class="bars-compact"></div>
+
+        <div class="def-nex-grid">
+          <div class="def-box">
+            <div class="shield-mini">
+              <svg viewBox="0 0 100 112" aria-hidden="true"><path d="M50 5 90 20v36c0 26-18 42-40 51C28 98 10 82 10 56V20z" fill="none" stroke="var(--acc)" stroke-width="6" stroke-linejoin="round"/></svg>
+              <input data-b="escudo" inputmode="numeric" aria-label="Valor da defesa">
+            </div>
+            <div class="def-meta">
+              <label>Extras<input data-b="extras" type="text" placeholder="Bônus/notas"></label>
+              <label>Resistências<textarea data-b="resist" placeholder="Ex.: Fogo 5"></textarea></label>
+            </div>
+          </div>
+          <div class="nx-stack">
+            <label class="nx-card"><span>NEX</span><select data-b="nex" id="nex" aria-label="NEX"></select></label>
+            <label class="nx-card"><span>Nível</span><select data-b="nivel" id="nivel" aria-label="Nível"></select></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-right">
+        <div class="top-right-head">
+          <label class="pt-mini"><img id="img" alt="Retrato do personagem" hidden><span id="ph">Toque para adicionar imagem</span><input id="file" type="file" accept="image/*" hidden></label>
+          <div class="fcor-col">
+            <button id="fcor" class="fcor" data-fcopen aria-label="Configurações da ficha" title="Configurações da ficha (cor, backup e compartilhamento)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+          </div>
+        </div>
+
+        <div class="sk-panel">
+          <div class="sk-head">
+            <b>Perícias</b>
+            <button type="button" id="sk-edit-toggle" class="sk-edit-btn" data-skedit>Editar</button>
+          </div>
+          <div id="sk" class="sk-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-bottom">
+      <div class="sb-head">
+        <b>Habilidades e Ataques</b>
+        <div class="sb-tabs">
+          <button type="button" class="on" data-sbtab="habs">Habilidades</button>
+          <button type="button" data-sbtab="ataques">Ataques</button>
+        </div>
+      </div>
+      <div class="sb-body" id="sb-habs"></div>
+      <div class="sb-body" id="sb-ataques" hidden>
+        <div class="atk-box">
+          <label class="f" style="display:flex;flex-direction:column;height:100%">Ataques<textarea data-b="ataques" placeholder="Ex.: Pistola · d8 + Atributo · 2d6 balístico · alcance médio"></textarea></label>
+          <label class="f" style="display:flex;flex-direction:column;height:100%">Anotações rápidas<textarea data-b="notasRapidas" placeholder="Munição, condições, lembretes de combate"></textarea></label>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="h">Status</div>
-  <div id="bars"></div>
-  <label class="f" style="text-align:center;margin-top:12px">Defesa</label>
-  <div class="shield">
-    <svg viewBox="0 0 100 112" aria-hidden="true"><path d="M50 5 90 20v36c0 26-18 42-40 51C28 98 10 82 10 56V20z" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linejoin="round"/></svg>
-    <input data-b="escudo" inputmode="numeric" aria-label="Valor da defesa">
-  </div>
-  <label class="f">Extras<input data-b="extras" type="text" placeholder="Anotações ou bônus adicionais"></label>
-  <label class="f" style="margin-top:10px">Resistências<textarea data-b="resist" rows="3"></textarea></label>
-  <div class="h">Perícias</div>
-  <div id="sk"></div>
-  <details>
-    <summary>Compartilhar cópia</summary>
-    <small style="margin-top:8px">Gere um link para enviar esta ficha a outro jogador. Ele recebe uma cópia independente: o que um mudar depois não muda a ficha do outro.</small>
-    <button data-cpa="abrir">Compartilhar cópia desta ficha</button>
-  </details>
-  <details>
-    <summary>Backup da ficha</summary>
-    <small style="margin-top:8px">Gere o texto, copie e guarde onde quiser. Para restaurar, cole aqui e toque em Importar: os personagens são adicionados à lista, sem apagar os atuais.</small>
-    <textarea id="bk" rows="4" style="margin-top:8px"></textarea>
-    <button id="bkgen">Backup deste personagem</button><button id="bkall">Backup de todos</button><button id="bkimp">Importar</button>
-    <small id="bkmsg"></small>
-  </details>
 </section>
 <section data-sec="chars" hidden><div class="h">Personagens</div><small id="chmsg" style="margin-bottom:8px"></small><div id="chars" class="pg"></div><div class="ctbox" style="margin-top:14px"><label class="f">Recebeu um link de cópia de ficha?<input id="cp-cod" placeholder="Cole o link ou o código" autocapitalize="off" autocomplete="off"></label><button class="cmbtn pr" data-cpa="ver" style="margin-top:8px">Ver cópia</button></div></section>
 <section data-sec="habs" hidden></section>
@@ -359,6 +642,7 @@ body.vendo #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <aside id="rl" hidden role="dialog" aria-modal="true" aria-label="Rolagem de dados"><button class="scrim" data-rclose aria-label="Fechar"></button><div class="sheet" id="rs"></div></aside>
 <aside id="cs" hidden role="dialog" aria-modal="true" aria-label="Compartilhar cópia de ficha"><button class="scrim" data-cpclose aria-label="Fechar"></button><div class="sheet" id="csb"></div></aside>
 <aside id="fc" hidden role="dialog" aria-modal="true" aria-label="Configurações da ficha"><button class="scrim" data-fcclose aria-label="Fechar"></button><div class="sheet" id="fcb"></div></aside>
+<aside id="ae" hidden role="dialog" aria-modal="true" aria-label="Editar atributo ou perícia"><button class="scrim" data-aeclose aria-label="Fechar"></button><div class="sheet" id="aeb"></div></aside>
 <div id="mbar" hidden><span><b id="mbtxt"></b><small id="mbst"></small></span><button class="cmbtn" id="mbvolta">Voltar à campanha</button></div>
 <div id="toast" role="status" hidden></div>
 <div id="ritj" hidden role="dialog" aria-modal="true" aria-label="Ritual">
@@ -378,12 +662,16 @@ const EXTRA={2:-2,4:1,6:1,8:2,10:2,12:3,20:3};
 const COL={2:"#e5484d",4:"#8b8fa3",6:"#46c46a",8:"#a78bfa",10:"#f5b942",12:"#ff8a3d",20:"#f472b6"};
 const SHAPE={2:"50,8 92,86 8,86",4:"50,8 92,86 8,86",6:"50,5 90,28 90,72 50,95 10,72 10,28",8:"50,3 95,50 50,97 5,50",10:"50,3 94,42 50,97 6,42",12:"50,3 94,35 77,90 23,90 6,35",20:"50,3 92,27 92,73 50,97 8,73 8,27"};
 const LINES={10:"M50 3V54M6 42 50 54 94 42M50 54V97",12:"M50 30 72 46 63.5 73.5 36.5 73.5 28 46ZM50 3V30M94 35 72 46M77 90 63.5 73.5M23 90 36.5 73.5M6 35 28 46"};
-const AT=[["fisico","Físico"],["mente","Mente"],["emocao","Emoção"]];
-const SK={fisico:["Velocidade","Força","Vigor","Luta","Reflexos"],mente:["Conhecimento","Atenção","Ocultismo","Tática","Medicina"],emocao:["Vontade","Intuição","Enganação","Diplomacia","Intimidação"]};
-const BARS=[["vida","VIDA","#e5484d"],["nocaute","NOCAUTE","#d9822b"],["pd","DETERMINAÇÃO","#5b6cf0"]];
+const AT=[["fisico","Físico","FIS"],["mente","Mente","MEN"],["emocao","Emoção","EMO"]];
+const SK={
+  fisico:["Força","Luta","Reflexos","Velocidade","Vigor"],
+  mente:["Atenção","Conhecimento","Medicina","Ocultismo","Tática"],
+  emocao:["Diplomacia","Enganação","Intimidação","Intuição","Vontade"]
+};
+const BARS=[["vida","PV","#e5484d"],["nocaute","NOC","#d9822b"],["pd","PD","#5b6cf0"]];
 const LISTS=[["habs","Habilidades"],["trau","Traumas e Lesões"],["itens","Inventário"]];
 const PH={trau:["Trauma ou lesão","Efeito"]};
-const def=()=>({estilo:"",bon:{},patente:"",name:"",portrait:"",idade:"",perfil:"",nex:"",nivel:"",escudo:7,extras:"",resist:"",attrs:{},skills:{},bars:{vida:{c:"",m:""},nocaute:{c:"",m:""},pd:{c:"",m:""}},habs:[],itens:[],rels:[],trau:[],cfg:{},rituais:[],ritAnd:null});
+const def=()=>({estilo:"",bon:{},patente:"",name:"",portrait:"",idade:"",perfil:"",nex:"",nivel:"",escudo:7,extras:"",resist:"",ataques:"",notasRapidas:"",attrs:{},skills:{},bars:{vida:{c:"",m:""},nocaute:{c:"",m:""},pd:{c:"",m:""}},habs:[],itens:[],rels:[],trau:[],cfg:{},rituais:[],ritAnd:null});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let DB=null,S;
 try{DB=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
@@ -397,6 +685,9 @@ S=DB.chars.find(c=>c.id===DB.cur)||DB.chars[0];DB.cur=S.id;
 let tm;const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(window.modoRemoto&&window.modoRemoto()){window.remotoSalvar();return}try{localStorage.setItem(KEY,JSON.stringify(DB));$("#warn").hidden=true}catch(e){$("#warn").hidden=false}try{window.agendarSync&&window.agendarSync()}catch(_){}},250)};
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 
+let skEditMode=false;
+let openHabIds=new Set();
+
 function die(n,sz,val){
   if(!n)return `<svg class="die" width="${sz}" height="${sz}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="6" stroke-dasharray="10 8"/></svg>`;
   return `<svg class="die" width="${sz}" height="${sz}" viewBox="0 0 100 100"><polygon points="${SHAPE[n]}" fill="${COL[n]}33" stroke="${COL[n]}" stroke-width="6" stroke-linejoin="round"/><path d="${LINES[n]||""}" fill="none" stroke="${COL[n]}" stroke-width="3" stroke-linejoin="round" opacity=".75"/><text x="50" y="${n<5?70:n>9?66:60}" text-anchor="middle" font-size="${n>9?28:38}" font-weight="800" fill="var(--text)" stroke="var(--card)" stroke-width="4" paint-order="stroke" font-family="system-ui,sans-serif">${val===undefined?n:val}</text></svg>`;
@@ -406,40 +697,185 @@ function exv(e){
   return `<span class="ex ${e<0?"neg":""}">${e>0?"+":""}${e}</span><small>${t}</small>`;
 }
 function ex(n){return n?exv(EXTRA[n]):`<span class="ex">—</span>`}
-const opts=(v,names)=>`<option value="">—</option>`+DICE.map(d=>`<option value="${d}" ${v==d?"selected":""}>${names?`d${d} ${NAMES[d]}`:"d"+d}</option>`).join("");
 
-function rAttrs(){lastLow=low();lastFis=fKey();
-  $("#attrs").innerHTML=AT.map(([k,n])=>`<div class="ac"><b>${n}</b>${die(k==="fisico"?fis():S.attrs[k],54)}<select data-a="${k}" aria-label="Dado de ${n}">${opts(S.attrs[k],false)}</select>${exv(bonusOf(k))}${k==="fisico"&&S.attrs.fisico&&passos()?'<small style="color:#ff6b6b">Sobrecarga: −'+passos()+' Passo'+(passos()>1?'s':'')+'</small>':""}${low()?'<small style="color:#ff6b6b">Debilitado: −1 no bônus</small>':""}${avisoLim(S.attrs[k])}<select class="bs" data-bon="${k}" aria-label="Bônus de ${n}">${bOpts(k)}</select></div>`).join("");
+// Bônus de atributo e perícia: seguem o mesmo bônus de progressão por NEX (com override manual opcional e redutor de Debilitado).
+const low=()=>{const c=S.bars.vida.c;return c!==""&&c!=null&&Number(c)<=10};
+const LAD=[-2,1,2,3];
+const autoB=()=>{const n=parseInt(S.nex)||0;return n>=70?3:n>=30?2:1};
+const bonusOf=k=>{
+  const m=S.bon&&S.bon[k];
+  let b=m!==undefined&&m!==""?Number(m):autoB();
+  if(low())b=LAD[Math.max(0,LAD.indexOf(b)-1)];
+  return b;
+};
+const attrOfSkill=s=>{for(const [k] of AT){if(SK[k].includes(s))return k}return "fisico"};
+const exT=e=>e<0?"2 dados, pior":e==1?"1 dado":e+" dados, maior";
+const bOpts=k=>{const v=(S.bon&&S.bon[k])||"";return [["","Bônus auto"],["-2","Bônus −2"],["1","Bônus +1"],["2","Bônus +2"],["3","Bônus +3"]].map(([a,b])=>`<option value="${a}" ${v===a?"selected":""}>${b}</option>`).join("")};
+
+let lastLow=false,lastFis=null,tmMsg;
+
+function rAttrs(){
+  lastLow=low();lastFis=fKey();
+  const ab=autoB(),cb=low()?LAD[Math.max(0,LAD.indexOf(ab)-1)]:ab;
+  const fDie=fis(),mDie=S.attrs.mente,eDie=S.attrs.emocao;
+  const fWarn=S.attrs.fisico&&passos()?"−"+passos()+"P":"";
+  const warnTxt=low()?"Debilitado":(fWarn?"Sobrecarga":"NEX");
+  $("#attrs").innerHTML=`
+    <svg class="orb-bg" viewBox="0 0 280 246" aria-hidden="true">
+      <circle cx="140" cy="123" r="88" fill="none" stroke="var(--line)" stroke-width="5"/>
+      <circle cx="140" cy="123" r="76" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="6 6" opacity=".6"/>
+      <line x1="140" y1="42" x2="140" y2="123" stroke="var(--line)" stroke-width="3"/>
+      <line x1="48" y1="172" x2="140" y2="123" stroke="var(--line)" stroke-width="3"/>
+      <line x1="232" y1="172" x2="140" y2="123" stroke="var(--line)" stroke-width="3"/>
+    </svg>
+    <button type="button" class="orb-center" data-editbon title="Clique para editar o bônus dos atributos">
+      <b>Atributos</b>
+      <span class="orb-bv ${cb<0?"neg":""}">${cb>0?"+":""}${cb}</span>
+      <small>${warnTxt}</small>
+    </button>
+    <button type="button" class="orb-node men" data-editattr="mente" title="Clique para editar Mente">
+      <span class="on-lbl">MEN</span>
+      <span class="on-die">${die(mDie,38)}</span>
+      <span class="on-sub">${bonusOf("mente")>0?"+":""}${bonusOf("mente")}</span>
+    </button>
+    <button type="button" class="orb-node fis" data-editattr="fisico" title="Clique para editar Físico">
+      <span class="on-lbl">FIS</span>
+      <span class="on-die">${die(fDie,38)}</span>
+      ${fWarn?`<span class="on-warn">${fWarn}</span>`:`<span class="on-sub">${bonusOf("fisico")>0?"+":""}${bonusOf("fisico")}</span>`}
+    </button>
+    <button type="button" class="orb-node emo" data-editattr="emocao" title="Clique para editar Emoção">
+      <span class="on-lbl">EMO</span>
+      <span class="on-die">${die(eDie,38)}</span>
+      <span class="on-sub">${bonusOf("emocao")>0?"+":""}${bonusOf("emocao")}</span>
+    </button>
+  `;
 }
+
 function rSkills(){
-  $("#sk").innerHTML=AT.map(([k,n])=>`<div class="sg"><b>${n}</b>`+SK[k].map(s=>{
-    const v=effSk(s),a=S.attrs[k];
-    return `<div class="sk"><span>${s}</span>
-    <div class="sc"><div class="r"><button class="rb" data-roll="${s}" data-rk="${k}" aria-label="Rolar ${s}" title="Rolar ${s}">${die(v,26)}</button><select data-sk="${s}" aria-label="Treinamento em ${s}">${optsSk(v,skP(s))}</select></div>${S.skills[s]!==undefined?avisoLim(S.skills[s]):""}${v?exv(skE(s,v)):ex(v)}</div>
-    <div class="sc"><div class="r">${die(k==="fisico"?fis():a,26)}<small>${n}</small></div>${exv(bonusOf(k))}</div></div>`}).join("")+`</div>`).join("");
+  $("#sk").innerHTML=AT.map(([k,n,sig])=>{
+    const aDie=k==="fisico"?fis():S.attrs[k];
+    const bVal=bonusOf(k);
+    return `<div class="sk-grp-lbl">${n}</div>`+SK[k].map(s=>{
+      const v=effSk(s);
+      const act=skEditMode?`data-editsk="${esc(s)}" title="Clique para editar treinamento de ${esc(s)}"`:`data-roll="${esc(s)}" data-rk="${k}" title="Rolar ${esc(s)}"`;
+      return `<div class="sk-row${skEditMode?" editing":""}">
+        <span class="sk-n">${s}</span>
+        <button type="button" class="sk-die-btn" ${act} aria-label="${skEditMode?"Editar":"Rolar"} ${s}">${die(v,24)}</button>
+        <span class="sk-plus">+</span>
+        <span class="sk-attr" title="${n} (${aDie?"d"+aDie:"—"})">${sig}</span>
+        <span class="sk-bon ${bVal<0?"neg":""}">${bVal>0?"+":""}${bVal}</span>
+      </div>`;
+    }).join("");
+  }).join("");
 }
+
 function rBars(){
-  $("#bars").innerHTML=BARS.map(([k,n,c])=>`<div class="bar" data-k="${k}"><div class="bh"><span class="tag" style="background:${c}">${n}</span>
-  <input data-f="c" inputmode="numeric" aria-label="${n} atual"><i>/</i><input data-f="m" inputmode="numeric" aria-label="${n} máximo"></div>
-  <div class="track"><u style="background:${c}"></u></div>
-  <div class="btns"><button data-d="-5">&lt;&lt;</button><button data-d="-1">&lt;</button><button data-d="1">&gt;</button><button data-d="5">&gt;&gt;</button></div></div>`).join("");
+  $("#bars").innerHTML=BARS.map(([k,n,c])=>`<div class="bar-c" data-k="${k}">
+    <div class="bh"><span class="tag" style="background:${c}">${n}</span><input data-f="c" inputmode="numeric" aria-label="${n} atual"><i>/</i><input data-f="m" inputmode="numeric" aria-label="${n} máximo"></div>
+    <div class="track"><u style="background:${c}"></u></div>
+    <div class="btns"><button data-d="-5">&lt;&lt;</button><button data-d="-1">&lt;</button><button data-d="1">&gt;</button><button data-d="5">&gt;&gt;</button></div>
+  </div>`).join("");
   BARS.forEach(([k])=>upBar(k,true));
 }
 function upBar(k,fill){
-  const el=$(`.bar[data-k="${k}"]`),b=S.bars[k],c=Number(b.c)||0,m=Number(b.m)||0;
+  const el=$(`.bar-c[data-k="${k}"]`),b=S.bars[k],c=Number(b.c)||0,m=Number(b.m)||0;
+  if(!el)return;
   if(fill){el.querySelector('[data-f="c"]').value=b.c;el.querySelector('[data-f="m"]').value=b.m}
   el.querySelector("u").style.width=(m>0?Math.max(0,Math.min(100,c/m*100)):0)+"%";
 }
+
+function rHabsCompact(){
+  const box=$("#sb-habs");if(!box)return;
+  const auto=(PERF[S.perfil]||[]).map(a=>({id:"au-"+a.t,t:a.t,x:a.x,g:S.perfil,lk:!liberada(a),d:a.d}))
+    .concat([].concat(ESTILO[S.estilo]||[]).map(a=>({id:"ae-"+a.t,t:a.t,x:a.x,g:S.estilo,lk:!liberada(a),d:a.d})));
+  const manual=(S.habs||[]).map(c=>({id:"m-"+c.id,t:c.t||"Sem título",x:c.x||"",g:"Manual",lk:false}));
+  const all=auto.concat(manual);
+  if(!all.length){box.innerHTML=`<p class="empty" style="margin:14px 0">Escolha um Perfil/Estilo ou crie habilidades na aba Habilidades.</p>`;return}
+  box.innerHTML=`<div class="sb-grid">`+all.map(h=>{
+    const ab=openHabIds.has(h.id);
+    return `<div class="hb-card${h.lk?" lk":""}">
+      <div class="hb-top"><b>${h.lk?"🔒 ":""}${esc(h.t)}</b></div>
+      <small>${esc(h.g)}${h.lk&&h.d?` · ${txtDesb(h)}`:""}</small>
+      <button type="button" class="hb-toggle" data-hbtog="${esc(h.id)}">${ab?"Ocultar":"Ver descrição"}</button>
+      ${ab?`<p class="hb-desc">${esc(h.x||"Sem descrição.")}</p>`:""}
+    </div>`;
+  }).join("")+`</div>`;
+}
+
 function rCards(kind){
   const q=($("#f-"+kind).value||"").toLowerCase();
   const l=S[kind].filter(c=>(c.t+" "+c.x).toLowerCase().includes(q)),[pt,px]=PH[kind]||["Título","Descrição"];
   $("#l-"+kind).innerHTML=autoCards(kind,q)+l.map(c=>`<div class="cd" data-id="${c.id}"><div class="cdh"><input class="ct" placeholder="${pt}" value="${esc(c.t)}" aria-label="${pt}"><button class="x" data-del aria-label="Apagar card">✕</button></div>${kind==="itens"?itemExt(c):""}<textarea placeholder="${px}" aria-label="${px}">${esc(c.x)}</textarea></div>`).join("")||`<p class="empty">Nenhum card aqui. Toque em Novo card para criar.</p>`;
+  if(kind==="habs")rHabsCompact();
 }
 function build(){
   LISTS.forEach(([k,n])=>{$(`[data-sec="${k}"]`).innerHTML=`<div class="h">${n}</div>${k==="itens"?invHead():""}<input id="f-${k}" placeholder="Filtrar ${n.toLowerCase()}" aria-label="Filtrar"><button class="add" data-add="${k}">Novo card</button><div id="l-${k}" data-kind="${k}"></div>`;rCards(k)});
-  const pt=$('#inv [data-b="patente"]');if(pt)pt.value=S.patente||"";rInvInfo();rRels();
+  const pt=$('#inv [data-b="patente"]');if(pt)pt.value=S.patente||"";rInvInfo();rRels();rHabsCompact();
 }
-// ===== Relacionamentos: personagens com 3 pontos de relação, positiva ou negativa =====
+
+// Modal de edição rápida de Atributo / Bônus / Perícia
+function aeAbre(html){$("#aeb").innerHTML=html;$("#ae").hidden=false;const f=$("#aeb").querySelector("button,select");if(f)f.focus()}
+const aeFecha=()=>{$("#ae").hidden=true};
+function abreEditAttr(k){
+  const n=AT.find(x=>x[0]===k)[1],cur=S.attrs[k]||0;
+  aeAbre(`<div class="rt">Editar ${n}<small>${cur?"d"+cur+" · "+NAMES[cur]:"Sem dado"}</small></div>
+    <div class="ae-grid">${DICE.map(d=>`<button type="button" class="${cur==d?"on":""}" data-seta="${k}" data-v="${d}">${die(d,34)}<span style="font-size:11px">d${d}</span></button>`).join("")}<button type="button" class="${!cur?"on":""}" data-seta="${k}" data-v="0">—</button></div>
+    <label class="f" style="margin-top:8px">Bônus manual de ${n}<select data-bon="${k}">${bOpts(k)}</select></label>
+    ${avisoLim(cur)}
+    <button type="button" class="add" data-aeclose>Pronto</button>`);
+}
+function abreEditBonus(){
+  aeAbre(`<div class="rt">Bônus de Atributos<small>Automático por NEX: +${autoB()}</small></div>
+    <small style="margin:6px 0 10px">O bônus manual vale para o atributo e para as perícias ligadas a ele.${low()?" (Debilitado ativo: −1 passo no bônus)":""}</small>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      ${AT.map(([k,n])=>`<label class="f">${n} (atual: ${bonusOf(k)>0?"+":""}${bonusOf(k)})<select data-bon="${k}">${bOpts(k)}</select></label>`).join("")}
+    </div>
+    <button type="button" class="add" data-aeclose style="margin-top:12px">Pronto</button>`);
+}
+function abreEditSk(s){
+  const k=attrOfSkill(s),p=skP(s),cur=effSk(s);
+  const ds=DICE.filter((d,i)=>i>=p);
+  aeAbre(`<div class="rt">${esc(s)}<small>${AT.find(x=>x[0]===k)[1]} · ${cur?"d"+cur+" "+NAMES[cur]:"—"}</small></div>
+    <div class="ae-grid">${ds.map(d=>`<button type="button" class="${cur==d?"on":""}" data-setsk="${esc(s)}" data-v="${d}">${die(d,34)}<span style="font-size:11px">d${d}</span></button>`).join("")}</div>
+    ${S.skills[s]!==undefined?avisoLim(S.skills[s]):""}
+    <button type="button" class="add" data-aeclose>Pronto</button>`);
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-editattr],[data-editbon],[data-editsk],[data-seta],[data-setsk],[data-aeclose],[data-skedit],[data-sbtab],[data-hbtog]");
+  if(!b)return;
+  if(b.hasAttribute("data-aeclose")){aeFecha();return}
+  if(b.dataset.editattr){abreEditAttr(b.dataset.editattr);return}
+  if(b.hasAttribute("data-editbon")){abreEditBonus();return}
+  if(b.dataset.editsk){abreEditSk(b.dataset.editsk);return}
+  if(b.hasAttribute("data-skedit")){skEditMode=!skEditMode;b.classList.toggle("on",skEditMode);b.textContent=skEditMode?"Concluir":"Editar";rSkills();return}
+  if(b.dataset.sbtab){
+    const t=b.dataset.sbtab;
+    document.querySelectorAll("[data-sbtab]").forEach(x=>x.classList.toggle("on",x===b));
+    $("#sb-habs").hidden=t!=="habs";$("#sb-ataques").hidden=t!=="ataques";return;
+  }
+  if(b.dataset.hbtog){
+    const id=b.dataset.hbtog;
+    if(openHabIds.has(id))openHabIds.delete(id);else openHabIds.add(id);
+    rHabsCompact();return;
+  }
+  if(b.dataset.seta){
+    const k=b.dataset.seta,v=+b.dataset.v||0;
+    S.attrs[k]=v;syncBars();rBars();rAttrs();rSkills();chkInv();save();abreEditAttr(k);return;
+  }
+  if(b.dataset.setsk){
+    const s=b.dataset.setsk,L=+b.dataset.v;
+    S.skills[s]=L?DICE[Math.max(0,DICE.indexOf(L)-skP(s))]:0;
+    if(s==="Velocidade"){
+      const defesaPorDado={2:5,4:7,6:7,8:9,10:11,12:13,20:21};
+      const defesa=defesaPorDado[effSk("Velocidade")];
+      if(defesa!==undefined){S.escudo=defesa;const cd=document.querySelector('[data-b="escudo"]');if(cd)cd.value=defesa}
+    }
+    rSkills();chkInv();save();abreEditSk(s);return;
+  }
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#ae").hidden)aeFecha()});
+
+// ===== Relacionamentos =====
 const RLMAX=100,RL=()=>Array.isArray(S.rels)?S.rels:(S.rels=[]);
 function rlCard(c){
   const neg=!!c.neg,v=Math.max(0,Math.min(3,Number(c.v)||0));
@@ -470,19 +906,19 @@ document.addEventListener("input",e=>{
   const card=t.closest(".rl"),c=card&&RL().find(x=>x.id==card.dataset.id);
   if(c){c.n=t.value;save()}
 });
-// ===== Configurações: cor do tema do app e cor própria de cada ficha =====
+
+// ===== Configurações: cor, backup e compartilhamento =====
 const CFGK="ficha-rpg-cfg"+SUF;
 const TEMAS=[["verde","Verde"],["azul","Azul"],["roxo","Roxo"],["vermelho","Vermelho"],["laranja","Laranja"],["rosa","Rosa"],["turquesa","Turquesa"],["dourado","Dourado"]];
 const MODOS=[["auto","Automático"],["claro","Claro"],["escuro","Escuro"]];
 const COR_OK=k=>typeof k==="string"&&TEMAS.some(t=>t[0]===k);
-const CFG={cor:"verde",modo:"auto"};   // preferências deste aparelho
+const CFG={cor:"verde",modo:"auto"};
 try{const o=JSON.parse(localStorage.getItem(CFGK)||"null");if(o&&typeof o==="object"){if(COR_OK(o.cor))CFG.cor=o.cor;if(MODOS.some(m=>m[0]===o.modo))CFG.modo=o.modo}}catch(e){}
 const salvaCFG=()=>{try{localStorage.setItem(CFGK,JSON.stringify(CFG))}catch(e){}};
 const fichaCor=c=>{const k=c&&c.cfg&&typeof c.cfg==="object"?c.cfg.cor:"";return COR_OK(k)?k:""};
 let secAtual="ficha";
 const SEC_FICHA=["ficha","habs","rituais","rels","trau","itens","prog"];
 const claroSO=()=>{try{return window.matchMedia("(prefers-color-scheme: light)").matches}catch(e){return false}};
-// Dentro da ficha vale a cor da ficha (se tiver); nas outras telas, a cor do app
 function aplicaTema(){
   const d=document.documentElement,claro=CFG.modo==="claro"||(CFG.modo==="auto"&&claroSO());
   d.dataset.m=claro?"light":"dark";
@@ -501,7 +937,7 @@ function rCfg(){
   sec.innerHTML=`<div class="h">Configurações</div>
 <div class="ctbox"><b>Cor do tema do app</b><div class="sws" role="radiogroup" aria-label="Cor do tema do app">${TEMAS.map(([k,n])=>swBtn(k,n,CFG.cor===k,"app")).join("")}</div></div>
 <div class="ctbox"><b>Aparência</b><div class="seg" role="radiogroup" aria-label="Aparência">${MODOS.map(([k,n])=>`<button class="cmbtn${CFG.modo===k?" pr":""}" role="radio" aria-checked="${CFG.modo===k}" data-cfg="modo" data-v="${k}">${n}</button>`).join("")}</div><small>Automático segue o tema do seu aparelho.</small></div>
-<small style="line-height:1.4">Estas opções valem só para este aparelho. Cada ficha também pode ter a própria cor, no botão ao lado do nome.</small>`;
+<small style="line-height:1.4">Estas opções valem só para este aparelho. Cada ficha também pode ter a própria cor, no botão ao lado do retrato.</small>`;
 }
 function rFc(){
   const cor=fichaCor(S),gl=(TEMAS.find(t=>t[0]===CFG.cor)||TEMAS[0])[1];
@@ -509,8 +945,19 @@ function rFc(){
 <b style="display:block;margin-top:12px">Cor da ficha</b>
 <button class="sw pd${cor===""?" on":""}" data-cor="${CFG.cor}" data-cfg="ficha" data-v="padrao" role="radio" aria-checked="${cor===""}"><i></i><span>Padrão do app (${gl})</span></button>
 <div class="sws" role="radiogroup" aria-label="Cor da ficha">${TEMAS.map(([k,n])=>swBtn(k,n,cor===k,"ficha")).join("")}</div>
-<small style="margin:10px 0 12px;line-height:1.4">Só esta ficha usa essa cor. Ela vai junto quando você compartilha uma cópia ou sincroniza com a nuvem.</small>
-<button class="add" data-fcclose>Pronto</button>`;
+<details>
+  <summary>Compartilhar cópia</summary>
+  <small style="margin-top:8px">Gere um link para enviar esta ficha a outro jogador. Ele recebe uma cópia independente.</small>
+  <button data-cpa="abrir">Compartilhar cópia desta ficha</button>
+</details>
+<details>
+  <summary>Backup da ficha</summary>
+  <small style="margin-top:8px">Gere o texto, copie e guarde onde quiser. Para restaurar, cole aqui e toque em Importar.</small>
+  <textarea id="bk" rows="4" style="margin-top:8px"></textarea>
+  <button id="bkgen">Backup deste personagem</button><button id="bkall">Backup de todos</button><button id="bkimp">Importar</button>
+  <small id="bkmsg"></small>
+</details>
+<button class="add" data-fcclose style="margin-top:12px">Pronto</button>`;
 }
 function fcAbre(){rFc();$("#fc").hidden=false;const f=$("#fcb").querySelector("button");if(f)f.focus()}
 const fcFecha=()=>{$("#fc").hidden=true};
@@ -528,6 +975,7 @@ document.addEventListener("click",e=>{
   }
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#fc").hidden)fcFecha()});
+
 function setPortrait(){const i=$("#img");i.hidden=!S.portrait;if(S.portrait)i.src=S.portrait;$("#ph").hidden=!!S.portrait}
 function init(){
   syncBars();
@@ -539,7 +987,7 @@ function init(){
 document.addEventListener("input",e=>{
   const t=e.target;
   if(t.dataset.b){S[t.dataset.b]=t.value;save()}
-  else if(t.dataset.f){const k=t.closest(".bar").dataset.k;S.bars[k][t.dataset.f]=t.value;upBar(k);if(k==="vida")chkLow();save()}
+  else if(t.dataset.f){const k=t.closest(".bar-c,.bar").dataset.k;S.bars[k][t.dataset.f]=t.value;upBar(k);if(k==="vida")chkLow();save()}
   else if(t.id&&t.id.startsWith("f-")){rCards(t.id.slice(2))}
   else if(t.closest(".cd")){
     const kind=t.closest("[data-kind]").dataset.kind,c=S[kind].find(x=>x.id==t.closest(".cd").dataset.id);
@@ -552,29 +1000,15 @@ document.addEventListener("input",e=>{
         c.sp=v;chkInv();
       }else if(t.classList.contains("ca")){c.cat=t.value;rInvInfo()}
       else c.x=t.value;
+      if(kind==="habs")rHabsCompact();
       save();
     }
   }
 });
 document.addEventListener("change",e=>{
   const t=e.target;
-  if(t.dataset.a){S.attrs[t.dataset.a]=+t.value||0;syncBars();rBars();rAttrs();rSkills();chkInv();save()}
-  else if(t.dataset.sk){
-    const L=+t.value;
-    S.skills[t.dataset.sk]=L?DICE[Math.max(0,DICE.indexOf(L)-skP(t.dataset.sk))]:0;
-    if(t.dataset.sk==="Velocidade"){
-      const defesaPorDado={2:5,4:7,6:7,8:9,10:11,12:13,20:21};
-      const defesa=defesaPorDado[effSk("Velocidade")];
-      if(defesa!==undefined){
-        S.escudo=defesa;
-        const campoDefesa=document.querySelector('[data-b="escudo"]');
-        if(campoDefesa)campoDefesa.value=defesa;
-      }
-    }
-    rSkills();chkInv();save()
-  }
-  else if(t.dataset.bon){S.bon=S.bon||{};S.bon[t.dataset.bon]=t.value;rAttrs();rSkills();save()}
-  else if(t.dataset.b){S[t.dataset.b]=t.value;if(t.dataset.b==="patente")rInvInfo();if(t.dataset.b==="nex"||t.dataset.b==="nivel"){syncBars();rBars();rAttrs();rSkills();rCards("habs")}if(t.dataset.b==="perfil"||t.dataset.b==="estilo")rCards("habs");if(t.dataset.b==="estilo"){syncBars();rBars();rAttrs();rSkills()}save()}
+  if(t.dataset.bon){S.bon=S.bon||{};S.bon[t.dataset.bon]=t.value;rAttrs();rSkills();save();if(!$("#ae").hidden&&$("#aeb").querySelector("[data-bon]"))rAttrs()}
+  else if(t.dataset.b){S[t.dataset.b]=t.value;if(t.dataset.b==="patente"){rInvInfo();if(secAtual==="prog")rProg()}if(t.dataset.b==="nex"||t.dataset.b==="nivel"){syncBars();rBars();rAttrs();rSkills();rCards("habs")}if(t.dataset.b==="perfil"||t.dataset.b==="estilo"){rCards("habs");if(t.dataset.b==="estilo"){syncBars();rBars();rAttrs();rSkills()}}save()}
 });
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
@@ -582,10 +1016,11 @@ document.addEventListener("click",e=>{
     document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b===t));
     centraAba(t);
     document.querySelectorAll("[data-sec]").forEach(s=>s.hidden=s.dataset.sec!==t.dataset.tab);window.scrollTo(0,0);
+    secAtual=t.dataset.tab;
     if(t.dataset.tab==="rituais"&&window.rRituais)window.rRituais();
     if(t.dataset.tab==="prog")rProg();
   }else if(t.dataset.d){
-    const k=t.closest(".bar").dataset.k,b=S.bars[k];
+    const k=t.closest(".bar-c,.bar").dataset.k,b=S.bars[k];
     const n=Math.max(0,(Number(b.c)||0)+Number(t.dataset.d));
     b.c=n;upBar(k,true);if(k==="vida")chkLow();save();
   }else if(t.dataset.add){
@@ -682,14 +1117,7 @@ dr.addEventListener("click",e=>{
   if(b.hasAttribute("data-close"))closeM();else if(b.dataset.go){dr.hidden=true;showSec(b.dataset.go)}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!dr.hidden)closeM()});
-// Bônus de atributo: +2 fixo. Futuramente a regra por NEX entra aqui (S.nex). Com Vida atual <= 10, o bônus é 0.
-const low=()=>{const c=S.bars.vida.c;return c!==""&&c!=null&&Number(c)<=10};
-const LAD=[-2,1,2,3];
-const autoB=()=>{const n=parseInt(S.nex)||0;return n>=70?3:n>=30?2:1};
-const bonusOf=k=>{const m=S.bon&&S.bon[k];let b=m!==undefined&&m!==""?Number(m):autoB();if(low())b=LAD[Math.max(0,LAD.indexOf(b)-1)];return b};
-const exT=e=>e<0?"2 dados, pior":e==1?"1 dado":e+" dados, maior";
-const bOpts=k=>{const v=(S.bon&&S.bon[k])||"";return [["","Bônus auto"],["-2","Bônus −2"],["1","Bônus +1"],["2","Bônus +2"],["3","Bônus +3"]].map(([a,b])=>`<option value="${a}" ${v===a?"selected":""}>${b}</option>`).join("")};
-let lastLow=false,lastFis=null,tmMsg;
+
 const CATS=["0","I","II","III","IV"];
 const PAT={"Recruta":[2,0,0,0],"Operador":[3,1,0,0],"Agente Especial":[3,2,1,0],"Oficial":[3,3,2,1],"Agente de Elite":[3,3,3,2]};
 const spOf=c=>c.sp===undefined?1:Math.max(-10,Number(c.sp)||0);
@@ -720,11 +1148,9 @@ function rCatalogos(){
   $("#perfil").innerHTML=op(PERFIS,S.perfil,"Escolher");
   $("#estilo").innerHTML=op(ESTILOS,S.estilo,"—");
 }
-// Desbloqueio de habilidades: por Nível (1 a 10) ou por NEX, conforme cadastrado no painel admin.
 const nivelN=()=>Math.max(0,parseInt(S.nivel)||0),nexN=()=>parseInt(S.nex)||0;
 const liberada=a=>{const d=a&&a.d;if(!d||!d.tipo)return true;const v=Number(d.valor)||0;return d.tipo==="nivel"?nivelN()>=v:d.tipo==="nex"?nexN()>=v:true};
 const txtDesb=a=>a.d.tipo==="nivel"?"nível "+(Number(a.d.valor)||0):"NEX "+(Number(a.d.valor)||0)+"%";
-// Limite de Passo: d8 de início; d10 no nível 7; d12 no NEX 60; d20 no NEX 100. Só avisa, não trava. Sem Nível preenchido (fichas antigas), não avisa.
 const capPasso=()=>{let c=8;if(nivelN()>=7)c=Math.max(c,10);if(nexN()>=60)c=Math.max(c,12);if(nexN()>=100)c=20;return c};
 const avisoLim=v=>S.nivel&&Number(v)>capPasso()?`<small style="color:#f5a524">Acima do limite (máx. d${capPasso()})</small>`:"";
 function efeitosAtivos(){
@@ -736,7 +1162,6 @@ function autoCards(kind,q){
   const L=(PERF[S.perfil]||[]).map(a=>({a:a,g:S.perfil})).concat([].concat(ESTILO[S.estilo]||[]).map(a=>({a:a,g:"Estilo: "+S.estilo})));
   return L.filter(o=>(o.a.t+" "+o.a.x).toLowerCase().includes(q)).map(o=>{const lk=!liberada(o.a);return `<div class="cd au${lk?" lk":""}"><div class="cdh"><b class="at">${lk?"🔒 ":""}${esc(o.a.t)}</b><small class="bg">${esc(o.g)}</small></div>${lk?`<small class="dsb">Desbloqueia no ${txtDesb(o.a)}</small>`:""}<p class="ax">${esc(o.a.x)}</p></div>`}).join("");
 }
-// ===== Progressão: tabelas de consulta de Nível e NEX =====
 const PROG_NIVEL=[[1,"Habilidade de Perfil 1"],[2,"Aumento de Atributo"],[3,"Estilo de Combate 1"],[4,"Habilidade de Perfil 2"],[5,"Aumento de Atributo"],[6,"Estilo de Combate 2"],[7,"Desbloqueio Passo 10"],[8,"Habilidade de Perfil 3"],[9,"Aumento de Atributo"],[10,"Estilo de Combate 3"]];
 const PROG_NEX=[[10,"Rituais de Primeiro Círculo"],[20,"Poder Paranormal"],[30,"Bônus de Atributo x2"],[40,"Rituais de Segundo Círculo"],[50,"Afinidade, Habilidade de Afinidade"],[60,"Passo 12"],[70,"Bônus de Atributo x3"],[80,"Habilidade de Afinidade"],[90,"Poder Paranormal"],[100,"Passo 20"]];
 function tabProg(tit,col,linhas,atual,fmt){
@@ -745,13 +1170,13 @@ function tabProg(tit,col,linhas,atual,fmt){
 }
 function rProg(){
   const s=document.querySelector('[data-sec="prog"]');if(!s)return;
-  const nv=nivelN(),nx=nexN(),cap=capPasso();
-  s.innerHTML=`<div class="h">Progressão</div><div class="ctbox rit-info"><span>Nível <b>${S.nivel||"—"}</b></span><span>NEX <b>${S.nex||"—"}</b></span><span>Limite de Passo <b>d${cap} · ${NAMES[cap]}</b></span></div>`+
+  const nv=nivelN(),nx=nexN(),cap=capPasso(),L=PAT[S.patente]||[0,0,0,0];
+  s.innerHTML=`<div class="h">Progressão</div><div class="ctbox rit-info"><span>Nível <b>${S.nivel||"—"}</b></span><span>NEX <b>${S.nex||"—"}</b></span><span>Patente <b>${S.patente||"—"}</b></span><span>Limite de Passo <b>d${cap} · ${NAMES[cap]}</b></span></div>`+
+    `<div class="ctbox"><label class="f">Patente do inventário<select data-b="patente" id="prog-pat"><option value="">—</option>${Object.keys(PAT).map(p=>`<option ${S.patente===p?"selected":""}>${p}</option>`).join("")}</select></label><table class="it"><tr><th>Categoria</th><th>I</th><th>II</th><th>III</th><th>IV</th></tr><tr><td>Limite</td>${L.map(v=>`<td>${v||"—"}</td>`).join("")}</tr></table></div>`+
     tabProg("Nível","Nível",PROG_NIVEL,nv,n=>n)+tabProg("NEX","NEX",PROG_NEX,nx,n=>n+"%")+
     `<p class="empty" style="margin:6px 0">Os itens com ✓ já estão liberados para o seu Nível e o seu NEX. A linha destacada é a próxima.</p>`;
 }
-// ===== Conteúdo editável pelo painel admin (Supabase) =====
-// URL e chave pública (publishable) de cada projeto. O mesmo arquivo serve ao site real e ao de testes.
+
 const SBS={prod:{url:"https://sheysneewzwywozyksem.supabase.co",key:"sb_publishable_NZMTruyoWUF5yhXd_DwP2w_8KYlctSZ"},teste:{url:"https://rqopfhwurwzxnxjlcjey.supabase.co",key:"sb_publishable_jSMSmmQunV9mu1M-01Zipg_JfpQP4nC"}},SB=TESTE?SBS.teste:SBS.prod,CK="ficha-rpg-conteudo"+SUF;
 function aplicarConteudo(rows,catalogos){
   if(!Array.isArray(rows)||!rows.length)return false;
@@ -780,7 +1205,7 @@ async function carregarConteudo(){
   }catch(e){}
 }
 carregarConteudo();
-// Máximos: base + atributo, +ganho por NEX (de 5 em 5%). O valor muda por diferença, então ajustes manuais são preservados.
+
 function calcMax(k){
   const n=parseInt(S.nex)||0,d=S.attrs[k==="vida"?"fisico":k==="nocaute"?"mente":"emocao"];
   if(n<5||!d)return null;
@@ -819,8 +1244,13 @@ const skP=s=>efeitosAtivos().filter(e=>e.tipo==="passo_pericia"&&e.alvo===s).red
 const baseSk=s=>S.skills[s]===undefined?4:S.skills[s];
 const effSk=s=>{const b=baseSk(s);return b?DICE[Math.min(DICE.length-1,DICE.indexOf(b)+skP(s))]:0};
 const LADD=[-2,1,2,3,4];
-const skE=(s,v)=>{const e=EXTRA[v],n=efeitosAtivos().filter(x=>x.tipo==="bonus_pericia"&&x.alvo===s).reduce((a,x)=>a+(Number(x.valor)||0),0);return n?LADD[Math.min(LADD.length-1,LADD.indexOf(e)+n)]:e};
-const optsSk=(v,p)=>`<option value="">—</option>`+DICE.filter((d,i)=>i>=p).map(d=>`<option value="${d}" ${v==d?"selected":""}>d${d} ${NAMES[d]}</option>`).join("");
+// Perícias agora usam o mesmo bônus do atributo (NEX / manual / Debilitado), mais eventuais efeitos de habilidade.
+const skE=(s,v)=>{
+  const k=attrOfSkill(s);
+  const e=bonusOf(k);
+  const n=efeitosAtivos().filter(x=>x.tipo==="bonus_pericia"&&x.alvo===s).reduce((a,x)=>a+(Number(x.valor)||0),0);
+  return n?LADD[Math.min(LADD.length-1,Math.max(0,LADD.indexOf(e)+n))]:e;
+};
 function rd(n){try{const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;let x;do{crypto.getRandomValues(a);x=a[0]}while(x>=lim);return x%n+1}catch(e){return Math.floor(Math.random()*n)+1}}
 let LR=null;
 function rollSkill(sk,k){
@@ -850,7 +1280,8 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#rl").hidden)$("#rl").hidden=true});
 init();
-// ===== Conta e sincronização com a nuvem (opcional; o app continua "local primeiro") =====
+
+// ===== Conta e sincronização com a nuvem =====
 (function(){
 const SYK="ficha-rpg-sync"+SUF,SEK="ficha-rpg-sessao"+SUF,enc=encodeURIComponent;
 const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")||d}catch(e){return d}};
@@ -865,10 +1296,8 @@ const hc=c=>hs(JSON.stringify(c));
 const vazia=c=>!c.name&&!c.portrait&&!(c.habs||[]).length&&!(c.itens||[]).length&&!(c.rels||[]).length&&!(c.trau||[]).length&&!Object.keys(c.attrs||{}).length&&!c.perfil&&!c.estilo&&!c.nex&&!c.nivel;
 const gravaDB=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
 
-// ---------- Ambiente de testes: aviso visível ----------
 if(TESTE){document.title+=" (testes)";const b=document.createElement("div");b.textContent="AMBIENTE DE TESTES · dados separados do app real";b.style.cssText="background:#e5484d;color:#fff;text-align:center;font:700 12px system-ui,sans-serif;padding:4px";document.body.prepend(b)}
 
-// ---------- Rede ----------
 async function http(url,opt){const r=await fetch(url,opt);let j=null;try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j}}
 const AUTH=(p,corpo,tk,met)=>http(SB.url+"/auth/v1/"+p,{method:met||(corpo?"POST":"GET"),headers:Object.assign({apikey:SB.key,"Content-Type":"application/json"},tk?{Authorization:"Bearer "+tk}:{}),body:corpo?JSON.stringify(corpo):undefined});
 function defSessao(j){
@@ -895,7 +1324,6 @@ async function rest(met,path,corpo,prefer){
   return r.j;
 }
 
-// ---------- Sincronização ----------
 const novoCtx=()=>({mudou:false,trocouS:false,novas:0,aplicados:[],avisos:[]});
 const emRemoto=()=>!!(window.modoRemoto&&window.modoRemoto());
 function aplicar(c,d,ctx){Object.keys(c).forEach(k=>delete c[k]);Object.assign(c,d);ctx.aplicados.push(c.id);ctx.mudou=true;if(c===S)ctx.trocouS=true}
@@ -909,17 +1337,17 @@ function processa(r,ctx){
   if(!SY.ultima||r.atualizado_em>SY.ultima)SY.ultima=r.atualizado_em;
   if(r.excluida){
     if(c&&m&&hc(c)===m.hash){DB.chars=DB.chars.filter(x=>x!==c);delete SY.chars[id];ctx.mudou=true;if(c===S)ctx.trocouS=true}
-    else if(c&&m)m.base=r.atualizado_em;          // foi alterada aqui depois: prevalece e será reenviada
+    else if(c&&m)m.base=r.atualizado_em;
     else if(m&&!c)delete SY.chars[id];
     return;
   }
   const d=Object.assign(def(),r.dados,{id});
   if(!c){
-    if(m&&SY.apagar.includes(id))return;           // apagada aqui; a exclusão ainda será enviada
+    if(m&&SY.apagar.includes(id))return;
     DB.chars.push(d);SY.chars[id]={base:r.atualizado_em,hash:hc(d),mod:Date.parse(r.atualizado_em)||Date.now()};
     ctx.mudou=true;ctx.novas++;return;
   }
-  if(m&&m.base===r.atualizado_em)return;           // nada de novo na nuvem
+  if(m&&m.base===r.atualizado_em)return;
   const sujo=!m||hc(c)!==m.hash,igual=hc(c)===hc(d);
   if(r.editada_por&&SE&&r.editada_por!==SE.uid&&!igual)ctx.avisos.push(d.name||"Sem nome");
   if(!sujo||igual){
@@ -927,7 +1355,6 @@ function processa(r,ctx){
     SY.chars[id]={base:r.atualizado_em,hash:hc(c),mod:m?m.mod:Date.now()};
     return;
   }
-  // alterada aqui e na nuvem: vale a mais recente, e a outra versão vira cópia (nada se perde)
   const remotoMaisNovo=!m||(Date.parse(r.atualizado_em)||0)>=m.mod;
   if(remotoMaisNovo){
     copia(c,"versão deste aparelho");aplicar(c,d,ctx);
@@ -939,7 +1366,7 @@ function processa(r,ctx){
 }
 function fim(ctx){
   if(ctx.novas){
-    DB.chars=DB.chars.filter(c=>!(vazia(c)&&!SY.chars[c.id]));   // some a ficha em branco de um aparelho novo
+    DB.chars=DB.chars.filter(c=>!(vazia(c)&&!SY.chars[c.id]));
     if(!emRemoto()&&!DB.chars.includes(S)){S=DB.chars[0];DB.cur=S.id;ctx.trocouS=true}
   }
   if(!DB.chars.length){DB.chars.push(Object.assign(def(),{id:uid()}));S=DB.chars[0];DB.cur=S.id;ctx.trocouS=true}
@@ -966,7 +1393,7 @@ async function enviar(){
     if(!m)continue;
     const r=await rest("PATCH","fichas?dono=eq."+enc(SE.uid)+"&local_id=eq."+enc(id)+"&atualizado_em=eq."+enc(m.base),{excluida:true},"return=representation");
     delete SY.chars[id];
-    if(!(r&&r.length)){SY.ultima="";st.again=true}   // foi alterada em outro aparelho: restaura
+    if(!(r&&r.length)){SY.ultima="";st.again=true}
     salvaSY();
   }
   const lista=DB.chars.filter(c=>!SY.ignorar.includes(c.id));
@@ -977,13 +1404,13 @@ async function enviar(){
     if(!m&&(vazia(c)||!SY.decidiu))continue;
     const h=hc(c);
     if(m&&m.hash===h)continue;
-    if(m&&!m.sujo){m.sujo=1;m.mod=Date.now();salvaSY()}   // (já marcada em marcaSujo; garante o caso raro)
+    if(m&&!m.sujo){m.sujo=1;m.mod=Date.now();salvaSY()}
     const corpo={dados:c,excluida:false};
     let r;
     if(!m)r=await rest("POST","fichas?on_conflict=dono,local_id",Object.assign({local_id:c.id},corpo),"resolution=merge-duplicates,return=representation");
     else r=await rest("PATCH","fichas?dono=eq."+enc(SE.uid)+"&local_id=eq."+enc(c.id)+"&atualizado_em=eq."+enc(m.base),corpo,"return=representation");
     if(r&&r[0]){SY.chars[c.id]={base:r[0].atualizado_em,hash:h,mod:m?m.mod:Date.now()};salvaSY()}
-    else{                                              // a nuvem mudou desde a última leitura: resolve o conflito
+    else{
       const rows=await rest("GET","fichas?dono=eq."+enc(SE.uid)+"&local_id=eq."+enc(c.id)+"&select=local_id,dados,excluida,atualizado_em,editada_por"),ctx=novoCtx();
       if(rows[0])processa(rows[0],ctx);else delete SY.chars[c.id];
       fim(ctx);st.again=true;
@@ -1006,7 +1433,7 @@ async function sincronizar(){
   if(st.again&&st.reruns<4){st.again=false;st.reruns++;agendar(400)}else{st.again=false;st.reruns=0;rConta(true)}
 }
 let tmr;function agendar(ms){clearTimeout(tmr);tmr=setTimeout(sincronizar,ms==null?3000:ms)}
-function marcaSujo(){   // registra quando cada ficha mudou aqui, mesmo sem internet (serve para decidir conflitos)
+function marcaSujo(){
   let t=false;
   DB.chars.forEach(c=>{const m=SY.chars[c.id];if(!m)return;const igual=hc(c)===m.hash;if(!igual&&!m.sujo){m.sujo=1;m.mod=Date.now();t=true}else if(igual&&m.sujo){delete m.sujo;t=true}});
   if(t)salvaSY();
@@ -1017,7 +1444,6 @@ window.addEventListener("online",()=>{if(SE)agendar(500)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SE)agendar(500)});
 setInterval(()=>{if(SE&&!document.hidden)agendar(0)},90000);
 
-// ---------- Conta (tela) ----------
 function erroAuth(r){
   const t=((r.j&&(r.j.msg||r.j.message||r.j.error_description||r.j.error))||"")+"";
   if(/invalid login/i.test(t))return"E-mail ou senha incorretos.";
@@ -1038,15 +1464,15 @@ function rConta(suave){
   if(st.recup){
     h+='<small style="margin-bottom:10px">Escolha uma nova senha para a sua conta.</small><label class="f">Nova senha<input id="ct-nova" type="password" autocomplete="new-password"></label><button class="add" data-ct="novasenha">Salvar nova senha</button>';
   }else if(!SE){
-    h+='<small style="margin-bottom:10px;line-height:1.35">Opcional. Entre para guardar suas fichas na nuvem e usá-las em outros aparelhos. Sem conta, tudo continua salvo só neste aparelho, como sempre. Entrar ou sair nunca apaga as fichas que já estão aqui.</small>'
+    h+='<small style="margin-bottom:10px;line-height:1.35">Opcional. Entre para guardar suas fichas na nuvem e usá-las em outros aparelhos. Sem conta, tudo continua salvo só neste aparelho, como sempre.</small>'
      +'<label class="f">E-mail<input id="ct-email" type="email" autocomplete="email" inputmode="email"></label>'
      +'<label class="f" style="margin-top:8px">Senha<input id="ct-senha" type="password" autocomplete="current-password"></label>'
      +'<button class="add" data-ct="entrar">Entrar</button><button class="ctx" data-ct="criar">Criar conta</button><button class="ctx" data-ct="esqueci">Esqueci a senha</button>';
   }else{
     h+='<div class="ctbox"><b>'+esc(SE.email||"")+'</b><small id="ct-st" style="margin-top:4px;color:'+(st.erro?"#ff6b6b":"var(--mut)")+'">'+esc(st.txt)+'</small></div>';
-    if(st.pend)h+='<div class="ctbox"><b>Fichas deste aparelho</b><small style="margin:4px 0 8px;line-height:1.35">Há '+st.pend+' personagem(ns) aqui que ainda não estão na sua conta. Enviar para a nuvem? Elas continuam neste aparelho de qualquer jeito.</small><button class="ctx" data-ct="enviar-sim" style="background:var(--acc);color:var(--on);border-color:var(--acc)">Enviar para a minha conta</button><button class="ctx" data-ct="enviar-nao">Agora não</button></div>';
+    if(st.pend)h+='<div class="ctbox"><b>Fichas deste aparelho</b><small style="margin:4px 0 8px;line-height:1.35">Há '+st.pend+' personagem(ns) aqui que ainda não estão na sua conta. Enviar para a nuvem?</small><button class="ctx" data-ct="enviar-sim" style="background:var(--acc);color:var(--on);border-color:var(--acc)">Enviar para a minha conta</button><button class="ctx" data-ct="enviar-nao">Agora não</button></div>';
     if(ign)h+='<button class="ctx" data-ct="enviar-ign">Enviar as '+ign+' ficha(s) que deixei só neste aparelho</button>';
-    h+='<button class="add" data-ct="agora">Sincronizar agora</button><button class="ctx" data-ct="sair">Sair da conta</button><small style="margin-top:8px">Sair não apaga nenhuma ficha deste aparelho.</small>';
+    h+='<button class="add" data-ct="agora">Sincronizar agora</button><button class="ctx" data-ct="sair">Sair da conta</button>';
   }
   h+='<small id="ct-msg" style="margin-top:10px;line-height:1.35;color:'+(st.msgErro?"#ff6b6b":"var(--mut)")+'">'+esc(st.msg)+'</small>';
   sec.innerHTML=h;
@@ -1101,10 +1527,9 @@ document.querySelector('[data-sec="conta"]').addEventListener("click",e=>{
   }else if(a==="enviar-ign"){SY.ignorar=[];salvaSY();rConta();sincronizar()}
 });
 
-// ---------- Campanhas (fase 2) ----------
 const CK_CONV="ficha-rpg-convite"+SUF;
 const CP={lista:null,atual:null,painel:null,novo:false,link:false,pick:false,conf:"",msg:"",msgErro:false,busy:false};
-let REM=null;   // ficha de um jogador aberta pelo mestre: {camp,dono,local,base,hash,nome,tmr,busy,again}
+let REM=null;
 function cmErro(e){
   const t=(e&&e.message)||"";
   if(e instanceof TypeError)return"Sem conexão com o servidor.";
@@ -1121,12 +1546,10 @@ const cmMsgHtml=()=>'<small class="cmmsg" style="margin-top:10px;line-height:1.3
 const apelidoEmail=()=>((SE&&SE.email)||"").split("@")[0].slice(0,40);
 const linkConvite=cod=>location.origin+location.pathname+"?convite="+cod;
 
-// --- aviso discreto ---
 let tmToast;
 window.mostraToast=t=>{const e=$("#toast");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(tmToast);tmToast=setTimeout(()=>{e.hidden=true},9000)};
 $("#toast").addEventListener("click",()=>{$("#toast").hidden=true});
 
-// --- lista de campanhas ---
 async function carregaCamps(){
   try{CP.lista=await rest("GET","campanhas?select=id,nome,descricao,mestre,criado_em&order=criado_em.desc")}
   catch(e){CP.lista=[];cmMsg(cmErro(e),true)}
@@ -1136,7 +1559,7 @@ function rCamps(){
   const sec=document.querySelector('[data-sec="camps"]');if(!sec||sec.hidden)return;
   let h='<div class="h">Campanhas</div>';
   if(!SE){
-    sec.innerHTML=h+'<p class="empty">Entre na sua conta para criar campanhas ou participar de uma. Suas fichas continuam funcionando normalmente sem conta.</p><button class="add" data-cm="conta">Ir para Conta e nuvem</button>';
+    sec.innerHTML=h+'<p class="empty">Entre na sua conta para criar campanhas ou participar de uma.</p><button class="add" data-cm="conta">Ir para Conta e nuvem</button>';
     return;
   }
   if(CP.lista===null){sec.innerHTML=h+'<p class="empty">Carregando…</p>';carregaCamps();return}
@@ -1178,13 +1601,11 @@ async function tentaConvite(){
     CP.lista=null;
     await abreCamp(r.id,r.mestre?"Você é o mestre desta campanha.":"Você entrou na campanha. Escolha um personagem para levar.");
   }catch(e){
-    if(e.message==="semsessao"||e instanceof TypeError)return;   // tenta de novo na próxima abertura
+    if(e.message==="semsessao"||e instanceof TypeError)return;
     try{localStorage.removeItem(CK_CONV)}catch(_){}
     showSec("camps");cmMsg(cmErro(e),true);
   }
 }
-
-// --- tela da campanha ---
 async function abreCamp(id,m){
   CP.atual=id;CP.painel=null;CP.link=false;CP.pick=false;CP.conf="";CP.msg=m||"";CP.msgErro=false;
   showSec("camp");rCamp();
@@ -1233,14 +1654,13 @@ function rCamp(){
       const lk=linkConvite(p.codigo);
       h+='<div class="ctbox"><b>Link de convite</b>';
       if(p.convite_ativo){
-        h+='<input id="cm-link" readonly value="'+esc(lk)+'" style="margin-top:8px"><div style="margin-top:8px"><button class="cmbtn pr" data-cm="copia">Copiar</button> '+(navigator.share?'<button class="cmbtn" data-cm="compartilha">Compartilhar</button> ':'')+'<button class="cmbtn" data-cm="novolink">Gerar novo link</button> <button class="cmbtn" data-cm="revoga">Desativar</button></div>'
-         +'<small style="margin-top:8px;line-height:1.35">Quem abrir o link entra na campanha e escolhe um personagem para levar. Gerar um novo link invalida o anterior.</small>';
-      }else h+='<small style="margin:6px 0 8px;line-height:1.35">O convite está desativado: ninguém novo consegue entrar.</small><button class="cmbtn pr" data-cm="novolink">Gerar novo link</button>';
+        h+='<input id="cm-link" readonly value="'+esc(lk)+'" style="margin-top:8px"><div style="margin-top:8px"><button class="cmbtn pr" data-cm="copia">Copiar</button> '+(navigator.share?'<button class="cmbtn" data-cm="compartilha">Compartilhar</button> ':'')+'<button class="cmbtn" data-cm="novolink">Gerar novo link</button> <button class="cmbtn" data-cm="revoga">Desativar</button></div>';
+      }else h+='<small style="margin:6px 0 8px;line-height:1.35">O convite está desativado.</small><button class="cmbtn pr" data-cm="novolink">Gerar novo link</button>';
       h+='</div>';
     }
     if(CP.pick)h+=pickerHtml(p);
     h+='<div class="h">Jogadores</div>';
-    if(!p.jogadores.length)h+='<p class="empty" style="margin:8px 0">Ninguém entrou ainda. Use Convidar jogadores.</p>';
+    if(!p.jogadores.length)h+='<p class="empty" style="margin:8px 0">Ninguém entrou ainda.</p>';
     p.jogadores.forEach(j=>{
       const ps=p.personagens.filter(x=>x.dono===j.user_id);
       h+='<div class="cmp"><div class="cmh"><b>'+esc(j.apelido||"Jogador")+'</b><button class="cmbtn" data-cm="rem" data-u="'+esc(j.user_id)+'">Remover</button></div>';
@@ -1249,23 +1669,20 @@ function rCamp(){
       h+='</div>';
     });
     h+='<div class="h">Seus personagens</div>';
-    h+=meus.length?meus.map(x=>linhaPers(x,btnAbrir(x)+btnTirar(x))).join(""):'<p class="empty" style="margin:8px 0">Nenhum personagem seu na campanha. Use Adicionar personagens.</p>';
+    h+=meus.length?meus.map(x=>linhaPers(x,btnAbrir(x)+btnTirar(x))).join(""):'<p class="empty" style="margin:8px 0">Nenhum personagem seu na campanha.</p>';
     h+='<div style="margin-top:24px"><button class="cmbtn" data-cm="excluir">Excluir campanha</button></div>';
-    if(CP.conf==="del")h+=confirma("Excluir a campanha? Os jogadores perdem o acesso. As fichas não são apagadas.","excluirsim");
+    if(CP.conf==="del")h+=confirma("Excluir a campanha?","excluirsim");
   }else{
     h+='<div class="ctbox"><label class="f">Seu nome na campanha<input id="cm-ap" maxlength="40" value="'+esc(p.meu_apelido||"")+'"></label><button class="cmbtn pr" data-cm="apelido" style="margin-top:8px">Salvar nome</button></div>';
     h+='<div class="h">Seus personagens</div>';
     h+=meus.length?meus.map(x=>linhaPers(x,btnTirar(x))).join(""):'<p class="empty" style="margin:8px 0">Você ainda não levou nenhum personagem.</p>';
     h+='<button class="add" data-cm="pick">Adicionar personagem</button>';
     if(CP.pick)h+=pickerHtml(p);
-    h+='<small style="line-height:1.35">Enquanto um personagem estiver na campanha, o mestre pode ver e editar a ficha dele. Você pode tirá-lo quando quiser.</small>';
     h+='<div class="cmb"><button data-cm="atualiza">Atualizar</button><button data-cm="sair">Sair da campanha</button></div>';
-    if(CP.conf==="sair")h+=confirma("Sair da campanha? Seus personagens saem dela junto.","sairsim");
+    if(CP.conf==="sair")h+=confirma("Sair da campanha?","sairsim");
   }
   sec.innerHTML=h+cmMsgHtml();
 }
-
-// --- ações ---
 async function garanteNuvem(c){
   if(SY.chars[c.id])return;
   const r=await rest("POST","fichas?on_conflict=dono,local_id",{local_id:c.id,dados:c,excluida:false},"resolution=merge-duplicates,return=representation");
@@ -1310,7 +1727,7 @@ async function acao(a,b){
   if(a==="copia")return copiaLink();
   if(a==="compartilha"){try{await navigator.share({title:"Convite para a campanha "+CP.painel.nome,text:"Entre na campanha “"+CP.painel.nome+"”:",url:linkConvite(CP.painel.codigo)})}catch(e){}return}
   if(a==="revoga")return chama(()=>rest("PATCH","campanhas?id=eq."+enc(CP.atual),{convite_ativo:false}),"Convite desativado.");
-  if(a==="novolink"){CP.link=true;return chama(()=>rest("POST","rpc/renovar_convite",{p_campanha:CP.atual}),"Novo link gerado. O anterior não funciona mais.")}
+  if(a==="novolink"){CP.link=true;return chama(()=>rest("POST","rpc/renovar_convite",{p_campanha:CP.atual}),"Novo link gerado.")}
   if(a==="addp")return addPers(d.l);
   if(a==="tirar")return chama(()=>rest("DELETE","campanha_personagens?campanha_id=eq."+enc(CP.atual)+"&dono=eq."+enc(d.o)+"&local_id=eq."+enc(d.l)),"Personagem tirado da campanha.");
   if(a==="rem"){CP.conf="rem:"+d.u;rCamp();return}
@@ -1338,7 +1755,6 @@ async function acao(a,b){
   const b=e.target.closest("[data-cm]");if(b&&!b.disabled)acao(b.dataset.cm,b);
 }));
 
-// --- mestre abre e edita a ficha de um jogador ---
 window.modoRemoto=()=>!!REM;
 window.atualizaMbar=n=>{
   if(n==="chars"||n==="conta"||n==="cfg"||n==="camps"||n==="camp"||n==="combs"||n==="comb")VOLTA=null;
@@ -1357,7 +1773,7 @@ async function abreFicha(dono,local,volta){
   try{
     const rows=await rest("GET","fichas?dono=eq."+enc(dono)+"&local_id=eq."+enc(local)+"&select=local_id,dados,excluida,atualizado_em");
     if(!rows.length||rows[0].excluida){CP.msg="Essa ficha não está mais disponível.";CP.msgErro=true;CP.busy=false;await carregaPainel();return}
-    clearTimeout(tm);gravaDB();if(window.agendarSync)window.agendarSync();   // fecha o que estava pendente na sua própria ficha
+    clearTimeout(tm);gravaDB();if(window.agendarSync)window.agendarSync();
     const j=(CP.painel&&CP.painel.jogadores||[]).find(x=>x.user_id===dono);
     REM={camp:CP.atual,volta:volta,dono:dono,local:local,base:rows[0].atualizado_em,hash:"",nome:(j&&j.apelido)||"Jogador",tmr:0,busy:false,again:false};
     S=Object.assign(def(),rows[0].dados,{id:local});
@@ -1369,7 +1785,7 @@ async function abreFicha(dono,local,volta){
 }
 window.remotoSalvar=()=>{
   if(!REM)return;
-  if(S.id!==REM.local){mbSt("Não foi possível salvar: a ficha aberta mudou. Volte à campanha e abra de novo.",true);return}
+  if(S.id!==REM.local){mbSt("Não foi possível salvar: a ficha aberta mudou.",true);return}
   clearTimeout(REM.tmr);REM.tmr=setTimeout(()=>enviaRemoto(REM),700);
 };
 async function enviaRemoto(R){
@@ -1387,7 +1803,7 @@ async function enviaRemoto(R){
         if(!rows.length||rows[0].excluida){mbSt("O jogador removeu esta ficha.",true);falhou=true}
         else{
           R.base=rows[0].atualizado_em;S=Object.assign(def(),rows[0].dados,{id:R.local});init();R.hash=hc(S);
-          mbSt("O jogador mudou a ficha ao mesmo tempo. Mostrando a versão mais recente: refaça sua última mudança.",true);
+          mbSt("O jogador mudou a ficha ao mesmo tempo. Refaça sua última mudança.",true);
         }
       }
     }
@@ -1414,34 +1830,25 @@ window.encerraRemoto=()=>{
 $("#mbvolta").addEventListener("click",async()=>{
   const propria=!REM,v=REM?window.encerraRemoto():VOLTA;VOLTA=null;
   if(!v)return;
-  if(propria){clearTimeout(tm);gravaDB();if(window.agendarSync)window.agendarSync();try{await sincronizar()}catch(e){}}   // leva as mudanças da ficha própria antes de mostrar a campanha/combate
+  if(propria){clearTimeout(tm);gravaDB();if(window.agendarSync)window.agendarSync();try{await sincronizar()}catch(e){}}
   CP.atual=v.camp;
   if(v.t==="comb")abreComb(v.id);else abreCamp(v.camp);
 });
 window.rCamps=rCamps;
 
-
-// ---------- Combate (fase 2.1) ----------
 const CB={lista:null,atual:null,dados:null,add:false,conf:"",msg:"",msgErro:false,busy:false};
-let VOLTA=null;   // de onde o mestre veio ao abrir uma ficha: {t:"camp"|"comb",camp,id}
+let VOLTA=null;
 const BARRAS=[["vida","vida_c","vida_m","Vida","#e5484d"],["nocaute","noc_c","noc_m","Nocaute","#d9822b"],["pd","pd_c","pd_m","Det.","#5b6cf0"]];
 function cbMsg(t,erro){CB.msg=t||"";CB.msgErro=!!erro;document.querySelectorAll(".cbmsg").forEach(e=>{e.textContent=CB.msg;e.style.color=erro?"#ff6b6b":"var(--mut)"})}
 const cbMsgHtml=()=>'<small class="cbmsg" style="margin-top:10px;line-height:1.35;color:'+(CB.msgErro?"#ff6b6b":"var(--mut)")+'">'+esc(CB.msg)+'</small>';
 function cbErro(e){
   const t=(e&&e.message)||"";
-  if(/limite_combates/.test(t))return"Esta campanha já tem 15 combates, que é o limite. Exclua algum.";
-  if(/combate_cheio/.test(t))return"Este combate já tem 60 combatentes, que é o limite.";
+  if(/limite_combates/.test(t))return"Esta campanha já tem 15 combates.";
+  if(/combate_cheio/.test(t))return"Este combate já tem 60 combatentes.";
   if(/ficha_indisponivel/.test(t))return"A ficha desse combatente não está mais disponível.";
-  if(/find the function|schema cache|does not exist/i.test(t))return"O servidor ainda não tem as tabelas de combate. Rode o SQL da fase 2.1 no Supabase.";
   return cmErro(e);
 }
-const nomeComb=()=>CB.dados?CB.dados.nome:"";
-
-// --- lista de combates ---
-async function abreCombs(){
-  CB.lista=null;CB.msg="";CB.msgErro=false;CB.conf="";
-  showSec("combs");
-}
+async function abreCombs(){CB.lista=null;CB.msg="";CB.msgErro=false;CB.conf="";showSec("combs")}
 async function carregaCombs(){
   try{CB.lista=await rest("GET","combates?select=id,nome,rodada,turno_id,criado_em&campanha_id=eq."+enc(CP.atual)+"&order=criado_em.desc")}
   catch(e){CB.lista=[];CB.msg=cbErro(e);CB.msgErro=true}
@@ -1452,10 +1859,10 @@ function rCombs(){
   let h='<button class="cmbtn" data-cb="campanha" style="margin-top:10px">← Campanha</button><div class="h">Combates'+(CP.painel?' · '+esc(CP.painel.nome):'')+'</div>';
   if(CB.lista===null){sec.innerHTML=h+'<p class="empty">Carregando…</p>';carregaCombs();return}
   h+='<div class="ctbox"><label class="f">Novo combate<input id="cb-nome" maxlength="60" placeholder="Ex.: Emboscada no armazém"></label><button class="add" data-cb="cria">Criar combate</button></div>';
-  if(!CB.lista.length)h+='<p class="empty">Nenhum combate ainda. Crie o primeiro acima.</p>';
+  if(!CB.lista.length)h+='<p class="empty">Nenhum combate ainda.</p>';
   CB.lista.forEach(c=>{
     h+='<div class="cmp"><div class="cmh"><b>'+esc(c.nome)+'</b><button class="cmbtn pr" data-cb="abrir" data-id="'+esc(c.id)+'">Abrir</button><button class="cmbtn" data-cb="exc" data-id="'+esc(c.id)+'">Excluir</button></div><small style="margin-top:4px">Rodada '+esc(c.rodada)+(c.turno_id?'':' · não iniciado')+'</small>';
-    if(CB.conf==="exc:"+c.id)h+=confirma("Excluir este combate? Os personagens e as fichas não são apagados.","excsim",'data-id="'+esc(c.id)+'" data-cb-x="1"');
+    if(CB.conf==="exc:"+c.id)h+=confirma("Excluir este combate?","excsim",'data-id="'+esc(c.id)+'" data-cb-x="1"');
     h+='</div>';
   });
   sec.innerHTML=h+cbMsgHtml();
@@ -1465,16 +1872,10 @@ async function criaCombate(){
   if(CB.busy)return;CB.busy=true;
   try{
     const r=await rest("POST","combates",{campanha_id:CP.atual,nome:nome.slice(0,60)},"return=representation");
-    CB.busy=false;await abreComb(r[0].id,"Combate criado. Use Adicionar para colocar os combatentes.",true);
+    CB.busy=false;await abreComb(r[0].id,"Combate criado.",true);
   }catch(e){CB.busy=false;cbMsg(cbErro(e),true)}
 }
-
-// --- tela do combate ---
-async function abreComb(id,m,abreAdd){
-  CB.atual=id;CB.dados=null;CB.add=!!abreAdd;CB.conf="";CB.msg=m||"";CB.msgErro=false;
-  showSec("comb");rComb();
-  await carregaComb();
-}
+async function abreComb(id,m,abreAdd){CB.atual=id;CB.dados=null;CB.add=!!abreAdd;CB.conf="";CB.msg=m||"";CB.msgErro=false;showSec("comb");rComb();await carregaComb()}
 async function carregaComb(){
   if(!CB.atual)return;
   try{
@@ -1487,17 +1888,17 @@ async function carregaComb(){
 const cbV=v=>v===null||v===undefined?"—":esc(v);
 function cardComb(x,vez,i,n){
   let h='<div class="cbc'+(vez?' vez':'')+(x.sumiu?' off':'')+'" data-id="'+esc(x.id)+'"><div class="cbh"><span class="cbg" data-grip title="Arraste para mudar a ordem">☰</span><b>'+esc(x.nome||"Sem nome")+'</b>'
-    +'<button class="cmbtn cbar" data-cb="mov" data-id="'+esc(x.id)+'" data-dir="-1" aria-label="Subir na ordem"'+(i===0?' disabled':'')+'>▲</button>'
-    +'<button class="cmbtn cbar" data-cb="mov" data-id="'+esc(x.id)+'" data-dir="1" aria-label="Descer na ordem"'+(i===n-1?' disabled':'')+'>▼</button>';
-  if(x.tipo==="ficha"&&!x.sumiu)h+='<button class="cmbtn" data-cb="ficha" data-o="'+esc(x.dono)+'" data-l="'+esc(x.local_id)+'" title="Abrir a ficha">Ficha</button>';
-  h+='<button class="cmbtn" data-cb="tira" data-id="'+esc(x.id)+'" title="Tirar do combate">✕</button></div>';
+    +'<button class="cmbtn cbar" data-cb="mov" data-id="'+esc(x.id)+'" data-dir="-1" aria-label="Subir"'+(i===0?' disabled':'')+'>▲</button>'
+    +'<button class="cmbtn cbar" data-cb="mov" data-id="'+esc(x.id)+'" data-dir="1" aria-label="Descer"'+(i===n-1?' disabled':'')+'>▼</button>';
+  if(x.tipo==="ficha"&&!x.sumiu)h+='<button class="cmbtn" data-cb="ficha" data-o="'+esc(x.dono)+'" data-l="'+esc(x.local_id)+'">Ficha</button>';
+  h+='<button class="cmbtn" data-cb="tira" data-id="'+esc(x.id)+'">✕</button></div>';
   if(x.sumiu)return h+'<small>A ficha deste personagem não está mais disponível.</small></div>';
   h+='<div class="cbs">';
   BARRAS.forEach(([b,c,m,n,cor])=>{
     const tem=x[m]!==null&&x[m]!==undefined||x[c]!==null&&x[c]!==undefined;
     h+='<div class="cbst"><span class="tag" style="background:'+cor+'">'+n+'</span>';
     if(!tem)h+='<div class="cbv0">—</div>';
-    else h+='<div class="cbct"><button data-cb="aj" data-id="'+esc(x.id)+'" data-b="'+b+'" data-delta="-1" aria-label="Diminuir '+n+'">−</button><button class="cbv" data-cb="edv" data-id="'+esc(x.id)+'" data-b="'+b+'">'+cbV(x[c])+'/'+cbV(x[m])+'</button><button data-cb="aj" data-id="'+esc(x.id)+'" data-b="'+b+'" data-delta="1" aria-label="Aumentar '+n+'">+</button></div>';
+    else h+='<div class="cbct"><button data-cb="aj" data-id="'+esc(x.id)+'" data-b="'+b+'" data-delta="-1">−</button><button class="cbv" data-cb="edv" data-id="'+esc(x.id)+'" data-b="'+b+'">'+cbV(x[c])+'/'+cbV(x[m])+'</button><button data-cb="aj" data-id="'+esc(x.id)+'" data-b="'+b+'" data-delta="1">+</button></div>';
     h+='</div>';
   });
   return h+'</div></div>';
@@ -1506,13 +1907,13 @@ function addPainel(d){
   const p=CP.painel,noComb=new Set(d.combatentes.filter(x=>x.tipo==="ficha").map(x=>x.dono+"|"+x.local_id));
   const disp=p?p.personagens.filter(x=>!noComb.has(x.dono+"|"+x.local_id)):[];
   let h='<div class="ctbox"><b>Personagens da campanha</b>';
-  if(!disp.length)h+='<small style="margin-top:6px;line-height:1.35">'+(p&&p.personagens.length?'Todos já estão neste combate.':'Ninguém levou personagem para a campanha ainda.')+'</small>';
+  if(!disp.length)h+='<small style="margin-top:6px">Todos já estão neste combate.</small>';
   else{
     const nj=id=>{const j=p.jogadores.find(y=>y.user_id===id);return id===SE.uid?"Mestre":(j&&j.apelido)||"Jogador"};
     h+=disp.map(x=>'<div class="cmch"><div><b>'+esc(x.nome||"Sem nome")+'</b><small>'+esc(nj(x.dono))+'</small></div><button class="cmbtn pr" data-cb="addf" data-o="'+esc(x.dono)+'" data-l="'+esc(x.local_id)+'">Adicionar</button></div>').join("");
     if(disp.length>1)h+='<button class="cmbtn" data-cb="addtodos" style="margin-top:8px">Adicionar todos</button>';
   }
-  h+='</div><div class="ctbox"><b>Combatente rápido</b><small style="margin:4px 0 8px;line-height:1.35">Para criaturas e NPCs, sem ficha completa. Deixe Nocaute e Det. vazios se não usar.</small>'
+  h+='</div><div class="ctbox"><b>Combatente rápido</b>'
    +'<label class="f">Nome<input id="cb-qn" maxlength="50" placeholder="Ex.: Capanga"></label>'
    +'<div class="cbq"><label class="f">Qtde<input id="cb-qq" inputmode="numeric" value="1"></label><label class="f">Vida máx.<input id="cb-qv" inputmode="numeric"></label><label class="f">Nocaute máx.<input id="cb-qc" inputmode="numeric"></label><label class="f">Det. máx.<input id="cb-qd" inputmode="numeric"></label></div>'
    +'<button class="cmbtn pr" data-cb="addq" style="margin-top:8px">Adicionar</button></div>';
@@ -1526,24 +1927,15 @@ function rComb(){
   h+='<div class="h">'+esc(d.nome)+'</div><div class="cbtop"><span class="cbrod">Rodada '+esc(d.rodada)+'</span><button class="add cbprox" data-cb="prox">'+(d.turno_id?'Próximo turno':'Iniciar combate')+'</button></div>';
   h+='<div class="cmb"><button data-cb="add">'+(CB.add?'Fechar adição':'Adicionar combatentes')+'</button><button data-cb="atualiza">Atualizar</button></div>';
   if(CB.add)h+=addPainel(d);
-  if(!d.combatentes.length)h+='<p class="empty">Nenhum combatente. Toque em Adicionar combatentes.</p>';
-  else h+='<div id="cblista">'+d.combatentes.map((x,i)=>cardComb(x,x.id===d.turno_id,i,d.combatentes.length)).join("")+'</div><small style="margin-top:8px;line-height:1.35">Mude a ordem da iniciativa arrastando o ☰ ou com as setas ▲ ▼. Toque no valor para digitar (ex.: 12, +5 ou -3).</small>';
+  if(!d.combatentes.length)h+='<p class="empty">Nenhum combatente.</p>';
+  else h+='<div id="cblista">'+d.combatentes.map((x,i)=>cardComb(x,x.id===d.turno_id,i,d.combatentes.length)).join("")+'</div>';
   h+='<div style="margin-top:20px"><button class="cmbtn" data-cb="reinicia">Reiniciar rodadas</button></div>';
-  if(CB.conf==="reinicia")h+=confirma("Voltar para a rodada 1 e tirar a vez de todos?","reiniciasim");
+  if(CB.conf==="reinicia")h+=confirma("Voltar para a rodada 1?","reiniciasim");
   sec.innerHTML=h+cbMsgHtml();
 }
-
-// --- ações do combate ---
-async function cbChama(fn,okMsg){
-  if(CB.busy)return;CB.busy=true;CB.msg="";
-  try{await fn();CB.msg=okMsg||"";CB.msgErro=false}catch(e){CB.msg=cbErro(e);CB.msgErro=true}
-  CB.busy=false;await carregaComb();
-}
+async function cbChama(fn,okMsg){if(CB.busy)return;CB.busy=true;CB.msg="";try{await fn();CB.msg=okMsg||"";CB.msgErro=false}catch(e){CB.msg=cbErro(e);CB.msgErro=true}CB.busy=false;await carregaComb()}
 const proxOrdem=()=>(CB.dados.combatentes.reduce((m,x)=>Math.max(m,x.ordem||0),0))+1;
-async function addFicha(lista){
-  let o=proxOrdem();
-  return cbChama(()=>rest("POST","combatentes",lista.map(x=>({combate_id:CB.atual,tipo:"ficha",dono:x.o,local_id:x.l,ordem:o++}))),"Adicionado ao combate.");
-}
+async function addFicha(lista){let o=proxOrdem();return cbChama(()=>rest("POST","combatentes",lista.map(x=>({combate_id:CB.atual,tipo:"ficha",dono:x.o,local_id:x.l,ordem:o++}))),"Adicionado ao combate.")}
 async function addRapido(){
   const nome=((($("#cb-qn")||{}).value)||"").trim().slice(0,50),n=Math.max(1,Math.min(30,parseInt(($("#cb-qq")||{}).value,10)||1));
   const num=id=>{const v=parseInt(($(id)||{}).value,10);return Number.isFinite(v)&&v>=0?Math.min(v,99999):null};
@@ -1582,23 +1974,18 @@ function editaValor(id,barra){
 async function tiraComb(id){
   const d=CB.dados,x=d.combatentes.find(y=>y.id===id);if(!x)return;
   let extra=null;
-  if(d.turno_id===id){   // passa a vez antes de tirar quem está na vez
+  if(d.turno_id===id){
     const ids=d.combatentes.map(y=>y.id),i=ids.indexOf(id),rest2=ids.filter(y=>y!==id);
     if(rest2.length){const ni=i%rest2.length;extra={turno_id:rest2[ni],rodada:i>=rest2.length?d.rodada+1:d.rodada}}else extra={turno_id:null,rodada:d.rodada};
   }
-  return cbChama(async()=>{
-    if(extra)await rest("PATCH","combates?id=eq."+enc(CB.atual),extra);
-    await rest("DELETE","combatentes?id=eq."+enc(id));
-  },"Tirado do combate.");
+  return cbChama(async()=>{if(extra)await rest("PATCH","combates?id=eq."+enc(CB.atual),extra);await rest("DELETE","combatentes?id=eq."+enc(id))},"Tirado do combate.");
 }
 let filaOrd=Promise.resolve();
-function enviaOrdem(ids){
-  filaOrd=filaOrd.then(()=>rest("POST","rpc/combate_reordenar",{p_combate:CB.atual,p_ids:ids})).catch(e=>{cbMsg(cbErro(e),true);carregaComb()});
-}
+function enviaOrdem(ids){filaOrd=filaOrd.then(()=>rest("POST","rpc/combate_reordenar",{p_combate:CB.atual,p_ids:ids})).catch(e=>{cbMsg(cbErro(e),true);carregaComb()})}
 async function reordena(ids){
   const d=CB.dados;
   d.combatentes.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));d.combatentes.forEach((x,i)=>x.ordem=i+1);
-  const lista=document.querySelector("#cblista");   // redesenha para atualizar as setas do primeiro e do último
+  const lista=document.querySelector("#cblista");
   if(lista)lista.innerHTML=d.combatentes.map((x,k)=>cardComb(x,x.id===d.turno_id,k,d.combatentes.length)).join("");
   enviaOrdem(ids);
 }
@@ -1607,18 +1994,12 @@ function move(id,dir){
   if(i<0||j<0||j>=l.length)return;
   [l[i],l[j]]=[l[j],l[i]];l.forEach((x,k)=>x.ordem=k+1);
   const lista=document.querySelector("#cblista");
-  if(lista){
-    lista.innerHTML=l.map((x,k)=>cardComb(x,x.id===CB.dados.turno_id,k,l.length)).join("");
-    const c=lista.querySelector('.cbc[data-id="'+id+'"]');if(c&&c.scrollIntoView)c.scrollIntoView({block:"nearest"});
-  }
+  if(lista){lista.innerHTML=l.map((x,k)=>cardComb(x,x.id===CB.dados.turno_id,k,l.length)).join("");const c=lista.querySelector('.cbc[data-id="'+id+'"]');if(c&&c.scrollIntoView)c.scrollIntoView({block:"nearest"})}
   enviaOrdem(l.map(x=>x.id));
 }
-
-// --- arrastar para mudar a ordem ---
 function iniciaArraste(ev,card){
   const lista=card.parentElement,grip=ev.target.closest("[data-grip]");if(!lista||!grip)return;
-  ev.preventDefault();
-  try{grip.setPointerCapture(ev.pointerId)}catch(e){}
+  ev.preventDefault();try{grip.setPointerCapture(ev.pointerId)}catch(e){}
   const antes=[...lista.children].map(c=>c.dataset.id).join(",");
   card.classList.add("arrasta");let y=ev.clientY,raf=0;
   const mover=()=>{
@@ -1627,22 +2008,12 @@ function iniciaArraste(ev,card){
     if(alvo){if(card.nextSibling!==alvo)lista.insertBefore(card,alvo)}
     else if(lista.lastElementChild!==card)lista.appendChild(card);
   };
-  const rola=()=>{
-    if(y<80)window.scrollBy(0,-14);else if(y>window.innerHeight-80)window.scrollBy(0,14);
-    mover();raf=requestAnimationFrame(rola);
-  };
+  const rola=()=>{if(y<80)window.scrollBy(0,-14);else if(y>window.innerHeight-80)window.scrollBy(0,14);mover();raf=requestAnimationFrame(rola)};
   raf=requestAnimationFrame(rola);
   const mv=e=>{y=e.clientY;mover()};
-  const fim=()=>{
-    cancelAnimationFrame(raf);grip.removeEventListener("pointermove",mv);grip.removeEventListener("pointerup",fim);grip.removeEventListener("pointercancel",fim);
-    card.classList.remove("arrasta");
-    const ids=[...lista.children].map(c=>c.dataset.id);
-    if(ids.join(",")!==antes)reordena(ids);
-  };
+  const fim=()=>{cancelAnimationFrame(raf);grip.removeEventListener("pointermove",mv);grip.removeEventListener("pointerup",fim);grip.removeEventListener("pointercancel",fim);card.classList.remove("arrasta");const ids=[...lista.children].map(c=>c.dataset.id);if(ids.join(",")!==antes)reordena(ids)};
   grip.addEventListener("pointermove",mv);grip.addEventListener("pointerup",fim);grip.addEventListener("pointercancel",fim);
 }
-
-// --- cliques ---
 async function acaoCb(a,b){
   const d=b.dataset;
   if(a==="campanha"){abreCamp(CP.atual);return}
@@ -1681,26 +2052,19 @@ document.querySelector('[data-sec="comb"]').addEventListener("pointerdown",e=>{
   const g=e.target.closest("[data-grip]");if(!g)return;
   const card=g.closest(".cbc");if(card)iniciaArraste(e,card);
 });
-window.rCombs=rCombs;
-window.abreCombs=abreCombs;
-window.setVolta=v=>{VOLTA=v};
-window.getVolta=()=>VOLTA;
-window.clearVolta=()=>{VOLTA=null};
+window.rCombs=rCombs;window.abreCombs=abreCombs;window.setVolta=v=>{VOLTA=v};window.getVolta=()=>VOLTA;window.clearVolta=()=>{VOLTA=null};
 
-// ---------- Compartilhar cópia de ficha ----------
-// Quem compartilha (logado) gera um link; o servidor guarda um instantâneo da ficha naquele momento.
-// Quem recebe não precisa de conta: o app busca o instantâneo pelo código e cria uma ficha nova e independente.
-const CPY={id:null,info:undefined,busy:false,msg:"",erro:false,rec:null};   // info: undefined=carregando, null=sem link, objeto={codigo,ativo,criado_em}
+// Compartilhar cópia de ficha
+const CPY={id:null,info:undefined,busy:false,msg:"",erro:false,rec:null};
 const linkCopia=cod=>location.origin+location.pathname+"?copia="+cod;
 const quando=iso=>{try{return new Date(iso).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}catch(e){return""}};
 function cpErro(e){
   const t=(e&&e.message)||"";
   if(e instanceof TypeError)return"Sem conexão com o servidor.";
-  if(/copia_invalida/.test(t))return"Este link de cópia é inválido ou foi desativado. Peça um novo a quem enviou.";
-  if(/ficha_grande/.test(t))return"A ficha é grande demais para compartilhar. Tente remover ou reduzir a foto.";
-  if(/limite_copias/.test(t))return"Você já tem 100 links de cópia. Desative algum para criar outro.";
+  if(/copia_invalida/.test(t))return"Este link de cópia é inválido ou foi desativado.";
+  if(/ficha_grande/.test(t))return"A ficha é grande demais para compartilhar.";
+  if(/limite_copias/.test(t))return"Você já tem 100 links de cópia.";
   if(/semsessao|sem_sessao/.test(t))return"Entre na sua conta para compartilhar uma cópia.";
-  if(/find the function|schema cache|does not exist/i.test(t))return"O servidor ainda não tem o recurso de cópia. Rode o SQL copia-ficha.sql no Supabase.";
   return t||"Erro inesperado.";
 }
 const cpMsg=(t,erro)=>{CPY.msg=t||"";CPY.erro=!!erro;document.querySelectorAll(".cpmsg").forEach(e=>{e.textContent=CPY.msg;e.style.color=erro?"#ff6b6b":"var(--mut)"})};
@@ -1708,117 +2072,76 @@ const cpMsgHtml=()=>'<small class="cpmsg" style="margin-top:10px;line-height:1.3
 const BTN_FECHA=t=>'<button class="add" style="background:var(--bg);color:var(--text);border:1px solid var(--line)" data-cpclose>'+t+'</button>';
 const csAbre=()=>{$("#cs").hidden=false;const f=$("#csb").querySelector("button");if(f)f.focus()};
 const csFecha=()=>{$("#cs").hidden=true;CPY.id=null;CPY.rec=null;CPY.info=undefined};
-
-// --- quem compartilha ---
 function rCs(){
   const c=DB.chars.find(x=>x.id===CPY.id);
   if(!c){csFecha();return}
   let h='<div class="rt">Compartilhar cópia<small>'+esc(c.name||"Sem nome")+'</small></div>';
-  if(!SE){
-    h+='<p style="line-height:1.4">Para gerar um link de cópia, entre na sua conta. Quem recebe o link não precisa de conta.</p><button class="add" data-cpa="conta">Ir para Conta e nuvem</button>';
-  }else if(CPY.info===undefined){
-    h+='<p class="empty">Carregando…</p>';
-  }else{
-    h+='<small style="line-height:1.4;margin:8px 0">Quem abrir o link recebe uma cópia desta ficha como ela está agora. Depois disso, as duas fichas são independentes: o que um mudar não muda a do outro.</small>';
+  if(!SE)h+='<p style="line-height:1.4">Entre na sua conta para gerar um link de cópia.</p><button class="add" data-cpa="conta">Ir para Conta e nuvem</button>';
+  else if(CPY.info===undefined)h+='<p class="empty">Carregando…</p>';
+  else{
     if(CPY.info&&CPY.info.ativo){
       h+='<input id="cs-link" readonly value="'+esc(linkCopia(CPY.info.codigo))+'">';
       h+='<div style="margin-top:8px"><button class="cmbtn pr" data-cpa="copiar">Copiar link</button> '+(navigator.share?'<button class="cmbtn" data-cpa="enviar">Compartilhar</button> ':'')+'</div>';
-      h+='<small style="margin-top:10px;line-height:1.4">Cópia tirada em '+esc(quando(CPY.info.criado_em))+'. Mudanças feitas na ficha depois disso não entram nela. Para enviar a versão atual, gere um novo link (o anterior para de funcionar).</small>';
+      h+='<small style="margin-top:10px">Cópia tirada em '+esc(quando(CPY.info.criado_em))+'.</small>';
       h+='<div style="margin-top:8px"><button class="cmbtn" data-cpa="gerar">Gerar novo link</button> <button class="cmbtn" data-cpa="desativar">Desativar link</button></div>';
-    }else{
-      if(CPY.info)h+='<small style="margin:0 0 8px;line-height:1.4">O link anterior desta ficha está desativado.</small>';
-      h+='<button class="add" data-cpa="gerar">Gerar link de cópia</button>';
-    }
+    }else h+='<button class="add" data-cpa="gerar">Gerar link de cópia</button>';
   }
   $("#csb").innerHTML=h+cpMsgHtml()+BTN_FECHA("Fechar");
 }
 window.abreCompartilhar=async id=>{
-  if(emRemoto()){window.mostraToast("Só o dono da ficha pode compartilhar a cópia. Abra uma ficha sua.");return}
+  if(emRemoto()){window.mostraToast("Só o dono da ficha pode compartilhar a cópia.");return}
   const c=DB.chars.find(x=>x.id===id);if(!c)return;
   CPY.id=id;CPY.rec=null;CPY.info=SE?undefined:null;CPY.msg="";CPY.erro=false;CPY.busy=false;
   rCs();csAbre();
   if(!SE)return;
-  try{
-    const r=await rest("GET","copias?select=codigo,ativo,criado_em&dono=eq."+enc(SE.uid)+"&local_id=eq."+enc(id));
-    if(CPY.id!==id)return;
-    CPY.info=(r&&r[0])||null;
-  }catch(e){if(CPY.id!==id)return;CPY.info=null;CPY.msg=cpErro(e);CPY.erro=true}
+  try{const r=await rest("GET","copias?select=codigo,ativo,criado_em&dono=eq."+enc(SE.uid)+"&local_id=eq."+enc(id));if(CPY.id!==id)return;CPY.info=(r&&r[0])||null}
+  catch(e){if(CPY.id!==id)return;CPY.info=null;CPY.msg=cpErro(e);CPY.erro=true}
   rCs();
 };
 async function cpGerar(){
-  const id=CPY.id,c=DB.chars.find(x=>x.id===id);
-  if(!c||CPY.busy)return;
+  const id=CPY.id,c=DB.chars.find(x=>x.id===id);if(!c||CPY.busy)return;
   CPY.busy=true;CPY.msg="Gerando…";CPY.erro=false;rCs();
-  try{
-    const snap=JSON.parse(JSON.stringify(c));delete snap.id;
-    const r=await rest("POST","rpc/gerar_copia",{p_local_id:id,p_dados:snap});
-    if(CPY.id===id){CPY.info={codigo:r.codigo,ativo:true,criado_em:r.criado_em};CPY.msg="Link gerado.";CPY.erro=false}
-  }catch(e){if(CPY.id===id){CPY.msg=cpErro(e);CPY.erro=true}}
+  try{const snap=JSON.parse(JSON.stringify(c));delete snap.id;const r=await rest("POST","rpc/gerar_copia",{p_local_id:id,p_dados:snap});if(CPY.id===id){CPY.info={codigo:r.codigo,ativo:true,criado_em:r.criado_em};CPY.msg="Link gerado.";CPY.erro=false}}
+  catch(e){if(CPY.id===id){CPY.msg=cpErro(e);CPY.erro=true}}
   CPY.busy=false;if(CPY.id===id)rCs();
 }
 async function cpDesativar(){
   const id=CPY.id;if(!id||CPY.busy)return;
   CPY.busy=true;CPY.msg="";rCs();
-  try{
-    await rest("POST","rpc/desativar_copia",{p_local_id:id});
-    if(CPY.id===id){CPY.info=Object.assign({},CPY.info,{ativo:false});CPY.msg="Link desativado. Quem já recebeu a cópia continua com ela.";CPY.erro=false}
-  }catch(e){if(CPY.id===id){CPY.msg=cpErro(e);CPY.erro=true}}
+  try{await rest("POST","rpc/desativar_copia",{p_local_id:id});if(CPY.id===id){CPY.info=Object.assign({},CPY.info,{ativo:false});CPY.msg="Link desativado.";CPY.erro=false}}
+  catch(e){if(CPY.id===id){CPY.msg=cpErro(e);CPY.erro=true}}
   CPY.busy=false;if(CPY.id===id)rCs();
 }
 async function cpCopiar(){
-  if(!CPY.info)return;
-  let ok=false;
-  try{await navigator.clipboard.writeText(linkCopia(CPY.info.codigo));ok=true}
-  catch(e){const i=$("#cs-link");if(i){i.focus();i.select();try{ok=document.execCommand("copy")}catch(_){}}}
+  if(!CPY.info)return;let ok=false;
+  try{await navigator.clipboard.writeText(linkCopia(CPY.info.codigo));ok=true}catch(e){const i=$("#cs-link");if(i){i.focus();i.select();try{ok=document.execCommand("copy")}catch(_){}}}
   cpMsg(ok?"Link copiado.":"Selecione o link acima e copie.",!ok);
 }
-async function cpEnviar(){
-  if(!CPY.info)return;
-  const c=DB.chars.find(x=>x.id===CPY.id),n=c&&c.name?c.name:"";
-  try{await navigator.share({title:"Cópia de ficha",text:"Abra para receber uma cópia da ficha"+(n?" “"+n+"”":"")+":",url:linkCopia(CPY.info.codigo)})}catch(e){}
-}
-// Ao excluir um personagem, o link de cópia dele também é desativado (melhor esforço; ignora falhas)
+async function cpEnviar(){if(!CPY.info)return;const c=DB.chars.find(x=>x.id===CPY.id),n=c&&c.name?c.name:"";try{await navigator.share({title:"Cópia de ficha",text:"Cópia da ficha"+(n?" “"+n+"”":"")+":",url:linkCopia(CPY.info.codigo)})}catch(e){}}
 const syncApagarBase=window.syncApagar;
 window.syncApagar=id=>{if(syncApagarBase)syncApagarBase(id);if(SE)rest("POST","rpc/desativar_copia",{p_local_id:id}).catch(()=>{})};
-
-// --- quem recebe ---
-// Reconstrói a ficha recebida campo a campo, só com tipos e valores válidos: o conteúdo vem de outra pessoa
-// e vários campos são desenhados com innerHTML, então nada é copiado "como veio".
 function sanitizaFicha(d){
   if(!d||typeof d!=="object"||Array.isArray(d))return null;
   const txt=(v,n)=>typeof v==="string"?v.slice(0,n):(typeof v==="number"&&isFinite(v)?String(v).slice(0,n):"");
   const num=v=>{if(v===""||v==null)return"";const n=typeof v==="number"?v:(typeof v==="string"&&/^-?\d{1,6}$/.test(v.trim())?Number(v):NaN);return isFinite(n)?n:""};
-  const seguro=s=>typeof s==="string"&&s.length<=60&&!(s in {});   // evita chaves como "constructor" e "__proto__"
+  const seguro=s=>typeof s==="string"&&s.length<=60&&!(s in {});
   const n=def();
-  n.name=txt(d.name,80);n.idade=txt(d.idade,20);n.extras=txt(d.extras,1000);n.resist=txt(d.resist,5000);
+  n.name=txt(d.name,80);n.idade=txt(d.idade,20);n.extras=txt(d.extras,1000);n.resist=txt(d.resist,5000);n.ataques=txt(d.ataques,5000);n.notasRapidas=txt(d.notasRapidas,2000);
   n.perfil=seguro(d.perfil)?d.perfil:"";n.estilo=seguro(d.estilo)?d.estilo:"";
   n.nex=Array.from({length:21},(_,i)=>i*5+"%").includes(d.nex)?d.nex:"";n.nivel=/^([1-9]|10)$/.test(String(d.nivel))?String(d.nivel):"";
   n.patente=typeof d.patente==="string"&&Object.prototype.hasOwnProperty.call(PAT,d.patente)?d.patente:"";
   const sh=num(d.escudo);n.escudo=sh===""&&d.escudo!==""?7:sh;
   n.portrait=typeof d.portrait==="string"&&d.portrait.length<=400000&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(d.portrait)?d.portrait:"";
   const A=d.attrs&&typeof d.attrs==="object"?d.attrs:{},K=d.skills&&typeof d.skills==="object"?d.skills:{},B=d.bon&&typeof d.bon==="object"?d.bon:{};
-  AT.forEach(([k])=>{
-    if(DICE.includes(A[k]))n.attrs[k]=A[k];
-    const b=String(B[k]);if(["-2","1","2","3"].includes(b))n.bon[k]=b;
-  });
+  AT.forEach(([k])=>{if(DICE.includes(A[k]))n.attrs[k]=A[k];const b=String(B[k]);if(["-2","1","2","3"].includes(b))n.bon[k]=b});
   Object.keys(SK).forEach(g=>SK[g].forEach(s=>{if(K[s]===0||DICE.includes(K[s]))n.skills[s]=K[s]}));
-  BARS.forEach(([k])=>{
-    const b=d.bars&&typeof d.bars==="object"&&d.bars[k]&&typeof d.bars[k]==="object"?d.bars[k]:{};
-    const o={c:num(b.c),m:num(b.m)};
-    if(typeof b.calc==="number"&&isFinite(b.calc))o.calc=b.calc;
-    n.bars[k]=o;
-  });
+  BARS.forEach(([k])=>{const b=d.bars&&typeof d.bars==="object"&&d.bars[k]&&typeof d.bars[k]==="object"?d.bars[k]:{};const o={c:num(b.c),m:num(b.m)};if(typeof b.calc==="number"&&isFinite(b.calc))o.calc=b.calc;n.bars[k]=o});
   const base=Date.now()*1000,lista=(a,f)=>Array.isArray(a)?a.slice(0,300).filter(x=>x&&typeof x==="object").map(f):[];
   n.habs=lista(d.habs,(x,i)=>({id:base+i,t:txt(x.t,200),x:txt(x.x,10000)}));
   n.cfg={};{const kc=d.cfg&&typeof d.cfg==="object"?d.cfg.cor:"";if(COR_OK(kc))n.cfg.cor=kc}
   n.rels=lista(d.rels,(x,i)=>({id:base+i,n:txt(x.n,60),v:Math.max(0,Math.min(3,Math.trunc(Number(x.v))||0)),neg:x.neg===true})).slice(0,100);
   n.trau=lista(d.trau,(x,i)=>({id:base+i,t:txt(x.t,200),x:txt(x.x,10000)}));
-  n.itens=lista(d.itens,(x,i)=>{
-    const o={id:base+i,t:txt(x.t,200),x:txt(x.x,10000)};
-    if(typeof x.sp==="number"&&isFinite(x.sp))o.sp=Math.max(-10,Math.min(50,Math.trunc(x.sp)));
-    if(CATS.includes(x.cat))o.cat=x.cat;
-    return o;
-  });
+  n.itens=lista(d.itens,(x,i)=>{const o={id:base+i,t:txt(x.t,200),x:txt(x.x,10000)};if(typeof x.sp==="number"&&isFinite(x.sp))o.sp=Math.max(-10,Math.min(50,Math.trunc(x.sp)));if(CATS.includes(x.cat))o.cat=x.cat;return o});
   return n;
 }
 const soVazia=()=>DB.chars.length===1&&vazia(DB.chars[0])&&!SY.chars[DB.chars[0].id];
@@ -1830,14 +2153,12 @@ function rCsRec(){
   else{
     const f=R.ficha,sub=[f.perfil,f.nex?"NEX "+f.nex:"",f.nivel?"Nível "+f.nivel:""].filter(Boolean).map(esc).join(" · ");
     h+='<div class="cpv">'+(f.portrait?'<img src="'+f.portrait+'" alt="">':'<div class="ph">'+die(20,36)+'</div>')+'<div style="min-width:0"><b>'+esc(f.name||"Sem nome")+'</b><small>'+(sub||"&nbsp;")+'</small><small>'+f.habs.length+' habilidade(s) · '+f.itens.length+' item(ns)</small></div></div>';
-    h+='<small style="line-height:1.4;margin-bottom:10px">Você recebe uma cópia só sua. O que você mudar nela não altera a ficha de quem enviou, e o contrário também.'+(R.criado_em?' Cópia tirada em '+esc(quando(R.criado_em))+'.':'')+'</small>';
-    h+=DB.chars.length>=MAX&&!soVazia()?'<div class="bn f">Limite de '+MAX+' personagens atingido. Exclua um personagem para receber esta cópia.</div>':'<button class="add" data-cpa="receber">Adicionar aos meus personagens</button>';
+    h+=DB.chars.length>=MAX&&!soVazia()?'<div class="bn f">Limite de '+MAX+' personagens atingido.</div>':'<button class="add" data-cpa="receber">Adicionar aos meus personagens</button>';
   }
   $("#csb").innerHTML=h+BTN_FECHA(R.estado==="ok"?"Agora não":"Fechar");
 }
 async function abreCopia(entrada){
-  let cod=String(entrada||"").trim();
-  const m=cod.match(/copia=([a-z0-9]+)/i);cod=(m?m[1]:cod).toLowerCase();
+  let cod=String(entrada||"").trim();const m=cod.match(/copia=([a-z0-9]+)/i);cod=(m?m[1]:cod).toLowerCase();
   CPY.id=null;CPY.info=undefined;
   if(!/^[a-z0-9]{16,64}$/.test(cod)){CPY.rec={cod:"",estado:"erro",msg:cpErro(new Error("copia_invalida"))};rCsRec();csAbre();return}
   CPY.rec={cod:cod,estado:"carregando"};rCsRec();csAbre();
@@ -1845,25 +2166,16 @@ async function abreCopia(entrada){
     const r=await http(SB.url+"/rest/v1/rpc/obter_copia",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({p_codigo:cod})});
     if(!CPY.rec||CPY.rec.cod!==cod)return;
     if(!r.ok)throw new Error((r.j&&(r.j.message||r.j.hint))||"erro "+r.status);
-    const f=sanitizaFicha(r.j&&r.j.dados);
-    if(!f)throw new Error("copia_invalida");
+    const f=sanitizaFicha(r.j&&r.j.dados);if(!f)throw new Error("copia_invalida");
     CPY.rec={cod:cod,estado:"ok",ficha:f,criado_em:r.j.criado_em};
-  }catch(e){
-    if(!CPY.rec||CPY.rec.cod!==cod)return;
-    CPY.rec={cod:cod,estado:"erro",msg:cpErro(e)};
-  }
+  }catch(e){if(!CPY.rec||CPY.rec.cod!==cod)return;CPY.rec={cod:cod,estado:"erro",msg:cpErro(e)}}
   rCsRec();
 }
 function cpReceber(){
-  const R=CPY.rec;if(!R||R.estado!=="ok")return;
-  const sub=soVazia();
+  const R=CPY.rec;if(!R||R.estado!=="ok")return;const sub=soVazia();
   if(DB.chars.length>=MAX&&!sub){rCsRec();return}
-  const n=Object.assign({},R.ficha,{id:uid()});
-  if(sub)DB.chars=[];   // a ficha em branco de um aparelho novo é substituída pela cópia
-  DB.chars.push(n);
-  csFecha();
-  const campo=$("#cp-cod");if(campo)campo.value="";
-  setCur(n.id);
+  const n=Object.assign({},R.ficha,{id:uid()});if(sub)DB.chars=[];
+  DB.chars.push(n);csFecha();const campo=$("#cp-cod");if(campo)campo.value="";setCur(n.id);
   window.mostraToast("Cópia de “"+(n.name||"Sem nome")+"” adicionada aos seus personagens.");
 }
 document.addEventListener("click",e=>{
@@ -1871,48 +2183,29 @@ document.addEventListener("click",e=>{
   if(b.hasAttribute("data-cpclose")){csFecha();return}
   const a=b.dataset.cpa;
   if(a==="abrir")window.abreCompartilhar(S.id);
-  else if(a==="ver"){
-    const v=(($("#cp-cod")||{}).value||"").trim();
-    if(!v){$("#chmsg").textContent="Cole o link ou o código da cópia.";return}
-    $("#chmsg").textContent="";abreCopia(v);
-  }
+  else if(a==="ver"){const v=(($("#cp-cod")||{}).value||"").trim();if(!v){$("#chmsg").textContent="Cole o link ou o código da cópia.";return}$("#chmsg").textContent="";abreCopia(v)}
   else if(a==="conta"){csFecha();showSec("conta")}
-  else if(a==="gerar")cpGerar();
-  else if(a==="desativar")cpDesativar();
-  else if(a==="copiar")cpCopiar();
-  else if(a==="enviar")cpEnviar();
-  else if(a==="receber")cpReceber();
+  else if(a==="gerar")cpGerar();else if(a==="desativar")cpDesativar();else if(a==="copiar")cpCopiar();else if(a==="enviar")cpEnviar();else if(a==="receber")cpReceber();
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#cs").hidden)csFecha()});
 
-// ---------- Ao abrir: links de e-mail (confirmação/recuperação) e primeira sincronização ----------
 (async function(){
   try{const q=new URLSearchParams(location.search).get("convite");if(q){gravaLS(CK_CONV,q.toLowerCase());const u=new URL(location.href);u.searchParams.delete("convite");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}
   try{const q=new URLSearchParams(location.search).get("copia");if(q){const u=new URL(location.href);u.searchParams.delete("copia");history.replaceState(null,"",u.pathname+u.search+u.hash);abreCopia(q)}}catch(e){}
   const h=new URLSearchParams(location.hash.replace(/^#/,"")),at=h.get("access_token"),ty=h.get("type");
   if(at&&ty){
     try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
-    try{
-      const u=await AUTH("user",null,at);
-      if(u.ok&&u.j&&u.j.id){
-        defSessao({access_token:at,refresh_token:h.get("refresh_token"),expires_at:+h.get("expires_at")||0,expires_in:+h.get("expires_in")||3600,user:u.j});
-        if(ty==="recovery")st.recup=true;
-        showSec("conta");if(!st.recup){agendar(0);if(ler(CK_CONV,null))setTimeout(tentaConvite,300)}return;
-      }
-    }catch(e){}
-    showSec("conta");msg("Esse link expirou ou já foi usado. Tente entrar ou peça um novo.",true);return;
+    try{const u=await AUTH("user",null,at);if(u.ok&&u.j&&u.j.id){defSessao({access_token:at,refresh_token:h.get("refresh_token"),expires_at:+h.get("expires_at")||0,expires_in:+h.get("expires_in")||3600,user:u.j});if(ty==="recovery")st.recup=true;showSec("conta");if(!st.recup){agendar(0);if(ler(CK_CONV,null))setTimeout(tentaConvite,300)}return}}catch(e){}
+    showSec("conta");msg("Esse link expirou ou já foi usado.",true);return;
   }
   if(h.get("error_description")){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}showSec("conta");msg((h.get("error_description")||"").replace(/\+/g," "),true);return}
-  if(ler(CK_CONV,null)){
-    if(SE)tentaConvite();
-    else{showSec("conta");msg("Você recebeu um convite de campanha. Entre ou crie sua conta para participar.")}
-  }
+  if(ler(CK_CONV,null)){if(SE)tentaConvite();else{showSec("conta");msg("Você recebeu um convite de campanha. Entre ou crie sua conta para participar.")}}
   if(SE)agendar(1500);
 })();
 })();
 </script>
 <script>
-// ===== Rituais: catálogo (Supabase), aba na ficha e minigame =====
+// ===== Rituais =====
 (function(){
 "use strict";
 const SRC="./rituais-simbolos.js",CKR="ficha-rpg-rituais"+SUF,OPK="ficha-rpg-rit-opts"+SUF;
@@ -1944,7 +2237,6 @@ async function carregaCatalogo(){
     CAT=rows;catPronto=true;try{localStorage.setItem(CKR,JSON.stringify(rows))}catch(e){}
   }catch(e){}
 }
-// Confere um ritual do catálogo e devolve uma cópia segura (ou null se estiver malformado)
 function valida(r){
   const T=L();if(!T||!r||typeof r!=="object"||r.id==null)return null;
   const ok=(a,g)=>Array.isArray(a)&&a.length===3&&a.every(x=>T.GRUPO[g].indexOf(x)>=0);
@@ -1959,13 +2251,11 @@ const conhecidos=()=>Array.isArray(S.rituais)?S.rituais:(S.rituais=[]);
 const pdAtual=()=>{const c=S.bars&&S.bars.pd?S.bars.pd.c:"";const v=Number(c);return c===""||c==null||!isFinite(v)?0:v};
 const dadoOc=()=>effSk("Ocultismo");
 const rodTxt=n=>n+(n>1?" rodadas":" rodada");
-
-// ---------- aba ----------
 function tags(r){const T=L();return `<span class="rit-tag el">${E(T.ELEMENTOS[r.elemento].nome)}</span><span class="rit-tag">${r.circulo}º círculo</span><span class="rit-tag">${rodTxt(r.rodadas.length)}</span><span class="rit-tag">${r.pd} PD</span>`}
 function pv(r){return `<span class="rit-pv">${L().figuraSvg(r.rodadas[0],r.moldura,["ok","ok","ok"])}</span>`}
 function cardRit(id,ctx){
   const r=acha(id);
-  if(!r)return `<div class="cd" data-rid="${E(id)}"><b>Ritual indisponível</b><div class="rit-note">${catPronto?"Ele não está mais no catálogo.":"O catálogo ainda não foi carregado. Conecte-se à internet."}</div><div class="rit-ac"><button class="cmbtn" data-rit="del">Remover da ficha</button></div></div>`;
+  if(!r)return `<div class="cd" data-rid="${E(id)}"><b>Ritual indisponível</b><div class="rit-note">${catPronto?"Ele não está mais no catálogo.":"O catálogo ainda não foi carregado."}</div><div class="rit-ac"><button class="cmbtn" data-rit="del">Remover da ficha</button></div></div>`;
   let nota="",bloq=false;
   if(ctx.andando){nota="Termine ou abandone o ritual em andamento.";bloq=true}
   else if(remoto()){nota="Só quem usa a ficha pode conjurar.";bloq=true}
@@ -1973,7 +2263,7 @@ function cardRit(id,ctx){
   else if(ctx.pd<r.pd){nota="Determinação insuficiente: precisa de "+r.pd+".";bloq=true}
   return `<div class="cd rit-card" data-rit-cor="${r.cor}" data-rid="${E(r.id)}"><div class="rit-row">${pv(r)}<div class="rit-tx"><b>${E(r.nome)}</b><div class="rit-tags">${tags(r)}</div></div></div>
   ${nota?`<div class="rit-note${ctx.pd<r.pd&&!ctx.andando&&ctx.dv?" bad":""}">${nota}</div>`:""}
-  <div class="rit-ac"><button class="add" data-rit="conj" ${bloq?"disabled":""}>Conjurar</button><button class="x" data-rit="del" aria-label="Remover ritual da ficha" title="Remover da ficha">✕</button></div></div>`;
+  <div class="rit-ac"><button class="add" data-rit="conj" ${bloq?"disabled":""}>Conjurar</button><button class="x" data-rit="del" aria-label="Remover ritual da ficha">✕</button></div></div>`;
 }
 function desenha(){
   const s=sec();if(!s||s.hidden||!L())return;
@@ -1981,80 +2271,43 @@ function desenha(){
   let h=`<div class="h">Rituais</div><div class="ctbox rit-info"><span>Determinação <b>${pd}</b></span><span>Passo de Ocultismo <b>${dv?"d"+dv+" · "+NAMES[dv]:"—"}</b></span></div>`;
   if(a){
     const ra=acha(a.id);
-    h+=`<div class="cd rit-card" ${ra?`data-rit-cor="${ra.cor}"`:""}><b>Ritual em andamento</b><div class="rit-note">${ra?E(ra.nome)+" · próxima: rodada "+((a.rod||0)+1)+" de "+ra.rodadas.length+". A Determinação já foi gasta.":"Este ritual não está mais disponível. A Determinação já foi gasta."}</div><div class="rit-ac">${ra&&!remoto()?`<button class="add" data-rit="cont">Continuar</button>`:""}<button class="cmbtn" data-rit="aband">Abandonar</button></div></div>`;
+    h+=`<div class="cd rit-card" ${ra?`data-rit-cor="${ra.cor}"`:""}><b>Ritual em andamento</b><div class="rit-note">${ra?E(ra.nome)+" · rodada "+((a.rod||0)+1)+" de "+ra.rodadas.length:"Indisponível"}</div><div class="rit-ac">${ra&&!remoto()?`<button class="add" data-rit="cont">Continuar</button>`:""}<button class="cmbtn" data-rit="aband">Abandonar</button></div></div>`;
   }
   h+=`<button class="add" data-rit="add">Adicionar ritual</button><div id="rit-lista">`;
   const ids=conhecidos();
-  h+=ids.length?ids.map(id=>cardRit(id,ctx)).join(""):`<p class="empty">Nenhum ritual na ficha. Toque em Adicionar ritual para escolher do catálogo.</p>`;
+  h+=ids.length?ids.map(id=>cardRit(id,ctx)).join(""):`<p class="empty">Nenhum ritual na ficha.</p>`;
   h+=`</div><div class="ctbox" style="margin-top:14px"><b>Opções do minigame</b>
   <label class="rit-ck"><input type="checkbox" data-ritopt="auto" ${OPT.auto?"checked":""}><span>Confirmar sozinho ao escolher o 3º símbolo</span></label>
-  <label class="rit-ck"><input type="checkbox" data-ritopt="reduz" ${OPT.reduz?"checked":""}><span>Reduzir movimento (a roda fica parada; só o anel do tempo avança)</span></label>
-  <div class="rit-note">Estas opções valem só para este aparelho.</div></div>`;
+  <label class="rit-ck"><input type="checkbox" data-ritopt="reduz" ${OPT.reduz?"checked":""}><span>Reduzir movimento</span></label></div>`;
   s.innerHTML=h;
 }
 window.rRituais=function(){
   const s=sec();if(!s||s.hidden)return;
-  if(!L()){
-    s.innerHTML=`<div class="h">Rituais</div><p class="empty">Carregando…</p>`;
-    carregaLib().then(()=>window.rRituais(),()=>{s.innerHTML=`<div class="h">Rituais</div><p class="empty">Não consegui carregar os símbolos dos rituais. Conecte-se à internet uma vez e tente de novo.</p>`});
-    return;
-  }
+  if(!L()){s.innerHTML=`<div class="h">Rituais</div><p class="empty">Carregando…</p>`;carregaLib().then(()=>window.rRituais(),()=>{s.innerHTML=`<div class="h">Rituais</div><p class="empty">Não consegui carregar os símbolos dos rituais.</p>`});return}
   desenha();
   if(Date.now()-catT>60000){catT=Date.now();carregaCatalogo().then(()=>{if(!G&&!document.getElementById("rit-add"))desenha()})}
 };
-
-// ---------- janela de baixo (catálogo e confirmação) ----------
-function abreSheet(html){
-  fechaSheet();
-  const el=document.createElement("div");el.id="rit-add";
-  el.innerHTML=`<button class="scrim" data-rit="fecha" aria-label="Fechar"></button><div class="sheet">${html}</div>`;
-  document.body.appendChild(el);
-  return el;
-}
+function abreSheet(html){fechaSheet();const el=document.createElement("div");el.id="rit-add";el.innerHTML=`<button class="scrim" data-rit="fecha" aria-label="Fechar"></button><div class="sheet">${html}</div>`;document.body.appendChild(el);return el}
 function fechaSheet(){const el=document.getElementById("rit-add");if(el)el.remove()}
 function listaDisp(){
   const q=((document.getElementById("rit-busca")||{}).value||"").toLowerCase(),box=document.getElementById("rit-disp");if(!box)return;
   const conh=conhecidos(),disp=CAT.map(valida).filter(r=>r&&conh.indexOf(r.id)<0&&r.nome.toLowerCase().includes(q));
-  box.innerHTML=disp.length?disp.map(r=>`<button class="rit-opt" data-rit="pega" data-rid="${E(r.id)}" data-rit-cor="${r.cor}">${pv(r)}<span class="rit-tx"><b>${E(r.nome)}</b><span class="rit-tags">${tags(r)}</span></span></button>`).join(""):
-    `<p class="empty">${!CAT.length?(catPronto?"Nenhum ritual cadastrado ainda.":"Não consegui carregar o catálogo. Conecte-se à internet e tente de novo."):q?"Nenhum ritual com esse nome.":"Você já adicionou todos os rituais do catálogo."}</p>`;
+  box.innerHTML=disp.length?disp.map(r=>`<button class="rit-opt" data-rit="pega" data-rid="${E(r.id)}" data-rit-cor="${r.cor}">${pv(r)}<span class="rit-tx"><b>${E(r.nome)}</b><span class="rit-tags">${tags(r)}</span></span></button>`).join(""):`<p class="empty">Nenhum ritual disponível.</p>`;
 }
-function abreAdd(){
-  abreSheet(`<div class="rt">Adicionar ritual</div><input id="rit-busca" placeholder="Filtrar rituais" aria-label="Filtrar rituais" style="margin:10px 0"><div id="rit-disp"></div><div class="rit-ac"><button class="cmbtn" data-rit="fecha" style="flex:1">Fechar</button></div>`);
-  listaDisp();
-  if(!catPronto||Date.now()-catT>60000){catT=Date.now();carregaCatalogo().then(()=>{if(document.getElementById("rit-disp"))listaDisp()})}
-}
+function abreAdd(){abreSheet(`<div class="rt">Adicionar ritual</div><input id="rit-busca" placeholder="Filtrar rituais" style="margin:10px 0"><div id="rit-disp"></div><div class="rit-ac"><button class="cmbtn" data-rit="fecha" style="flex:1">Fechar</button></div>`);listaDisp();if(!catPronto||Date.now()-catT>60000){catT=Date.now();carregaCatalogo().then(()=>{if(document.getElementById("rit-disp"))listaDisp()})}}
 function confirmaConj(id){
-  const r=acha(id);if(!r)return;
-  const pd=pdAtual(),dv=dadoOc();
-  let aviso="";
-  if(S.ritAnd)aviso="Há um ritual em andamento.";
-  else if(remoto())aviso="Só quem usa a ficha pode conjurar.";
-  else if(!dv)aviso="Defina o treinamento de Ocultismo na ficha.";
-  else if(pd<r.pd)aviso="Determinação insuficiente.";
-  abreSheet(`<div data-rit-cor="${r.cor}"><div class="rt">Conjurar ${E(r.nome)}?</div>
-  <div class="rit-row" style="margin:12px 0">${pv(r)}<div class="rit-tx"><div class="rit-tags">${tags(r)}</div></div></div>
-  <div class="rit-lin">Custo: <b>${r.pd}</b> de Determinação (${pd} → ${Math.max(0,pd-r.pd)})</div>
-  <div class="rit-lin">Passo de Ocultismo: <b>${dv?"d"+dv+" · "+NAMES[dv]:"—"}</b></div>
-  ${aviso?`<div class="rit-note bad">${aviso}</div>`:`<div class="rit-note">A Determinação é gasta ao conjurar. Se abandonar o ritual, ela não volta.</div>`}
-  <div class="rit-ac"><button class="add" data-rit="conjsim" data-rid="${E(r.id)}" ${aviso?"disabled":""}>Conjurar</button><button class="cmbtn" data-rit="fecha">Cancelar</button></div></div>`);
+  const r=acha(id);if(!r)return;const pd=pdAtual(),dv=dadoOc();let aviso="";
+  if(S.ritAnd)aviso="Há um ritual em andamento.";else if(remoto())aviso="Só quem usa a ficha pode conjurar.";else if(!dv)aviso="Defina Ocultismo na ficha.";else if(pd<r.pd)aviso="Determinação insuficiente.";
+  abreSheet(`<div data-rit-cor="${r.cor}"><div class="rt">Conjurar ${E(r.nome)}?</div><div class="rit-row" style="margin:12px 0">${pv(r)}<div class="rit-tx"><div class="rit-tags">${tags(r)}</div></div></div><div class="rit-lin">Custo: <b>${r.pd}</b> PD (${pd} → ${Math.max(0,pd-r.pd)})</div>${aviso?`<div class="rit-note bad">${aviso}</div>`:""}<div class="rit-ac"><button class="add" data-rit="conjsim" data-rid="${E(r.id)}" ${aviso?"disabled":""}>Conjurar</button><button class="cmbtn" data-rit="fecha">Cancelar</button></div></div>`);
 }
 function conjura(id){
-  const r=acha(id),dv=dadoOc(),pd=pdAtual();
-  if(!r||S.ritAnd||remoto()||!dv||pd<r.pd)return;
-  S.bars.pd.c=pd-r.pd;upBar("pd",true);
-  S.ritAnd={id:r.id,passo:DICE.indexOf(dv),rod:0,graus:[]};save();
-  fechaSheet();desenha();
-  inicia(r,S.ritAnd.passo,0,[]);
+  const r=acha(id),dv=dadoOc(),pd=pdAtual();if(!r||S.ritAnd||remoto()||!dv||pd<r.pd)return;
+  S.bars.pd.c=pd-r.pd;upBar("pd",true);S.ritAnd={id:r.id,passo:DICE.indexOf(dv),rod:0,graus:[]};save();fechaSheet();desenha();inicia(r,S.ritAnd.passo,0,[]);
 }
-
-// ---------- regras ----------
 const poolDe=t=>L().GRUPO[t];
 const embaralha=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function numErrados(tipo,idx,dist){const d=PAR.erros[tipo],n=Math.round(d.max+(d.min-d.max)*(idx/(DICE.length-1)));return Math.max(0,Math.min(n,poolDe(tipo).length-dist))}
-function geraSimbolos(tipo,correta,idx){
-  const dist=[...new Set(correta)],nd=numErrados(tipo,idx,dist.length);
-  return embaralha(dist.concat(embaralha(poolDe(tipo).filter(x=>dist.indexOf(x)<0)).slice(0,nd)));
-}
+function geraSimbolos(tipo,correta,idx){const dist=[...new Set(correta)],nd=numErrados(tipo,idx,dist.length);return embaralha(dist.concat(embaralha(poolDe(tipo).filter(x=>dist.indexOf(x)<0)).slice(0,nd)))}
 function layoutRoda(n){
   const dois=n>10,aneis=dois?(()=>{const a=Math.ceil(n*.6);return[[a,118],[n-a,64]]})():[[n,110]];
   const maxSz=dois?50:56,out=[];
@@ -2064,83 +2317,48 @@ function layoutRoda(n){
 const acertou=(p,c)=>p.length===c.length&&p.every((x,i)=>x===c[i]);
 const grauRodada=res=>{const n=res.filter(Boolean).length;return n===3?"completo":n===2?"reduzido":"falha"};
 const TEXTO_GRAU={completo:"Efeito completo",reduzido:"Efeito reduzido",falha:"Falha: sem efeito"};
-
-// ---------- jogo ----------
 const rodadaAtual=()=>G.rit.rodadas[G.rod];
 function inicia(rit,passo,rod0,graus0){
   carregaLib().then(()=>{
     G={rit:rit,passo:passo,rod:rod0||0,turno:0,graus:graus0||[],res:[],picks:[],fase:"inicio",t:0,delay:0,resT:0};
     const o=$("#ritj");o.dataset.ritCor=rit.cor;o.hidden=false;document.documentElement.style.overflow="hidden";
-    o.classList.toggle("rit-nomotion",reduzMov());
-    $("#rit-nome").textContent=rit.nome;
-    iniciaTurno();
-    ULT=0;if(!RAF)RAF=requestAnimationFrame(loop);
+    o.classList.toggle("rit-nomotion",reduzMov());$("#rit-nome").textContent=rit.nome;iniciaTurno();ULT=0;if(!RAF)RAF=requestAnimationFrame(loop);
   });
 }
 function iniciaTurno(){
   const T=L(),tipo=T.TIPOS[G.turno],correta=rodadaAtual()[tipo];
   G.tipo=tipo;G.correta=correta;G.picks=[];G.fase="inicio";G.delay=PAR.inicio;G.t=0;
-  G.T=PAR.seg[G.rit.circulo]*PAR.fator[tipo]*1000;
-  G.simbolos=geraSimbolos(tipo,correta,G.passo);G.lay=layoutRoda(G.simbolos.length);G.ang=0;
-  $("#rit-ov").hidden=true;
-  montaRoda();renderFigura();renderSlots();renderInfo();posRoda();
+  G.T=PAR.seg[G.rit.circulo]*PAR.fator[tipo]*1000;G.simbolos=geraSimbolos(tipo,correta,G.passo);G.lay=layoutRoda(G.simbolos.length);G.ang=0;
+  $("#rit-ov").hidden=true;montaRoda();renderFigura();renderSlots();renderInfo();posRoda();
 }
 function addPick(id){
-  if(!G||G.fase!=="jogando"||G.picks.length>=3)return;
-  G.picks.push(id);
+  if(!G||G.fase!=="jogando"||G.picks.length>=3)return;G.picks.push(id);
   const g=document.querySelector(`#rit-roda .rsim[data-id="${id}"]`);if(g){g.classList.remove("tap");void g.getBoundingClientRect();g.classList.add("tap")}
-  renderSlots();
-  if(G.picks.length===3&&OPT.auto)confirma();
+  renderSlots();if(G.picks.length===3&&OPT.auto)confirma();
 }
 function limpaDesde(i){if(!G||G.fase!=="jogando")return;G.picks=G.picks.slice(0,i);renderSlots()}
 function confirma(motivo){
-  if(!G||G.fase!=="jogando")return;
-  if(!motivo&&G.picks.length<3)return;
-  const ok=acertou(G.picks,G.correta);
-  G.res.push(ok);G.fase="resultado";G.resT=PAR.pausa;
-  const ov=$("#rit-ov");ov.className=ok?"ok":"falha";ov.hidden=false;
-  ov.innerHTML=`<b>${ok?"Sucesso":"Falha"}</b>${!ok&&motivo==="tempo"?"<span>Tempo esgotado</span>":""}`;
+  if(!G||G.fase!=="jogando")return;if(!motivo&&G.picks.length<3)return;
+  const ok=acertou(G.picks,G.correta);G.res.push(ok);G.fase="resultado";G.resT=PAR.pausa;
+  const ov=$("#rit-ov");ov.className=ok?"ok":"falha";ov.hidden=false;ov.innerHTML=`<b>${ok?"Sucesso":"Falha"}</b>${!ok&&motivo==="tempo"?"<span>Tempo esgotado</span>":""}`;
   renderFigura();renderSlots();renderInfo();
 }
 function depoisDoResultado(){
-  $("#rit-ov").hidden=true;
-  if(G.turno<2){G.turno++;iniciaTurno();return}
-  const g=grauRodada(G.res);G.graus.push(g);
-  const ultima=G.rod>=G.rit.rodadas.length-1;
-  G.fase=ultima?"fim":"rodada";
-  if(ultima)S.ritAnd=null;else S.ritAnd={id:G.rit.id,passo:G.passo,rod:G.rod+1,graus:G.graus.slice()};
-  save();
-  mostraRodada(g,ultima);
+  $("#rit-ov").hidden=true;if(G.turno<2){G.turno++;iniciaTurno();return}
+  const g=grauRodada(G.res);G.graus.push(g);const ultima=G.rod>=G.rit.rodadas.length-1;
+  G.fase=ultima?"fim":"rodada";if(ultima)S.ritAnd=null;else S.ritAnd={id:G.rit.id,passo:G.passo,rod:G.rod+1,graus:G.graus.slice()};
+  save();mostraRodada(g,ultima);
 }
 function proximaRodada(){fechaModal();G.rod++;G.turno=0;G.res=[];iniciaTurno()}
-function fechaJogo(){
-  G=null;if(RAF){cancelAnimationFrame(RAF);RAF=0}
-  fechaModal();$("#ritj").hidden=true;document.documentElement.style.overflow="";
-  desenha();
-}
-function tick(dt){
-  if(!G)return;
-  dt=Math.min(dt,100);
-  if(G.fase==="inicio"){G.delay-=dt;if(G.delay<=0)G.fase="jogando";posRoda();return}
-  if(G.fase==="jogando"){G.t+=dt;if(G.t>=G.T){G.t=G.T;posRoda();confirma("tempo");return}posRoda();return}
-  if(G.fase==="resultado"){G.resT-=dt;if(G.resT<=0)depoisDoResultado()}
-}
-function loop(ts){
-  if(!G){RAF=0;return}
-  const dt=ULT?ts-ULT:16;ULT=ts;tick(dt);RAF=requestAnimationFrame(loop);
-}
-
-// ---------- desenho do jogo ----------
+function fechaJogo(){G=null;if(RAF){cancelAnimationFrame(RAF);RAF=0}fechaModal();$("#ritj").hidden=true;document.documentElement.style.overflow="";desenha()}
+function tick(dt){if(!G)return;dt=Math.min(dt,100);if(G.fase==="inicio"){G.delay-=dt;if(G.delay<=0)G.fase="jogando";posRoda();return}if(G.fase==="jogando"){G.t+=dt;if(G.t>=G.T){G.t=G.T;posRoda();confirma("tempo");return}posRoda();return}if(G.fase==="resultado"){G.resT-=dt;if(G.resT<=0)depoisDoResultado()}}
+function loop(ts){if(!G){RAF=0;return}const dt=ULT?ts-ULT:16;ULT=ts;tick(dt);RAF=requestAnimationFrame(loop)}
 const RAIO=146;
 function montaRoda(){
   const T=L();let g="";
-  G.simbolos.forEach((id,i)=>{const l=G.lay[i],h=l.size*.62;
-    g+=`<g class="rsim" data-id="${id}" data-i="${i}" role="button" aria-label="${E(T.NOME_SIMB(id))}"><circle r="${h.toFixed(1)}" fill="transparent"/><g class="rvis">${T.uso(id,-l.size/2,-l.size/2,l.size,l.size)}</g><g class="rbdg"></g></g>`});
+  G.simbolos.forEach((id,i)=>{const l=G.lay[i],h=l.size*.62;g+=`<g class="rsim" data-id="${id}" data-i="${i}" role="button" aria-label="${E(T.NOME_SIMB(id))}"><circle r="${h.toFixed(1)}" fill="transparent"/><g class="rvis">${T.uso(id,-l.size/2,-l.size/2,l.size,l.size)}</g><g class="rbdg"></g></g>`});
   const C=2*Math.PI*RAIO;
-  $("#rit-svgroda").innerHTML=`<svg viewBox="-160 -160 320 320" id="rit-rsvg" xmlns="http://www.w3.org/2000/svg">
-   <circle class="rtrilho" r="${RAIO}"/><circle class="rprog" r="${RAIO}" transform="rotate(-90)" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}"/>
-   <circle class="rponto" r="4.5" cx="0" cy="${-RAIO}"/><path d="M0 -154 l-7 -11 h14z" fill="var(--text)" opacity=".85"/>
-   <text class="rcent" y="-12">${T.NOME_TIPO[G.tipo]}</text><text class="rcent n" id="rit-cnt" y="22">0/3</text><g id="rit-simbolos">${g}</g></svg>`;
+  $("#rit-svgroda").innerHTML=`<svg viewBox="-160 -160 320 320" id="rit-rsvg" xmlns="http://www.w3.org/2000/svg"><circle class="rtrilho" r="${RAIO}"/><circle class="rprog" r="${RAIO}" transform="rotate(-90)" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}"/><circle class="rponto" r="4.5" cx="0" cy="${-RAIO}"/><path d="M0 -154 l-7 -11 h14z" fill="var(--text)" opacity=".85"/><text class="rcent" y="-12">${T.NOME_TIPO[G.tipo]}</text><text class="rcent n" id="rit-cnt" y="22">0/3</text><g id="rit-simbolos">${g}</g></svg>`;
 }
 function posRoda(){
   const svg=document.getElementById("rit-rsvg");if(!svg||!G)return;
@@ -2155,10 +2373,8 @@ function renderBadges(){
   const svg=document.getElementById("rit-rsvg");if(!svg)return;
   svg.querySelectorAll(".rsim").forEach(g=>{
     const id=g.dataset.id,ix=[];G.picks.forEach((p,i)=>{if(p===id)ix.push(i+1)});
-    const b=g.querySelector(".rbdg"),l=G.lay[+g.dataset.i];
-    if(!ix.length){b.innerHTML="";return}
-    const t=ix.join("·"),w=Math.max(16,7+t.length*7);
-    b.innerHTML=`<g transform="translate(${(l.size*.34).toFixed(1)} ${(-l.size*.34).toFixed(1)})"><rect x="${-w/2}" y="-8" width="${w}" height="16" rx="8"/><text>${t}</text></g>`;
+    const b=g.querySelector(".rbdg"),l=G.lay[+g.dataset.i];if(!ix.length){b.innerHTML="";return}
+    const t=ix.join("·"),w=Math.max(16,7+t.length*7);b.innerHTML=`<g transform="translate(${(l.size*.34).toFixed(1)} ${(-l.size*.34).toFixed(1)})"><rect x="${-w/2}" y="-8" width="${w}" height="16" rx="8"/><text>${t}</text></g>`;
   });
   const c=document.getElementById("rit-cnt");if(c)c.textContent=G.picks.length+"/3";
 }
@@ -2166,85 +2382,48 @@ function estadosCamadas(){return[0,1,2].map(i=>i<G.res.length?(G.res[i]?"ok":"fa
 function renderFigura(){$("#rit-fig").innerHTML=L().figuraSvg(rodadaAtual(),G.rit.moldura,estadosCamadas())}
 function renderSlots(){
   const T=L();let h="";
-  for(let i=0;i<3;i++){const id=G.picks[i];
-    h+=`<button class="rit-slot ${id?"f":""}" data-ritslot="${i}" aria-label="${id?E(T.NOME_SIMB(id))+", posição "+(i+1)+". Tocar para remover":"Encaixe vazio "+(i+1)}">${id?T.simSvg(id):""}</button>`}
-  $("#rit-slots").innerHTML=h;
-  $("#rit-ok").disabled=!(G.fase==="jogando"&&G.picks.length===3);
-  $("#rit-undo").disabled=!(G.fase==="jogando"&&G.picks.length>0);
-  renderBadges();
+  for(let i=0;i<3;i++){const id=G.picks[i];h+=`<button class="rit-slot ${id?"f":""}" data-ritslot="${i}">${id?T.simSvg(id):""}</button>`}
+  $("#rit-slots").innerHTML=h;$("#rit-ok").disabled=!(G.fase==="jogando"&&G.picks.length===3);$("#rit-undo").disabled=!(G.fase==="jogando"&&G.picks.length>0);renderBadges();
 }
 function renderInfo(){$("#rit-info").textContent=`Rodada ${G.rod+1} de ${G.rit.rodadas.length} · Turno ${G.turno+1} de 3 · ${L().NOME_TIPO[G.tipo]}`}
-
-// ---------- janelas do jogo ----------
 function abreModal(h){const m=$("#rit-mc");m.innerHTML=h;$("#rit-m").hidden=false;const b=m.querySelector("button:not([disabled])");if(b)b.focus()}
 function fechaModal(){$("#rit-m").hidden=true;$("#rit-mc").innerHTML=""}
 function mostraRodada(g,ultima){
   const T=L(),r=G.rit,ef=r.efeitos[G.rod]||{},txt=g==="completo"?ef.completo:g==="reduzido"?ef.reduzido:"Nenhum efeito desta rodada.";
   const turnos=G.res.map((ok,i)=>`<span class="rit-tag ${ok?"":"mal"}">${T.NOME_TIPO[T.TIPOS[i]]}: ${ok?"certo":"errado"}</span>`).join("");
-  let h=`<h2>Rodada ${G.rod+1} de ${r.rodadas.length}</h2><div class="rit-tags">${turnos}</div>
-  <div class="rit-res ${g}"><b class="${g}">${TEXTO_GRAU[g]}</b><div style="margin-top:4px">${txt?E(txt).replace(/\n/g,"<br>"):'<span class="rit-note">Sem texto de efeito cadastrado.</span>'}</div></div>`;
-  if(ultima){
-    h+=`<h2 style="margin-top:16px">Ritual concluído</h2><div class="rit-note">${E(r.nome)}</div>`+G.graus.map((x,i)=>`<div class="rit-lin" style="display:flex;justify-content:space-between"><span>Rodada ${i+1}</span><b class="${x}" style="color:var(${x==="falha"?"--bad":"--acc"})">${TEXTO_GRAU[x]}</b></div>`).join("")+
-    `<div class="rit-ac" style="margin-top:14px"><button class="add" data-rit="jfim">Fechar</button></div>`;
-  }else h+=`<div class="rit-ac" style="margin-top:14px"><button class="add" data-rit="jprox">Próxima rodada</button></div>`;
+  let h=`<h2>Rodada ${G.rod+1} de ${r.rodadas.length}</h2><div class="rit-tags">${turnos}</div><div class="rit-res ${g}"><b class="${g}">${TEXTO_GRAU[g]}</b><div style="margin-top:4px">${txt?E(txt).replace(/\n/g,"<br>"):'<span class="rit-note">Sem texto cadastrado.</span>'}</div></div>`;
+  if(ultima)h+=`<h2 style="margin-top:16px">Ritual concluído</h2>`+G.graus.map((x,i)=>`<div class="rit-lin" style="display:flex;justify-content:space-between"><span>Rodada ${i+1}</span><b style="color:var(${x==="falha"?"--bad":"--acc"})">${TEXTO_GRAU[x]}</b></div>`).join("")+`<div class="rit-ac" style="margin-top:14px"><button class="add" data-rit="jfim">Fechar</button></div>`;
+  else h+=`<div class="rit-ac" style="margin-top:14px"><button class="add" data-rit="jprox">Próxima rodada</button></div>`;
   abreModal(h);
 }
-function pausar(){
-  if(!G)return;
-  if(G.fase==="rodada"||G.fase==="fim")return;
-  abreModal(`<h2>Pausar o ritual?</h2><div class="rit-note">Você pode continuar depois na aba Rituais, mas a rodada atual recomeça do primeiro turno.</div><div class="rit-ac" style="margin-top:14px"><button class="add" data-rit="jpausa">Pausar</button><button class="cmbtn" data-rit="jvolta">Voltar</button></div>`);
-}
-
-// ---------- eventos ----------
-function confirmaInline(btn,msg,sim){
-  const c=btn.closest(".cd");if(!c||c.querySelector(".cfm"))return;
-  c.insertAdjacentHTML("beforeend",`<div class="cfm"><span>${msg}</span><button data-rit="${sim}">Sim</button><button data-rit="naoinline">Não</button></div>`);
-}
+function pausar(){if(!G||G.fase==="rodada"||G.fase==="fim")return;abreModal(`<h2>Pausar o ritual?</h2><div class="rit-note">Você pode continuar depois na aba Rituais.</div><div class="rit-ac" style="margin-top:14px"><button class="add" data-rit="jpausa">Pausar</button><button class="cmbtn" data-rit="jvolta">Voltar</button></div>`)}
+function confirmaInline(btn,msg,sim){const c=btn.closest(".cd");if(!c||c.querySelector(".cfm"))return;c.insertAdjacentHTML("beforeend",`<div class="cfm"><span>${msg}</span><button data-rit="${sim}">Sim</button><button data-rit="naoinline">Não</button></div>`)}
 document.addEventListener("click",e=>{
   const b=e.target.closest&&e.target.closest("[data-rit]");
   if(b){
     const a=b.dataset.rit,card=b.closest("[data-rid]"),rid=b.dataset.rid||(card&&card.dataset.rid);
     switch(a){
-      case"add":abreAdd();break;
-      case"fecha":fechaSheet();break;
+      case"add":abreAdd();break;case"fecha":fechaSheet();break;
       case"pega":{const r=acha(rid);if(r){const l=conhecidos();if(l.indexOf(r.id)<0){l.push(r.id);save();desenha();listaDisp();toast(r.nome+" adicionado à ficha.")}}break}
-      case"conj":confirmaConj(rid);break;
-      case"conjsim":conjura(rid);break;
+      case"conj":confirmaConj(rid);break;case"conjsim":conjura(rid);break;
       case"del":confirmaInline(b,"Remover este ritual da ficha?","delsim");break;
       case"delsim":S.rituais=conhecidos().filter(x=>x!==rid);save();desenha();break;
       case"naoinline":{const f=b.closest(".cfm");if(f)f.remove();break}
       case"cont":{const an=S.ritAnd,r=an&&acha(an.id);if(r&&!remoto())inicia(r,an.passo,an.rod,an.graus||[]);break}
       case"aband":confirmaInline(b,"Abandonar? A Determinação gasta não volta.","abandsim");break;
       case"abandsim":S.ritAnd=null;save();desenha();break;
-      case"jprox":proximaRodada();break;
-      case"jfim":fechaJogo();break;
-      case"jpausa":fechaJogo();break;
-      case"jvolta":fechaModal();break;
-    }
-    return;
+      case"jprox":proximaRodada();break;case"jfim":fechaJogo();break;case"jpausa":fechaJogo();break;case"jvolta":fechaModal();break;
+    }return;
   }
   const t=e.target.closest&&e.target.closest("button");if(!t)return;
   if(t.dataset.ritslot!=null){limpaDesde(Number(t.dataset.ritslot));return}
   if(t.id==="rit-undo"){limpaDesde(G?G.picks.length-1:0);return}
-  if(t.id==="rit-ok"){confirma();return}
-  if(t.id==="rit-sair"){pausar();return}
+  if(t.id==="rit-ok"){confirma();return}if(t.id==="rit-sair"){pausar();return}
 });
-document.addEventListener("pointerdown",e=>{
-  const g=e.target.closest&&e.target.closest("#rit-roda .rsim");
-  if(g&&G){e.preventDefault();addPick(g.dataset.id)}
-});
+document.addEventListener("pointerdown",e=>{const g=e.target.closest&&e.target.closest("#rit-roda .rsim");if(g&&G){e.preventDefault();addPick(g.dataset.id)}});
 document.addEventListener("input",e=>{if(e.target.id==="rit-busca")listaDisp()});
-document.addEventListener("change",e=>{
-  const t=e.target;if(!t.dataset||!t.dataset.ritopt)return;
-  OPT[t.dataset.ritopt]=t.checked;salvaOpt();
-  const o=$("#ritj");if(o)o.classList.toggle("rit-nomotion",reduzMov());
-});
-document.addEventListener("keydown",e=>{
-  if(e.key!=="Escape")return;
-  if(document.getElementById("rit-add")){fechaSheet();return}
-  if(G&&$("#rit-m").hidden)pausar();
-});
-// Ganchos para os testes automáticos
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.ritopt)return;OPT[t.dataset.ritopt]=t.checked;salvaOpt();const o=$("#ritj");if(o)o.classList.toggle("rit-nomotion",reduzMov())});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(document.getElementById("rit-add")){fechaSheet();return}if(G&&$("#rit-m").hidden)pausar()});
 window.RIT={estado:()=>G,tick:tick,addPick:addPick,confirma:confirma,catalogo:()=>CAT,define:rows=>{CAT=rows;catPronto=true}};
 })();
 </script>
